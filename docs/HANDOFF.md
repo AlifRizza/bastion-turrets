@@ -7,6 +7,24 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
+**NOW (2026-11-21): model optimisation, no more flickering textures (z-fighting), all 42 geo models.** Committed
+2026-11-21 (user 18:37), not pushed. `tools/geo_check.py`: finds faces that z-fight (same direction, < 0.05 px apart, overlapping) in the
+rest pose, every keyframe and midpoint of every clip (a pair counts only where the gap holds for 3 frames: a face
+sweeping through a plane, or a part scaled under 0.5, is not flicker) and the poses code drives (yaw, pitch, barrel
+spin, doors, rocket slide); `optimize()` joins cubes that share a UV tag and make one box (drone arms: Hive Drone 38→36,
+Hive Carrier 441→417 cubes), culls faces inside another cube of the same bone or of a bone that never moves against it,
+is never hidden by code and shows in every part item (parts.json), then moves z-fighting faces in 0.1 px steps (max
+0.3, 0.4 as a last resort), solved per group of faces that z-fight together: the face that showed stays in front (glow
+first; across bones the smaller one, e.g. a bore plate in a barrel's mouth), a ring of one bone just alternates.
+`tools/geo_render.py` + a blob check (changed areas that survive a 3 px erosion) caught the cases where an earlier
+greedy version hid a muzzle bore or reordered a turntable top. `tools/blockout/kit.py` runs it on every
+write (so regenerating keeps the fix); the Missile Launcher geo is hand-edited and differs from its generator (since
+the initial commit): fixed with `geo_check.py --fix`, never regenerate it from design_weapons without re-applying
+that. `tools/sync_bbmodel.py` rebuilds the 10 blockbench/*.bbmodel from the geo (3 were already out of date).
+`tools/geo_render.py` = 4-view software render with before/after diff. Dev scene `-Pshowcase=models`. Textures
+regenerated (gen_textures.py: culled faces no longer paint their regions). Checklist: TESTING "No flickering
+textures". In-game check pending (screen was locked).
+
 **NOW (2026-11-12): 0.5.2, turret shots hit Forge part entities (user, for Anatomy's bone-following hitboxes; first
 mob xersian:grazer).** Spec `docs/superpowers/specs/2026-11-10-turret-hits-part-entities-design.md`, plan
 `docs/superpowers/plans/2026-11-10-turret-hits-part-entities.md`, ledger `.superpowers/sdd/2026-11-10-turret-hits-part-entities/`.

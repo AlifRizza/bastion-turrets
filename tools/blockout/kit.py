@@ -1,10 +1,13 @@
 """Blockout kit for the turret models: Bedrock geo cubes with packed per-face UVs (units = px).
 
-The design scripts next to this file generate assets/bastion/geo/*.geo.json; afterwards run
-tools/gen_textures.py (paint) and tools/fit_item_display.py (item transforms), then re-import the geo into
-the blockbench/*.bbmodel source if you keep editing there."""
-import json, math
+The design scripts next to this file generate assets/bastion/geo/*.geo.json (optimized on write: tools/geo_check.py);
+afterwards run tools/gen_textures.py (paint) and tools/fit_item_display.py (item transforms), then
+tools/sync_bbmodel.py to bring the blockbench/*.bbmodel copies in line."""
+import json, math, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import geo_check  # noqa: E402  tools/geo_check.py: z-fight fix and hidden-face cull, run on every write
 
 GEO = str(Path(__file__).resolve().parents[2] / "src/main/resources/assets/bastion/geo") + "/"
 
@@ -99,14 +102,20 @@ class Kit:
         return b
 
     def write(self, name, path, bounds=(3, 3), offset=(0, 1, 0)):
+        """Writes the geo after geo_check.optimize(): joined cubes, no hidden faces, no z-fighting faces in any pose of
+        its clips (which must already exist under animations/, entity/ for an entity model)."""
+        used = self.cursor[1] + self.cursor[2]
+        assert used <= self.tex, "texture too small"
+        rel = f"entity/{name}" if Path(path).parent.name == "entity" else name
+        merged, left = geo_check.optimize(rel, self.bones, self.tex, self.tex)
+        assert not left, f"{name}: z-fighting faces left {sorted(left)[:5]}"
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{
             "description": {"identifier": f"geometry.{name}", "texture_width": self.tex, "texture_height": self.tex,
                             "visible_bounds_width": bounds[0], "visible_bounds_height": bounds[1], "visible_bounds_offset": list(offset)},
             "bones": self.bones}]}
         json.dump(geo, open(path, "w"), indent="\t")
-        used = self.cursor[1] + self.cursor[2]
-        print(f"{name}: {sum(len(b.get('cubes', [])) for b in self.bones)} cubes, {len(self.regions)} uv regions, rows {used}/{self.tex}")
-        assert used <= self.tex, "texture too small"
+        cubes, faces = geo_check.counts(self.bones)
+        print(f"{name}: {cubes} cubes ({merged} joined), {faces} faces, {len(self.regions)} uv regions, rows {used}/{self.tex}")
 
 
 def r4(v):

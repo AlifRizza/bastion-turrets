@@ -824,3 +824,19 @@ Cannon, Arrow Launcher, Hive Carrier drones.
 7. **Nothing else changed**: plain mobs (zombie, spider) take the same shots to kill as before; the ender dragon is
    still not hurt by turrets.
 8. GameTests: `PartEntityTests` (15).
+
+## No flickering textures on the models (2026-11-21)
+
+All 42 models went through `tools/geo_check.py` (z-fighting faces in the rest pose, every clip and the code-driven
+poses, hidden faces culled); `python3 tools/geo_check.py` must report `total: 0 z-fighting pairs`.
+
+1. **Scene**: `./gradlew devClasses runClient --offline -Pshowcase=models -PshowcaseWorld=showcase_fx` (screen
+   unlocked). Every weapon at T3 on its base, the five stations and the three satellite uplinks in one row; shots in
+   `run/screenshots/showcase_models_near_NN.png` (close) and `showcase_models_far_NN.png` (24 blocks, narrow FOV).
+2. **Close up** (by hand, 2-3 blocks): walk round each turret, look at turntables, octagon tops and bottoms, glow
+   strips, barrel ends and the base deck. No shimmering stripes or speckles, at rest and while it turns.
+3. **Far** (24-48 blocks, a spyglass helps): same look; z-fighting shows first at a distance.
+4. **Clips**: place a turret (deploy), let it fire, run it out of ammo: no flicker in any of them. Hive Carrier
+   drones on their racks, Missile/Rocket Launcher reloads, Javelin doors, Tesla and Railgun coil lights.
+5. **Unchanged look**: compare against the renders of the report (before/after, 4 sides each): edges may move 0.1-0.4
+   px, nothing else. Part items in the Part Workstation look complete (no holes).
