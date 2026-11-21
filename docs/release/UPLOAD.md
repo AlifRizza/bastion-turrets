@@ -70,17 +70,21 @@ Not uploaded yet. Built for ../Anatomy and ../Xersian (unreleased): the store ch
 Changes
 - Turrets now aim at the middle of a mob's body, then its head when the body is hidden. The Gun Turret still aims at
   the head first, for its Precision Lock headshots.
+- Turret shots hit the extra hitboxes of multipart mobs (Forge PartEntity) instead of passing through them. One shot
+  hits a mob once, at the first of its hitboxes it meets; the mob itself takes the damage. A destroyed turret's blast
+  no longer hurts such a mob again for each of its parts.
 
 For mod makers
 - New server event dev.bastion.api.TurretHitEvent on the Forge event bus: posted right before a turret hit that has a
   real impact point (bullets, pellets, beams, bolts, slugs, a rocket's or capsule's direct hit, drone bullets), with the
   target, the hit point, the shot's direction, the weapon and the DamageSource the hit uses. Splash, fire and Tesla
-  chains do not post it.
+  chains do not post it. On a multipart mob the target is the parent and getHitPart() is the part the shot met (null
+  for the mob's own hitbox).
 ```
 
 ## Changelog: 0.5.1
 
-Not uploaded yet (2026-11-01). Jar = 0.5.0 + the camera-mod crash fix only.
+Uploaded to CurseForge and approved 2026-11-01. Jar = 0.5.0 + the camera-mod crash fix only, built from 27bb322.
 
 ```
 Fixes

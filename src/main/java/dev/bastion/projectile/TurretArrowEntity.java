@@ -1,5 +1,7 @@
 package dev.bastion.projectile;
 
+import dev.bastion.weapon.Hitscan;
+import net.minecraftforge.entity.PartEntity;
 import dev.bastion.registry.BastionEntities;
 import dev.bastion.registry.BastionWeaponTypes;
 import dev.bastion.turret.TurretBaseBlockEntity;
@@ -100,7 +102,11 @@ public class TurretArrowEntity extends Arrow {
     /** The turret's valid targets only (Bullets.filtered's rule); a client copy, which has no turret, hits nothing. */
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && entity instanceof LivingEntity living && !(entity instanceof TurretHitboxEntity)
+        return super.canHitEntity(entity) && Hitscan.throughParts(this::valid).test(entity);
+    }
+
+    private boolean valid(Entity entity) {
+        return entity instanceof LivingEntity living && !(entity instanceof TurretHitboxEntity)
                 && !living.isInvulnerable() && turret != null && level().getBlockEntity(turret) instanceof TurretBaseBlockEntity base
                 && base.hits(living, controller) && BastionWeaponTypes.ARROW_LAUNCHER.get().canTarget(living, base);
     }
@@ -108,10 +114,11 @@ public class TurretArrowEntity extends Arrow {
     /**
      * The weapon's damage at any speed: vanilla deals ceil(speed * base damage), so the base is damage / speed (a hair under,
      * so the float speed cannot round 3 up to 4). The target's hurt cooldown is cleared, else the five arrows after the first
-     * would bounce off.
+     * would bounce off. A multipart mob's part is a hit on its parent: vanilla's damage, knockback, glow and kill credit land there.
      */
     @Override
     protected void onHitEntity(EntityHitResult hit) {
+        if (hit.getEntity() instanceof PartEntity<?> part) hit = new EntityHitResult(part.getParent(), hit.getLocation());
         hit.getEntity().invulnerableTime = 0;
         setCritArrow(false);
         setBaseDamage((damage - 0.01) / Math.max(getDeltaMovement().length(), 1e-3));

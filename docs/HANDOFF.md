@@ -7,6 +7,17 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
+**NOW (2026-11-12): 0.5.2, turret shots hit Forge part entities (user, for Anatomy's bone-following hitboxes; first
+mob xersian:grazer).** Spec `docs/superpowers/specs/2026-11-10-turret-hits-part-entities-design.md`, plan
+`docs/superpowers/plans/2026-11-10-turret-hits-part-entities.md`, ledger `.superpowers/sdd/2026-11-10-turret-hits-part-entities/`.
+`Hitscan.throughParts(canHit)`: a part counts when it is pickable and its parent passes the filter; `Hitscan.trace`
+lists each mob once (nearest box) before the pierce budget, as a `Hitscan.Hit` (entity = parent, `part`); projectiles,
+`ManualAim.pick` and the Arrow use the same helper; damage, effects and kills go to the parent. `TurretHitEvent.getHitPart()`
+(nullable; the 5-arg constructor stays). `BastionExplosion` skips parts (was a double hit). Javelin: the mob it touches
+takes the full blast. Ender dragon still immune (user 2026-11-10: not pickable, so its parts are rejected too). Test mob
+`gametest/PartedZombie` (a zombie with one part, no new entity type). Committed 2026-11-21 (user 18:37), not pushed. Anatomy's
+`BastionCompat` may read `getHitPart()` (prompt handed to the Xersian session).
+
 **NOW (2026-11-01): 0.5.1 = 0.5.0 + the camera-mod startup crash fix only (GitHub issue #1, commit 27bb322), for
 CurseForge. The store changelog never mentions Anatomy or Xersian (unreleased, user 2026-11-01).**
 

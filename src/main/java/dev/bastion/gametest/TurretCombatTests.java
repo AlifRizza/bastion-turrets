@@ -263,6 +263,7 @@ public class TurretCombatTests {
             Vec3 toHusk = husk.getBoundingBox().getCenter().subtract(Vec3.atCenterOf(helper.absolutePos(BASE))).normalize();
             helper.assertTrue(hit.getDirection().dot(toHusk) > 0.9, "shot direction " + hit.getDirection() + " does not point at the husk");
             helper.assertTrue(Bastion.id("gun").equals(hit.getWeapon()), "weapon " + hit.getWeapon());
+            helper.assertTrue(hit.getHitPart() == null, "a plain husk reported a part: " + hit.getHitPart());
             helper.assertTrue(hurts.stream().anyMatch(source -> source == hit.getSource()), "hurt() got another DamageSource than the event");
             helper.succeed();
         });

@@ -1,5 +1,6 @@
 package dev.bastion.damage;
 
+import net.minecraftforge.entity.PartEntity;
 import dev.bastion.Bastion;
 import dev.bastion.turret.TurretHitboxEntity;
 import dev.bastion.weapon.Hitscan;
@@ -41,7 +42,8 @@ public final class BastionExplosion {
                                 Predicate<Entity> affects, @Nullable Entity direct) {
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(TURRET_BLAST), direct);
         for (Entity entity : level.getEntities((Entity) null, new AABB(center, center).inflate(radius),
-                e -> e.isAlive() && !(e instanceof TurretHitboxEntity) && !(e instanceof ItemEntity) && affects.test(e))) {
+                // Never a multipart mob's parts: the mob is hit once, by its own box (a part would hurt it again through to it).
+                e -> e.isAlive() && !(e instanceof TurretHitboxEntity) && !(e instanceof ItemEntity) && !(e instanceof PartEntity<?>) && affects.test(e))) {
             Vec3 offset = entity.getBoundingBox().getCenter().subtract(center);
             double distance = offset.length();
             if (distance > radius) continue;

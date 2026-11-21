@@ -1,5 +1,6 @@
 package dev.bastion.projectile;
 
+import net.minecraft.world.phys.EntityHitResult;
 import dev.bastion.damage.BastionExplosion;
 import dev.bastion.network.BastionNetwork;
 import dev.bastion.network.TurretImpactEvent;
@@ -211,11 +212,11 @@ public class JavelinMissileEntity extends Projectile implements GeoEntity {
         entityData.set(TICKS_LEFT, Math.max(0, flightTicks() - age));
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (hit.getType() != HitResult.Type.MISS) {
-            explode(hit.getLocation());
+            explode(hit.getLocation(), hit instanceof EntityHitResult touched ? Hitscan.owner(touched.getEntity()) : null);
             return;
         }
         setPos(next);
-        if (age >= flightTicks()) explode(next);
+        if (age >= flightTicks()) explode(next, null);
     }
 
     private int flightTicks() {
@@ -230,7 +231,7 @@ public class JavelinMissileEntity extends Projectile implements GeoEntity {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && affects(entity);
+        return super.canHitEntity(entity) && Hitscan.throughParts(this::affects).test(entity);
     }
 
     /** What the firing turret would shoot; with the turret gone, plain hostiles. Never turrets or their parts. */
@@ -240,10 +241,15 @@ public class JavelinMissileEntity extends Projectile implements GeoEntity {
         return base == null ? entity instanceof Enemy : base.hits(living, controller);
     }
 
-    private void explode(Vec3 at) {
+    /**
+     * The blast at {@code at}. {@code touched} = the mob it ran into (a multipart mob's parent when it met a part): the full
+     * blast, as at its feet, however far its body is from the tail or neck it met.
+     */
+    private void explode(Vec3 at, @Nullable Entity touched) {
         if (!(level() instanceof ServerLevel server)) return;
         DamageSource source = new DamageSource(server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BastionExplosion.TURRET_BLAST), this);
-        for (LivingEntity hit : Splash.around(server, at, radius, this::affects, null)) {
+        if (touched != null) Hitscan.damage(touched, source, damage);
+        for (LivingEntity hit : Splash.around(server, at, radius, this::affects, touched)) {
             float d = (float) (Splash.distance(at, hit.getBoundingBox()) / radius);
             Hitscan.damage(hit, source, Mth.lerp(d, damage, edgeDamage));
         }

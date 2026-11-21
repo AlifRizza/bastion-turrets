@@ -1,5 +1,6 @@
 package dev.bastion.projectile;
 
+import net.minecraftforge.entity.PartEntity;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.damage.BastionExplosion;
 import dev.bastion.network.BastionNetwork;
@@ -145,15 +146,16 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hit.getType() != HitResult.Type.MISS) {
                 Vec3 normal = hit instanceof BlockHitResult block ? Vec3.atLowerCornerOf(block.getDirection().getNormal()) : Vec3.ZERO;
-                if (hit instanceof EntityHitResult entityHit) {
-                    explode(impactPoint(entityHit.getEntity(), position(), motion), entityHit.getEntity(), normal);
+                if (hit instanceof EntityHitResult entityHit) { // a multipart mob's part: the hit is on its parent, at the part
+                    Entity met = entityHit.getEntity();
+                    explode(impactPoint(met, position(), motion), Hitscan.owner(met), met instanceof PartEntity<?> ? met : null, normal);
                 } else {
-                    explode(hit.getLocation(), null, normal);
+                    explode(hit.getLocation(), null, null, normal);
                 }
                 return;
             }
             if (--fuel <= 0) {
-                explode(position(), null, Vec3.ZERO);
+                explode(position(), null, null, Vec3.ZERO);
                 return;
             }
         }
@@ -236,7 +238,7 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && affects(entity);
+        return super.canHitEntity(entity) && Hitscan.throughParts(this::affects).test(entity);
     }
 
     /** What the firing turret would shoot; with the turret gone, plain hostiles. Never turrets or their parts. */
@@ -246,10 +248,11 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         return base == null ? entity instanceof Enemy : base.hits(living, controller);
     }
 
-    private void explode(Vec3 at, @Nullable Entity direct, Vec3 normal) {
+    /** {@code part}: the part of the multipart {@code direct} it met, for TurretHitEvent (null: its own box). */
+    private void explode(Vec3 at, @Nullable Entity direct, @Nullable Entity part, Vec3 normal) {
         if (!(level() instanceof ServerLevel server)) return;
         if (direct != null && damage > 0) {
-            Hitscan.damage(direct, BastionDamageTypes.turretShot(server), damage, at, getDeltaMovement(), EntityType.getKey(getType()));
+            Hitscan.damage(direct, BastionDamageTypes.turretShot(server), damage, at, getDeltaMovement(), EntityType.getKey(getType()), part);
         }
         BastionExplosion.detonate(server, at, splashRadius, splashDamage, knockback, this::affects, this);
         BastionNetwork.sendNear(server, BlockPos.containing(at), new TurretImpactEvent(at, blastKind, splashRadius / 3.5f, normal, getId()));

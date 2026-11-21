@@ -806,3 +806,21 @@ Bastion's part (plain Bastion, no other mods): the aim moved to the body centre.
    but whose head shows is still shot (in the head).
 4. GameTests: `gunShotPostsTurretHitEvent`, `splashPostsNoTurretHitEvent`, `laserPostsTurretHitEventPerTarget`,
    `rocketDirectHitPostsTurretHitEvent`, `turretsAimAtTheBodyCentre`, `gunStillAimsAtTheHead`.
+
+### Multipart mobs (Forge PartEntity, 2026-11-10)
+
+Needs a mob with extra hitboxes: Xersian's grazer (Anatomy parts). The checks below go per weapon: Gun, Machine Gun,
+Shotgun, Sniper, Railgun, Ion Rifle, Plasma Repeater, Plasma Cannon, Laser Rifle, Rocket/Missile, Javelin, Brood
+Cannon, Arrow Launcher, Hive Carrier drones.
+
+1. **Parts stop shots**: stand the turret so the grazer's head, neck or tail is between it and the body. Tracers end
+   on the part, the grazer loses health, and Anatomy marks that part (not the body behind it).
+2. **One hit per shot**: a Sniper or Railgun (pierce) through a head and the body behind: one damage number per shot,
+   and the mob behind the grazer is still hit.
+3. **Severed parts let shots through**: after a part is cut off, shots at the spot where it was fly on to the body.
+4. **Turrets still aim at the body**: the barrel follows the grazer's body centre, never a tail or neck tip.
+5. **Javelin on a tail**: a Javelin that comes down on the tail does its full damage to the grazer.
+6. **Overwatch**: aim the crosshair at a grazer's head with a Missile Launcher: it locks on the grazer.
+7. **Nothing else changed**: plain mobs (zombie, spider) take the same shots to kill as before; the ender dragon is
+   still not hurt by turrets.
+8. GameTests: `PartEntityTests` (15).

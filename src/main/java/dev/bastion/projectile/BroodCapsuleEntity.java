@@ -1,5 +1,6 @@
 package dev.bastion.projectile;
 
+import net.minecraftforge.entity.PartEntity;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.network.BastionNetwork;
 import dev.bastion.network.TurretImpactEvent;
@@ -144,11 +145,14 @@ public class BroodCapsuleEntity extends Projectile implements TurretUnit, GeoEnt
         BlockHitResult hit = level().clip(new ClipContext(position(), to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         if (hitDamage > 0 && !struck && motion.y < 0) { // on a head on the way down, above what it stops on: that creature alone
             Vec3 end = hit.getType() == HitResult.Type.MISS ? to : hit.getLocation();
-            EntityHitResult head = ProjectileUtil.getEntityHitResult(level(), this, position(), end, getBoundingBox().expandTowards(end.subtract(position())).inflate(0.3), this::hits);
+            EntityHitResult head = ProjectileUtil.getEntityHitResult(level(), this, position(), end, getBoundingBox().expandTowards(end.subtract(position())).inflate(0.3),
+                    Hitscan.throughParts(this::hits)); // a part (not a severed one: not pickable) stands for its parent
             if (head != null) {
                 struck = true;
-                Hitscan.damage(head.getEntity(), BastionDamageTypes.turretShot(level()), hitDamage,
-                        TurretRocketEntity.impactPoint(head.getEntity(), position(), end.subtract(position())), motion, EntityType.getKey(getType()));
+                Entity met = head.getEntity();
+                Hitscan.damage(Hitscan.owner(met), BastionDamageTypes.turretShot(level()), hitDamage,
+                        TurretRocketEntity.impactPoint(met, position(), end.subtract(position())), motion, EntityType.getKey(getType()),
+                        met instanceof PartEntity<?> ? met : null);
             }
         }
         hasImpulse = true; // velocity to clients every tick, so they follow the arc
