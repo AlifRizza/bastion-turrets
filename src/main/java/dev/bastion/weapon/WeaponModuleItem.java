@@ -5,6 +5,7 @@ import dev.bastion.registry.BastionWeaponTypes;
 import dev.bastion.turret.BaseKind;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -31,6 +32,9 @@ import java.util.function.Consumer;
 public class WeaponModuleItem extends Item implements GeoItem {
     private final ResourceLocation weaponId;
     private final BaseKind kind;
+    /** A Mk2 module draws its Mk1's model (that file name), with the mk2_* bones shown; null for every other module. */
+    @Nullable
+    private final String mk1Model;
     private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
 
     public WeaponModuleItem(Properties properties, ResourceLocation weaponId) {
@@ -44,9 +48,20 @@ public class WeaponModuleItem extends Item implements GeoItem {
 
     /** @param kind the only kind of base this module mounts on */
     public WeaponModuleItem(Properties properties, ResourceLocation weaponId, BaseKind kind) {
+        this(properties, weaponId, kind, null);
+    }
+
+    /** @param mk1Model for a Mk2 module: the model, texture and animation file name of the Mk1 it upgrades */
+    public WeaponModuleItem(Properties properties, ResourceLocation weaponId, BaseKind kind, @Nullable String mk1Model) {
         super(properties);
         this.weaponId = weaponId;
         this.kind = kind;
+        this.mk1Model = mk1Model;
+    }
+
+    /** A Mk2 module: its Mk1's model with the mk2_* bones (armour, rank stripe) shown. */
+    public boolean mk2() {
+        return mk1Model != null;
     }
 
     public BaseKind kind() {
@@ -86,9 +101,21 @@ public class WeaponModuleItem extends Item implements GeoItem {
         return data == null || !BuiltInRegistries.ITEM.getTagOrEmpty(data.ammo()).iterator().hasNext() ? Ingredient.EMPTY : Ingredient.of(data.ammo());
     }
 
-    /** Model, texture and animation file name: the item id path, e.g. gun_turret. */
+    /** Model, texture and animation file name: the item id path, e.g. gun_turret (a Mk2: its Mk1's). */
     public String modelName() {
-        return BuiltInRegistries.ITEM.getKey(this).getPath();
+        return mk1Model != null ? mk1Model : BuiltInRegistries.ITEM.getKey(this).getPath();
+    }
+
+    /** Lang key of the one-line ability text, after the item id (a Mk2 has its own line). */
+    public String abilityKey() {
+        return "tooltip.bastion.weapon." + BuiltInRegistries.ITEM.getKey(this).getPath() + ".ability";
+    }
+
+    /** Its ability line, with the numbers its weapon type fills in (see WeaponType#abilityArgs). */
+    public net.minecraft.network.chat.MutableComponent ability() {
+        WeaponData data = data();
+        WeaponType type = data == null ? null : BastionWeaponTypes.REGISTRY.get().getValue(data.type());
+        return type == null ? Component.translatable(abilityKey()) : Component.translatable(abilityKey(), type.abilityArgs(data));
     }
 
     @Override
@@ -98,16 +125,20 @@ public class WeaponModuleItem extends Item implements GeoItem {
         tooltip.add(Component.translatable("tooltip.bastion.weapon.damage", fmt(data.damage())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.bastion.weapon.fire_rate", fmt(20f / data.fireInterval())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.bastion.weapon.range", fmt(data.range())).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.bastion.weapon." + modelName() + ".ability").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(ability().withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable(switch (kind) {
             case STANDARD -> "tooltip.bastion.weapon.fits_small";
             case LARGE -> "tooltip.bastion.weapon.fits_large";
             case FORTRESS -> "tooltip.bastion.weapon.fits_fortress";
             case MAKESHIFT -> "tooltip.bastion.weapon.fits_makeshift";
         }).withStyle(ChatFormatting.DARK_GRAY));
+        // 0.6.x only (naming overhaul): the name a 0.5 player knew; drop in 0.7.0
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(this);
+        String formerly = "tooltip." + id.getNamespace() + ".formerly." + id.getPath();
+        if (Language.getInstance().has(formerly)) tooltip.add(Component.translatable(formerly).withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static String fmt(float value) {
+    public static String fmt(float value) {
         return value == (int) value ? Integer.toString((int) value) : String.format("%.1f", value);
     }
 

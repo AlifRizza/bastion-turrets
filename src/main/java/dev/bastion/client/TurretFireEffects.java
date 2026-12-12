@@ -11,6 +11,7 @@ import dev.bastion.client.vfx.WeaponFx;
 import dev.bastion.network.TurretFireEvent;
 import dev.bastion.registry.BastionSounds;
 import dev.bastion.turret.TurretBaseBlockEntity;
+import dev.bastion.turret.targeting.TargetSelector;
 import dev.bastion.unit.HiveDroneEntity;
 import dev.bastion.weapon.WeaponData;
 import net.minecraft.client.Minecraft;
@@ -47,7 +48,7 @@ public final class TurretFireEffects {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !(level.getBlockEntity(event.pos()) instanceof TurretBaseBlockEntity turret)) return;
         WeaponData data = turret.inventory().weaponData();
-        int color = 0xFF000000 | (data == null ? 0xFFFFFF : data.shotColor());
+        int color = event.execute() ? VfxPresets.EXECUTE_RED : 0xFF000000 | (data == null ? 0xFFFFFF : data.shotColor());
         WeaponFx fx = WeaponFx.of(event.weaponType());
         ClientTurret client = ClientTurret.of(event.pos());
         RandomSource random = RandomSource.create(event.seed());
@@ -74,10 +75,13 @@ public final class TurretFireEffects {
         if (weapon != null) {
             weapon.emptyTube(event.muzzle()); // Rocket Launcher: the rocket left this tube
             weapon.trigger("fire");
+            if (fx == WeaponFx.SKYGUARD) weapon.trigger("fire_" + Math.floorMod(event.muzzle(), 6) / 2); // that pod recoils
             if (!salvoMate) weapon.recoil.impulse(fx.recoilKick());
         }
+        long previousShot = client.lastShotTick;
         client.streak = now - client.lastShotTick <= 20 ? client.streak + 1 : 1;
         client.lastShotTick = now;
+        client.lastMuzzle = event.muzzle();
         if (fx.early()) { // rustic: lit sprites or real arrows, no glow, light, casing or heat haze
             EarlyEffects.fire(level, event, fx, client, muzzle, direction, color);
             return;
@@ -118,8 +122,17 @@ public final class TurretFireEffects {
             LaserEffects.fire(level, event, muzzle, color);
             return;
         }
-        if (fx == WeaponFx.FLAMETHROWER) {
-            FlameEffects.pulse(level, event, client, muzzle, direction, data == null ? 8 : data.range(), color);
+        if (fx == WeaponFx.LASER_SCYTHE) { // one event a tick while it sweeps: the first (none the tick before) flashes and sounds
+            if (data != null && !event.shots().isEmpty()) { // the barrel on this beam: pivot, server muzzle and end are one line
+                Vec3 local = turret.toLocal(event.shots().get(0).end().subtract(turret.pivot(data)));
+                turret.holdSweepAim(TargetSelector.yaw(local), -TargetSelector.elevation(local), now + 2);
+            }
+            LaserEffects.sweep(level, event, muzzle, color, now - previousShot > 1);
+            return;
+        }
+        if (fx == WeaponFx.FLAMETHROWER || fx == WeaponFx.BLUE_INFERNO) {
+            FlameEffects.pulse(level, event, client, muzzle, direction, data == null ? 8 : data.range(),
+                    data == null ? 16 : data.params().getOrDefault("cone_angle", 16f), color, fx.fire().get());
             return;
         }
         if (fx == WeaponFx.REPULSOR) { // the wave follows the barrel, not the first pushed mob
@@ -146,17 +159,25 @@ public final class TurretFireEffects {
             VfxManager.play(VfxPresets.HEAT_HAZE, muzzle, direction, VfxParams.of().seed(event.seed() + 1));
         }
 
-        if (fx.casing() && client.eject != null) {
+        Vec3 port = fx == WeaponFx.SKYGUARD ? client.ejects[Math.floorMod(event.muzzle(), 6) / 2] : client.eject; // a pod's own drum
+        if (fx.casing() && port != null) {
             Vec3 right = direction.cross(new Vec3(0, 1, 0));
             right = right.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : right.normalize(); // barrel straight up or down
             Vec3 velocity = right.scale(0.11 + random.nextFloat() * 0.05).add(0, 0.12 + random.nextFloat() * 0.06, 0)
                     .add(direction.scale(-0.03));
-            CasingRenderer.eject(event.pos(), client.eject, velocity, color, false, event.seed());
+            CasingRenderer.eject(event.pos(), port, velocity, color, false, event.seed());
         }
 
         if (fx.pump()) pump(level, event, client, color, random);
 
         for (TurretFireEvent.Shot shot : event.shots()) {
+            if (event.speed() > 0 && (fx == WeaponFx.ANTI_AIR || fx == WeaponFx.SKYGUARD)) { // a heavy glowing round with a ribbon behind it, not a thin tracer
+                // Trail 6: one tick of travel at its 6 blocks a tick, the shortest ribbon a bolt keeps (TracerRenderer.points).
+                TracerRenderer.spawnBolt(shot.blockState(), muzzle, shot.end(), event.speed(), color, fx.tracerWidth(), 0.11f, 6f,
+                        (end, normal, hit, blockState) -> impact(level, fx, event.precisionLock(),
+                                new TurretFireEvent.Shot(end, normal, hit, blockState), color, event.seed()));
+                continue;
+            }
             if (event.speed() > 0) { // a bullet: flies its path until the server says where it ended (BulletImpact)
                 TracerRenderer.spawnBullet(shot.blockState(), muzzle, shot.end(), event.speed(), color, fx.tracerWidth(),
                         (end, normal, hit, blockState) -> impact(level, fx, event.precisionLock(),

@@ -1,4 +1,4 @@
-# Upload sheet: 0.5.0
+# Upload sheet: 0.6.0
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/libs/bastion-1.20.1-0.5.0.jar` (`./gradlew build`) |
-| Version number         | 0.5.0                                                     |
-| Version name           | Bastion Turrets 0.5.0                                     |
+| File                   | `build/upload/0.6.0/bastion-1.20.1-0.6.0.jar` (built from its commit) |
+| Version number         | 0.6.0                                                     |
+| Version name           | Bastion Turrets 0.6.0                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -61,10 +61,78 @@ Renumbered 2026-10-31 (user): 0.3.2 was skipped (its changelog went into 0.4.0, 
 work ships as **0.5.0** together with the Fortress and 3x3 turrets, so the 0.5.0 upload has the real sounds. There is
 no separate 0.6.0 any more: next is 0.6.0 upgrades, 0.7.0 hybrids, 0.8.0 utility turrets, 0.9.x fixes and balance,
 then 1.0.0. Store text: `DESCRIPTION_UPDATE_0.5.0.md` (0.5.0 and 0.6.0 parts in one).
+0.5.1 (2026-11-01): the camera-mod crash fix, uploaded. 0.5.2 (TurretHitEvent, part hitboxes) was never uploaded on its own
+and ships inside **0.6.0** (2026-12-12): turret upgrades Mk2/Mk3, the Interceptor, new turret names. Store text: the whole
+description is replaced (`DESCRIPTION.curseforge.html`, Weapons table gone, user 2026-12-12); `DESCRIPTION_UPDATE_0.6.0.md`.
+
+## Changelog: 0.6.0
+
+Committed and pushed 2026-12-12, uploaded by the user. Holds 0.5.2 too (never uploaded on its own).
+Upload folder: `build/upload/0.6.0/`.
+
+```
+New: turret upgrades
+- An Augment Core turns a weapon module into its next Mk. Mk2: the module plus an Augment Core Mk2 at the Module
+  Workstation, same base, stronger, new look. Mk3: a new turret with a new job on a bigger base, assembled at the Part
+  Assembler from the Mk2, an Augment Core Mk3 and two new parts.
+- Sentry Mk2: heavier rounds (10) and the Sentry's Precision Lock.
+- Executioner Rifle (Mk3 of the Sentry, Large Turret Base): accurate, heavier (14, 40 blocks), and Execute: a hit on a
+  mob under 30% health deals x3, bosses too (with the lock and a headshot up to x6.75). Finishes what other turrets
+  wounded.
+- Gatling Mk2 and Scattergun Mk2: heavier rounds, a new look.
+- Vulcan Autocannon (Mk3 of the Gatling, Large Turret Base): a heavy rotary cannon, big armour-piercing rounds, slower
+  fire.
+- Hellstorm Flak Cannon (Mk3 of the Scattergun, Large Turret Base): explosive buckshot, twelve pellets that each blow up
+  small where they hit, for crowds.
+- Incinerator Mk2: longer, wider flames. Beam Lance Mk2: a stronger beam.
+- Blue Inferno (Mk3 of the Incinerator, Large Turret Base): blue fire, farther, wider and hotter; mobs burn blue.
+- Laser Scythe (Mk3 of the Beam Lance, Large Turret Base): charges, then sweeps its beam across a wide front, through
+  every mob in its path; it burns a mob every tick the beam is on it (up to 6 times a sweep).
+- Interceptor Mk2: heavier rounds (16), a new look.
+- Aegis Skyguard (Mk3 of the Interceptor, Fortress Turret Base): three cannon pods round a radar, each turning all the
+  way round and firing on its own (16 a bolt, 48 blocks): up to three flyers at once, and pods with nothing of their own
+  join in on the same one (up to 120 damage a second on one flyer).
+- Research: Augment Core Mk2 and Mk3 in the Workshop tab; the Turret Codex lists each turret's upgrades.
+
+New turret
+- Interceptor Mk1 (Large Turret Base): shoots flying mobs only (phantoms, ghasts, blazes in the air), four barrels in
+  turn, heavy glowing rounds; at rest its barrels point up.
+
+Renamed
+- 32 of the 36 turrets have new names: no "Turret" in them, Mk1 / Mk2, and a codename for each Mk3. Your turrets,
+  recipes and configs are unchanged, and in 0.6 a turret's tooltip still says what it was called.
+- Gun Turret → Sentry, Machine Gun Turret → Gatling, Shotgun Turret → Scattergun, Flamethrower Turret → Incinerator,
+  Laser Rifle Turret → Beam Lance, Cobblestone Turret → Cobble Slinger, Snowball Repeater → Snow Repeater, Potato
+  Shotgun → Spud Blaster, Arrow Launcher → Volley Launcher, Sniper Turret → Longshot, Rocket Launcher Turret → Salvo
+  Pod, Ion Rifle Turret → Ion Projector, Mortar Turret → Hellfire Mortar, Missile Launcher Turret → Hydra Missile Pod,
+  Javelin Missile Turret → Javelin, Brood Cannon Turret → Broodmother Cannon; Plasma Repeater, Railgun, Tesla Coil,
+  Plasma Cannon and Hive Carrier drop the word "Turret".
+
+Changes
+- Turrets aim at the middle of a mob's body, then its head when the body is hidden. The Sentry still aims at the head
+  first, for its Precision Lock headshots.
+- Turret shots hit the extra hitboxes of multipart mobs instead of passing through them. One shot hits a mob once, at
+  the first of its hitboxes it meets; the mob itself takes the damage. A destroyed turret's blast no longer hurts such a
+  mob again for each of its parts.
+- Turrets shoot MmmMmmMmmMmm's Target Dummy by default, the ground-only ones too (the Interceptors only when it stands 10
+  or more blocks above them), and players near the dummy see the turret's damage numbers and DPS on the action bar; a
+  Never rule in the Targeting tab stops them.
+
+Fixes
+- No more flickering textures on the turret models.
+
+For mod makers
+- New server event dev.bastion.api.TurretHitEvent on the Forge event bus: posted right before a turret hit that has a
+  real impact point (bullets, pellets, beams, bolts, slugs, a rocket's or capsule's direct hit, drone bullets), with the
+  target, the hit point, the shot's direction, the weapon and the DamageSource the hit uses. Splash, fire and Tesla
+  chains do not post it. On a multipart mob the target is the parent and getHitPart() is the part the shot met.
+- Other mods' entities can join through the entity tags bastion:always_targeted and bastion:grounded (stands on the
+  ground although its gravity is off).
+```
 
 ## Changelog: 0.5.2
 
-Not uploaded yet. Built for ../Anatomy and ../Xersian (unreleased): the store changelog must not mention them.
+Never uploaded on its own: shipped inside 0.6.0. Built for ../Anatomy and ../Xersian (unreleased): the store changelog must not mention them.
 
 ```
 Changes

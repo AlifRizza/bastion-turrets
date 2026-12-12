@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:shotgun_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:flak_barrels",
+      "count": 1
+    },
+    {
+      "item": "bastion:flak_magazine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:flak_cannon_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

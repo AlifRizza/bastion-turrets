@@ -453,7 +453,7 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
 
         graphics.fill(10, 120, imageWidth - 10, 121, 0xFF3C4550);
         fit(graphics, Component.translatable("gui.bastion.info.ability"), 10, 126, imageWidth - 20, MUTED);
-        List<FormattedCharSequence> lines = font.split(Component.translatable("tooltip.bastion.weapon." + module.modelName() + ".ability"),
+        List<FormattedCharSequence> lines = font.split(module.ability(),
                 imageWidth - 20);
         for (int i = 0; i < lines.size(); i++) graphics.drawString(font, lines.get(i), 10, 138 + i * 10, TEXT, false);
     }

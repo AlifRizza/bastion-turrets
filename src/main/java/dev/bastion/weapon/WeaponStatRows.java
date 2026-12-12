@@ -25,7 +25,7 @@ public final class WeaponStatRows {
                 new Row("range", fmt(stats.range())),
                 new Row("turn_speed", fmt(stats.turnSpeed() * 20) + "°/s"),
                 // The Laser Rifle passes through every valid target on its line.
-                new Row("pierce", data.type().equals(BastionWeaponTypes.LASER_RIFLE.getId()) ? "∞" : String.valueOf(stats.pierce())),
+                new Row("pierce", BastionWeaponTypes.laser(data.type()) ? "∞" : String.valueOf(stats.pierce())),
                 new Row("spread", fmt(stats.spread()) + "°"),
                 new Row("ammo_save", Math.round(stats.ammoSaveChance() * 100) + "%"));
     }

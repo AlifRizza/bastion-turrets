@@ -12,6 +12,7 @@
   "aim_lock_ticks": 2,
   "min_pitch": 40,
   "max_pitch": 85,
+  "rest_pitch": 40,
   "pivot_height": 0.4375,
   "muzzle_length": 1.5875,
   "params": {

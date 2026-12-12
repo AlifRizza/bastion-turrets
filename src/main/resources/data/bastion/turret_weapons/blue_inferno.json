@@ -1,0 +1,22 @@
+{
+  "type": "bastion:blue_inferno",
+  "ammo": "bastion:ammo/fuel",
+  "energy_color": "#4FA8FF",
+  "range": 14,
+  "fire_interval": 2,
+  "damage": 2.0,
+  "ammo_per_shot": 0.035,
+  "turn_speed": 9,
+  "aim_tolerance": 10,
+  "aim_lock_ticks": 1,
+  "sweep_tolerance": 180,
+  "min_pitch": -20,
+  "max_pitch": 60,
+  "pivot_height": 0.8125,
+  "muzzle_length": 1.85,
+  "params": {
+    "cone_angle": 28,
+    "burn_ticks": 80,
+    "burn_damage": 5
+  }
+}

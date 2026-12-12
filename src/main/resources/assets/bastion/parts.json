@@ -89,6 +89,29 @@
       "glow_lens"
     ]
   },
+  "executioner_barrel": {
+    "model": "executioner_turret",
+    "texture": "item/executioner_turret",
+    "bones": [
+      "barrel_0",
+      "glow_barrel",
+      "muzzle_brake",
+      "bore"
+    ]
+  },
+  "executioner_scope": {
+    "model": "executioner_turret",
+    "texture": "item/executioner_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "glow_strips",
+      "vent_l",
+      "vent_r",
+      "sensor",
+      "glow_lens"
+    ]
+  },
   "machine_gun_barrels": {
     "model": "machine_gun_turret",
     "texture": "item/machine_gun_turret",
@@ -149,6 +172,50 @@
       "axle",
       "sensor",
       "glow_lens"
+    ]
+  },
+  "autocannon_barrels": {
+    "model": "autocannon_turret",
+    "texture": "item/autocannon_turret",
+    "bones": [
+      "barrel_cluster",
+      "bores",
+      "glow_barrels"
+    ]
+  },
+  "autocannon_drum": {
+    "model": "autocannon_turret",
+    "texture": "item/autocannon_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "drum",
+      "glow_strips",
+      "vent_l",
+      "vent_r"
+    ]
+  },
+  "flak_barrels": {
+    "model": "flak_cannon_turret",
+    "texture": "item/flak_cannon_turret",
+    "bones": [
+      "barrel_0",
+      "ports",
+      "glow_barrel",
+      "bore"
+    ]
+  },
+  "flak_magazine": {
+    "model": "flak_cannon_turret",
+    "texture": "item/flak_cannon_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "magazine",
+      "shells",
+      "glow_strips",
+      "vent_l",
+      "vent_r"
     ]
   },
   "sniper_barrel": {
@@ -545,6 +612,38 @@
       "glow_strips"
     ]
   },
+  "anti_air_barrels": {
+    "model": "anti_air_turret",
+    "texture": "item/anti_air_turret",
+    "bones": [
+      "pod_l",
+      "pod_r",
+      "barrels_l",
+      "barrels_r",
+      "bores_l",
+      "bores_r",
+      "glow_pod_l",
+      "glow_pod_r"
+    ]
+  },
+  "anti_air_housing": {
+    "model": "anti_air_turret",
+    "texture": "item/anti_air_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "glow_strips",
+      "sensor",
+      "glow_lens"
+    ]
+  },
+  "anti_air_mount": {
+    "model": "anti_air_turret",
+    "texture": "item/anti_air_turret",
+    "bones": [
+      "yaw_pivot"
+    ]
+  },
   "javelin_silo": {
     "model": "javelin_turret",
     "texture": "item/javelin_turret",
@@ -632,6 +731,98 @@
     "bones": [
       "bays",
       "glow_bays"
+    ]
+  },
+  "blue_inferno_tanks": {
+    "model": "blue_inferno_turret",
+    "texture": "item/blue_inferno_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "tanks",
+      "glow_tanks",
+      "feed",
+      "glow_strips",
+      "vent_l",
+      "vent_r",
+      "sensor",
+      "glow_lens"
+    ]
+  },
+  "blue_inferno_nozzle": {
+    "model": "blue_inferno_turret",
+    "texture": "item/blue_inferno_turret",
+    "bones": [
+      "barrel_0",
+      "heatshield",
+      "glow_barrel",
+      "nozzle",
+      "bore",
+      "glow_guides",
+      "igniter",
+      "glow_igniter"
+    ]
+  },
+  "laser_scythe_emitter": {
+    "model": "laser_scythe_turret",
+    "texture": "item/laser_scythe_turret",
+    "bones": [
+      "barrel_0",
+      "focus_rings",
+      "glow_focus",
+      "emitter",
+      "glow_emitter"
+    ]
+  },
+  "laser_scythe_gimbal": {
+    "model": "laser_scythe_turret",
+    "texture": "item/laser_scythe_turret",
+    "bones": [
+      "body",
+      "body_frame",
+      "glow_strips",
+      "vent_l",
+      "vent_r",
+      "sensor",
+      "glow_lens"
+    ]
+  },
+  "skyguard_pods": {
+    "model": "skyguard_turret",
+    "texture": "item/skyguard_turret",
+    "bones": [
+      "pedestal_0",
+      "pod_yaw_0",
+      "pod_pitch_0",
+      "hazard_0",
+      "glow_pod_0",
+      "barrels_0",
+      "bores_0",
+      "pedestal_1",
+      "pod_yaw_1",
+      "pod_pitch_1",
+      "hazard_1",
+      "glow_pod_1",
+      "barrels_1",
+      "bores_1",
+      "pedestal_2",
+      "pod_yaw_2",
+      "pod_pitch_2",
+      "hazard_2",
+      "glow_pod_2",
+      "barrels_2",
+      "bores_2"
+    ]
+  },
+  "skyguard_radar": {
+    "model": "skyguard_turret",
+    "texture": "item/skyguard_turret",
+    "bones": [
+      "core",
+      "yaw_pivot",
+      "pitch_pivot",
+      "array",
+      "glow_radar"
     ]
   }
 }

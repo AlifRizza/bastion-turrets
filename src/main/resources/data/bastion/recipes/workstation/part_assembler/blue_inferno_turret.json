@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:flamethrower_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:blue_inferno_tanks",
+      "count": 1
+    },
+    {
+      "item": "bastion:blue_inferno_nozzle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:blue_inferno_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

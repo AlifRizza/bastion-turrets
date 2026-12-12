@@ -38,6 +38,105 @@
       "bastion:gun/fire_tail_1"
     ]
   },
+  "anti_air.fire": {
+    "subtitle": "subtitles.bastion.anti_air.fire",
+    "sounds": [
+      {
+        "name": "bastion:anti_air/fire_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:anti_air/fire_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:anti_air/fire_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "anti_air.fire_tail": {
+    "subtitle": "subtitles.bastion.anti_air.fire",
+    "sounds": [
+      {
+        "name": "bastion:anti_air/fire_tail_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:anti_air/fire_tail_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "skyguard.fire": {
+    "subtitle": "subtitles.bastion.skyguard.fire",
+    "sounds": [
+      {
+        "name": "bastion:skyguard/fire_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:skyguard/fire_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:skyguard/fire_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "skyguard.fire_tail": {
+    "subtitle": "subtitles.bastion.skyguard.fire",
+    "sounds": [
+      {
+        "name": "bastion:skyguard/fire_tail_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:skyguard/fire_tail_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "executioner.fire": {
+    "subtitle": "subtitles.bastion.executioner.fire",
+    "sounds": [
+      {
+        "name": "bastion:executioner/fire_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:executioner/fire_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:executioner/fire_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "executioner.fire_tail": {
+    "subtitle": "subtitles.bastion.gun.fire_tail",
+    "sounds": [
+      {
+        "name": "bastion:executioner/fire_tail_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:executioner/fire_tail_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "executioner.execute": {
+    "subtitle": "subtitles.bastion.executioner.execute",
+    "sounds": [
+      {
+        "name": "bastion:executioner/execute",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "gun.lock": {
     "subtitle": "subtitles.bastion.gun.lock",
     "sounds": [
@@ -57,6 +156,36 @@
     "sounds": [
       "bastion:machine_gun/fire_tail_0",
       "bastion:machine_gun/fire_tail_1"
+    ]
+  },
+  "autocannon.fire": {
+    "subtitle": "subtitles.bastion.autocannon.fire",
+    "sounds": [
+      {
+        "name": "bastion:autocannon/fire_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:autocannon/fire_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:autocannon/fire_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "autocannon.fire_tail": {
+    "subtitle": "subtitles.bastion.autocannon.fire",
+    "sounds": [
+      {
+        "name": "bastion:autocannon/fire_tail_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:autocannon/fire_tail_1",
+        "attenuation_distance": 48
+      }
     ]
   },
   "machine_gun.spin_up": {
@@ -89,6 +218,23 @@
       "bastion:shotgun/fire_0",
       "bastion:shotgun/fire_1",
       "bastion:shotgun/fire_2"
+    ]
+  },
+  "flak.fire": {
+    "subtitle": "subtitles.bastion.flak.fire",
+    "sounds": [
+      {
+        "name": "bastion:flak/fire_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:flak/fire_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:flak/fire_2",
+        "attenuation_distance": 48
+      }
     ]
   },
   "shotgun.fire_tail": {
@@ -858,6 +1004,50 @@
       {
         "name": "bastion:brood/spider_step_3",
         "attenuation_distance": 12
+      }
+    ]
+  },
+  "blue_inferno.ignite": {
+    "subtitle": "subtitles.bastion.blue_inferno.ignite",
+    "sounds": [
+      {
+        "name": "bastion:blue_inferno/ignite_0",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "bastion:blue_inferno/ignite_1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "blue_inferno.loop": {
+    "subtitle": "subtitles.bastion.blue_inferno.loop",
+    "sounds": [
+      {
+        "name": "bastion:blue_inferno/loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "laser_scythe.sweep": {
+    "subtitle": "subtitles.bastion.laser_scythe.sweep",
+    "sounds": [
+      {
+        "name": "bastion:laser_scythe/sweep_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:laser_scythe/sweep_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "laser_scythe.charge": {
+    "subtitle": "subtitles.bastion.laser_scythe.charge",
+    "sounds": [
+      {
+        "name": "bastion:laser_scythe/charge",
+        "attenuation_distance": 24
       }
     ]
   }

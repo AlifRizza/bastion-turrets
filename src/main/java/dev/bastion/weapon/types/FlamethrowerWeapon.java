@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Flamethrower Turret: a short cone of fire, cone_angle degrees either side of the nozzle. Every pulse (fire_interval)
  * hits every valid target in the cone that the flames can reach (blocks stop them) and sets it burning (TurretBurn:
- * burn_damage per second for burn_ticks). Fire-immune targets are never engaged; the fire would not hurt them.
+ * burn_damage per second for burn_ticks, in the weapon's colour). Fire-immune targets are never engaged; the fire would not hurt them.
  */
 public class FlamethrowerWeapon extends WeaponType {
     @Override
@@ -53,7 +53,7 @@ public class FlamethrowerWeapon extends WeaponType {
             Vec3 center = target.getBoundingBox().getCenter();
             if (!inCone(from, direction, range, cone, target) || !LineOfSight.clear(context.level(), from, center)) continue;
             Hitscan.damage(target, flame, stats.damage());
-            TurretBurn.ignite(target, burnTicks, burnDamage);
+            TurretBurn.ignite(target, burnTicks, burnDamage, data.shotColor() & 0xFFFFFF); // its own fire colour (Blue Inferno: blue)
         }
         // Where the stream ends (a wall, the floor, or full range): the client splashes the flames there.
         var end = context.level().clip(new ClipContext(from, from.add(direction.scale(range)), ClipContext.Block.COLLIDER,

@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,10 +27,18 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.entity.PartEntity;
+import dev.bastion.turret.targeting.TargetFilter;
+import dev.bastion.api.TurretHitEvent;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -44,6 +53,11 @@ public class CompatModTests {
     private static final String ARENA = "arena";
     private static final BlockPos BASE = new BlockPos(2, 2, 3);
     private static final ResourceLocation INFECTED = new ResourceLocation("spore", "inf_human");
+    /** Xersian's grazer (../Xersian, -PwithXersian): a 2x2 creature whose head, neck and tail are Anatomy part entities. */
+    private static final ResourceLocation GRAZER = new ResourceLocation("xersian", "grazer");
+
+    /** MmmMmmMmmMmm's Target Dummy (-PwithDummy): a passive mob that records the damage it takes (DPS). */
+    private static final ResourceLocation DUMMY = new ResourceLocation("dummmmmmy", "target_dummy");
 
     private static TurretBaseBlockEntity gunTurret(GameTestHelper helper, boolean armed) {
         helper.setBlock(BASE, BastionBlocks.TURRET_BASE.get());
@@ -98,6 +112,39 @@ public class CompatModTests {
             helper.assertTrue(round.stream().anyMatch(p -> !helper.getBlockState(p).is(Blocks.STONE)), "the " + what + " took nothing at all");
         }
         helper.succeed();
+    }
+
+    /**
+     * Xersian's grazer is a creature, so the turret gets a rule to shoot it: it is hit, every TurretHitEvent names the grazer
+     * as its target, and any part a hit reports is one of that grazer's (0.5.2 part entities, with the real Anatomy mob).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "xersianGrazerIsShotThroughItsParts")
+    public static void xersianGrazerIsShotThroughItsParts(GameTestHelper helper) {
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(GRAZER);
+        if (!ForgeRegistries.ENTITY_TYPES.containsKey(GRAZER) || type == null) {
+            helper.succeed();
+            return;
+        }
+        TurretBaseBlockEntity turret = gunTurret(helper, true);
+        TargetFilter filter = turret.filter().copy();
+        filter.rules.put(GRAZER, TargetFilter.Rule.ALWAYS);
+        turret.setFilter(filter);
+        LivingEntity grazer = helper.spawnWithNoFreeWill(mob(type), new BlockPos(9, 2, 3));
+        List<TurretHitEvent> hits = new ArrayList<>();
+        Consumer<TurretHitEvent> onHit = event -> {
+            if (event.getTarget() == grazer || event.getHitPart() instanceof PartEntity<?> part && part.getParent() == grazer) hits.add(event);
+        };
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, TurretHitEvent.class, onHit);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!hits.isEmpty(), "no hit on the grazer, state " + turret.state() + ", target " + turret.target());
+            for (TurretHitEvent hit : hits) {
+                helper.assertTrue(hit.getTarget() == grazer, "a hit names " + hit.getTarget() + " as the target");
+                helper.assertTrue(hit.getHitPart() == null || hit.getHitPart() instanceof PartEntity<?> part && part.getParent() == grazer,
+                        "a hit reports a part of something else: " + hit.getHitPart());
+            }
+            MinecraftForge.EVENT_BUS.unregister(onHit);
+            turret.inventory().setStackInSlot(TurretInventory.WEAPON, ItemStack.EMPTY);
+        });
     }
 
     /** A Spore Infected Human in range is a hostile target: the turret shoots it. */
@@ -160,5 +207,354 @@ public class CompatModTests {
             }
             helper.assertTrue(hit != null, "a TaCZ bullet path through the turret found nothing (the hitbox is not pickable)");
         });
+    }
+
+    /** A Target Dummy 4 blocks in front of an armed Gun Turret, and every TurretHitEvent on it. */
+    private static List<TurretHitEvent> dummyUnderFire(GameTestHelper helper, TurretBaseBlockEntity turret, Consumer<Consumer<TurretHitEvent>> keep) {
+        Entity dummy = dummy(helper, new Vec3(6.5, 2, 3.5));
+        List<TurretHitEvent> hits = new ArrayList<>();
+        Consumer<TurretHitEvent> listener = event -> {
+            if (event.getTarget() == dummy) hits.add(event);
+        };
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, TurretHitEvent.class, listener);
+        keep.accept(listener);
+        return hits;
+    }
+
+    /** A Target Dummy at {@code at} (relative), facing the turret. */
+    private static LivingEntity dummy(GameTestHelper helper, Vec3 at) {
+        LivingEntity dummy = (LivingEntity) ForgeRegistries.ENTITY_TYPES.getValue(DUMMY).create(helper.getLevel());
+        Vec3 pos = helper.absoluteVec(at);
+        dummy.moveTo(pos.x, pos.y, pos.z, 90, 0);
+        helper.getLevel().addFreshEntity(dummy);
+        return dummy;
+    }
+
+    /**
+     * A player watching the dummy from 4.5 blocks: a FakePlayer (its connection swallows packets; a GameTest mock player's
+     * has no channel) joined to the level so it is among its players, keeping every DPS figure that lands on its action bar
+     * (-1 for any other message).
+     */
+    private static ServerPlayer watcher(GameTestHelper helper, String name, List<Float> dps) {
+        ServerPlayer watcher = new net.minecraftforge.common.util.FakePlayer(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name)) {
+            @Override
+            public void displayClientMessage(net.minecraft.network.chat.Component message, boolean actionBar) {
+                if (actionBar) dps.add(dpsIn(message));
+            }
+        };
+        Vec3 near = helper.absoluteVec(new Vec3(4.5, 2, 6.5));
+        watcher.moveTo(near.x, near.y, near.z);
+        helper.getLevel().addNewPlayer(watcher);
+        return watcher;
+    }
+
+    /**
+     * Ends a dummy test, passed or not: the hit listeners off, the turret disarmed and the watcher gone, so no later test
+     * meets them. Run it on success; it also runs on its own a tick before {@code timeout} (a test that is about to fail).
+     */
+    private static Runnable cleanup(GameTestHelper helper, int timeout, List<Consumer<TurretHitEvent>> listeners,
+                                    @Nullable TurretBaseBlockEntity turret, @Nullable ServerPlayer watcher) {
+        boolean[] done = {false};
+        Runnable cleanup = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            listeners.forEach(MinecraftForge.EVENT_BUS::unregister);
+            if (turret != null) turret.inventory().setStackInSlot(TurretInventory.WEAPON, ItemStack.EMPTY);
+            if (watcher != null) helper.getLevel().removePlayerImmediately(watcher, Entity.RemovalReason.DISCARDED);
+        };
+        helper.runAtTickTime(timeout - 1, cleanup);
+        return cleanup;
+    }
+
+    /** Whether the dummy shows its numbers and DPS to anyone (its PlayersTracker has a player). */
+    private static boolean tracksPlayers(Entity dummy) {
+        try {
+            var field = dummy.getClass().getDeclaredField("playersTracker");
+            field.setAccessible(true);
+            Object tracker = field.get(dummy);
+            var has = tracker.getClass().getDeclaredMethod("hasPlayers");
+            has.setAccessible(true);
+            return (boolean) has.invoke(tracker);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Whether the dummy's vanilla combat tracker is in a fight: the dummy counts DPS only then. */
+    private static boolean inCombat(LivingEntity dummy) {
+        try {
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.damagesource.CombatTracker.class, "f_19281_")
+                    .getBoolean(dummy.getCombatTracker());
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The dummy's DPS_mode (MmmMmmMmmMmm's common config): DYNAMIC, STATIC or OFF. */
+    private static String dpsMode() {
+        try {
+            Object setting = Class.forName("net.mehvahdjukaar.dummmmmmy.configs.CommonConfigs").getField("DYNAMIC_DPS").get(null);
+            return String.valueOf(((java.util.function.Supplier<?>) setting).get());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Turrets shoot MmmMmmMmmMmm's Target Dummy with the default filter (it is passive, but in the tag
+     * bastion:always_targeted, user 2026-11-22: to measure DPS on it).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "turretsShootTargetDummies")
+    public static void turretsShootTargetDummies(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        TurretBaseBlockEntity turret = gunTurret(helper, true);
+        List<Consumer<TurretHitEvent>> listener = new ArrayList<>();
+        List<TurretHitEvent> hits = dummyUnderFire(helper, turret, listener::add);
+        Runnable cleanup = cleanup(helper, 100, listener, turret, null);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(hits.size() >= 2, hits.size() + " hits on the dummy, turret " + turret.state());
+            cleanup.run();
+        });
+    }
+
+    /** A Never rule for the dummy in a turret's filter still spares it (the tag only changes the default). */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "aNeverRuleSparesTargetDummies")
+    public static void aNeverRuleSparesTargetDummies(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        TurretBaseBlockEntity turret = gunTurret(helper, true);
+        turret.filter().rules.put(DUMMY, TargetFilter.Rule.NEVER);
+        List<Consumer<TurretHitEvent>> listener = new ArrayList<>();
+        List<TurretHitEvent> hits = dummyUnderFire(helper, turret, listener::add);
+        Runnable cleanup = cleanup(helper, 100, listener, turret, null);
+        helper.runAtTickTime(80, () -> {
+            cleanup.run();
+            helper.assertTrue(hits.isEmpty(), "a Never rule still let " + hits.size() + " shots at the dummy");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The dummy shows damage numbers and its DPS only to players it tracks, and tracks a player only when one hits it:
+     * before a turret hurts it, the players within 32 blocks are tracked, so a player watching sees the turret's numbers.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "targetDummyShowsTurretDamageToPlayersNearby")
+    public static void targetDummyShowsTurretDamageToPlayersNearby(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer watcher = watcher(helper, "bastion_dps_watcher", new ArrayList<>());
+        TurretBaseBlockEntity turret = gunTurret(helper, true);
+        List<Consumer<TurretHitEvent>> listener = new ArrayList<>();
+        List<TurretHitEvent> hits = dummyUnderFire(helper, turret, listener::add);
+        Runnable cleanup = cleanup(helper, 100, listener, turret, watcher);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!hits.isEmpty(), "no hit on the dummy yet");
+            helper.assertTrue(tracksPlayers(hits.get(0).getTarget()), "the dummy tracks no player after " + hits.size() + " turret hits: nobody sees the numbers");
+            cleanup.run();
+        });
+    }
+
+    /**
+     * The dummy's DPS (its action bar message to the players it tracks) counts only while its combat tracker is in combat,
+     * and vanilla starts combat only for an attacker that is a living entity; a turret is none. Turret damage starts it from
+     * the first hit that lands, so the fight is no older than that hit, and (DPS_mode DYNAMIC, the default) a player near a
+     * dummy under turret fire reads a DPS above zero (user 2026-11-22).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "targetDummyShowsTurretDpsToPlayersNearby")
+    public static void targetDummyShowsTurretDpsToPlayersNearby(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        List<Float> dps = new ArrayList<>();
+        ServerPlayer watcher = watcher(helper, "bastion_dps_reader", dps);
+        TurretBaseBlockEntity turret = gunTurret(helper, true);
+        List<Consumer<TurretHitEvent>> listener = new ArrayList<>();
+        List<TurretHitEvent> hits = dummyUnderFire(helper, turret, listener::add);
+        Runnable cleanup = cleanup(helper, 100, listener, turret, watcher);
+        long[] firstHit = {-1};
+        boolean dynamic = dpsMode().equals("DYNAMIC");
+        helper.succeedWhen(() -> {
+            if (firstHit[0] < 0 && !hits.isEmpty()) firstHit[0] = helper.getTick(); // seen within a tick of the hit
+            helper.assertTrue(hits.size() >= 2, hits.size() + " hits on the dummy yet");
+            LivingEntity dummy = (LivingEntity) hits.get(0).getTarget();
+            helper.assertTrue(inCombat(dummy), "after " + hits.size() + " turret hits the dummy is in no fight: it counts no DPS");
+            long since = helper.getTick() - firstHit[0];
+            helper.assertTrue(dummy.getCombatTracker().getCombatDuration() <= since + 2,
+                    "the dummy's fight is " + dummy.getCombatTracker().getCombatDuration() + " ticks old, the first hit " + since);
+            if (dynamic) helper.assertTrue(dps.stream().anyMatch(d -> d > 0), "after " + hits.size() + " turret hits the watcher read no DPS: " + dps);
+            cleanup.run();
+        });
+    }
+
+    /**
+     * A turret hit that lands nothing (another mod cancels it, the dummy is recharging, armour or absorption takes it all)
+     * starts no fight: vanilla would never end one begun without damage taken, and the next fight's DPS would be spread
+     * over the time since. The next hit that lands starts it.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "aTurretHitThatLandsNothingStartsNoFightOnADummy")
+    public static void aTurretHitThatLandsNothingStartsNoFightOnADummy(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        LivingEntity dummy = dummy(helper, new Vec3(6.5, 2, 3.5));
+        Consumer<net.minecraftforge.event.entity.living.LivingAttackEvent> cancel = event -> {
+            if (event.getEntity() == dummy) event.setCanceled(true);
+        };
+        helper.runAtTickTime(2, () -> {
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, net.minecraftforge.event.entity.living.LivingAttackEvent.class, cancel);
+            try {
+                dev.bastion.weapon.Hitscan.damage(dummy, helper.getLevel(), 5);
+            } finally {
+                MinecraftForge.EVENT_BUS.unregister(cancel);
+            }
+            helper.assertFalse(inCombat(dummy), "a cancelled turret hit started a fight on the dummy");
+            dev.bastion.weapon.Hitscan.damage(dummy, helper.getLevel(), 5);
+            helper.assertTrue(inCombat(dummy), "a turret hit that landed started no fight on the dummy");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The Arrow Launcher's arrows hurt through vanilla's arrow code, not Hitscan.damage: on a dummy they too show to the
+     * players nearby and start its fight (review 2026-11-22). A launcher with arrows in the pit (room for its volleys, as in
+     * EarlyTurretTests), a dummy 13 blocks off, a watcher beside the dummy.
+     */
+    @GameTest(template = "pit", timeoutTicks = 200, batch = "arrowLauncherHitsOnADummyShowToPlayersNearby")
+    public static void arrowLauncherHitsOnADummyShowToPlayersNearby(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos at = new BlockPos(2, 2, 6);
+        helper.setBlock(at, BastionBlocks.MAKESHIFT_TURRET_BASE.get());
+        TurretBaseBlockEntity turret = (TurretBaseBlockEntity) helper.getBlockEntity(at);
+        turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(BastionItems.ARROW_LAUNCHER.get()));
+        turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
+        ServerPlayer watcher = watcher(helper, "bastion_arrow_watcher", new ArrayList<>());
+        Vec3 near = helper.absoluteVec(new Vec3(13.5, 2, 9.5));
+        watcher.moveTo(near.x, near.y, near.z);
+        LivingEntity dummy = dummy(helper, new Vec3(15.5, 2, 6.5));
+        Runnable cleanup = cleanup(helper, 200, List.of(), turret, watcher);
+        java.util.Set<String> seen = new java.util.LinkedHashSet<>(); // what the turret did, before the cleanup disarms it
+        helper.onEachTick(() -> {
+            if (turret.inventory().weaponData() != null) {
+                seen.add(turret.state() + (turret.target() == dummy ? " at the dummy" : turret.target() == null ? "" : " at " + turret.target()));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dummy.getLastDamageSource() != null, "no arrow has hit the dummy yet: turret " + seen + ", arrows "
+                    + helper.getLevel().getEntitiesOfClass(dev.bastion.projectile.TurretArrowEntity.class, dummy.getBoundingBox().inflate(30)).size());
+            helper.assertTrue(tracksPlayers(dummy), "an Arrow Launcher hit on the dummy tracks no player: nobody sees its numbers");
+            helper.assertTrue(inCombat(dummy), "an Arrow Launcher hit on the dummy started no fight: no DPS");
+            cleanup.run();
+        });
+    }
+
+    /**
+     * A Brood spider's bite is vanilla mob melee (Mob.doHurtTarget), not Hitscan.damage: on a dummy it too shows to the
+     * players nearby (review 2026-11-22). Bites given directly (its AI picks its own moment) until one lands.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "broodSpiderBitesOnADummyShowToPlayersNearby")
+    public static void broodSpiderBitesOnADummyShowToPlayersNearby(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer watcher = watcher(helper, "bastion_bite_watcher", new ArrayList<>());
+        LivingEntity dummy = dummy(helper, new Vec3(6.5, 2, 3.5));
+        dev.bastion.unit.BroodSpiderEntity spider = dev.bastion.unit.BroodSpiderEntity.spawn(helper.getLevel(), helper.absoluteVec(new Vec3(7.5, 2, 3.5)),
+                helper.absolutePos(new BlockPos(11, 2, 3)), new TargetFilter(), null,
+                new dev.bastion.unit.SpiderStats(16, 0.27f, 8, 20, 16, 15, 4, 200, 5, 8, 60));
+        Runnable cleanup = cleanup(helper, 40, List.of(), null, watcher);
+        helper.runAtTickTime(39, spider::discard);
+        boolean[] bit = {false};
+        helper.succeedWhen(() -> {
+            if (!bit[0] && helper.getTick() >= 3) bit[0] = spider.doHurtTarget(dummy); // until one lands
+            helper.assertTrue(bit[0], "no bite of the spider has landed on the dummy yet");
+            helper.assertTrue(tracksPlayers(dummy), "a spider's bite on the dummy tracks no player: nobody sees its numbers");
+            spider.discard();
+            cleanup.run(); // after the asserts: the watcher leaving untracks it
+        });
+    }
+
+    /**
+     * The dummy turns its own gravity off every tick to stand still, and a mob without gravity counts as a flyer: then the
+     * ground-only weapons (Arrow Launcher, Mortar, Javelin, Brood spiders) would never aim at it and their DPS could not be
+     * measured. It counts as standing on the ground (tag bastion:grounded); the Anti-Air still leaves it be.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "aTargetDummyStandsOnTheGround")
+    public static void aTargetDummyStandsOnTheGround(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        LivingEntity dummy = dummy(helper, new Vec3(6.5, 2, 3.5));
+        helper.runAtTickTime(3, () -> { // past its first tick, which turns its gravity off
+            helper.assertTrue(dummy.isNoGravity(), "the dummy keeps its gravity: this test no longer tests anything");
+            helper.assertFalse(dev.bastion.turret.targeting.TargetSelector.flyingKind(dummy), "a Target Dummy counts as a flyer");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The Anti-Air shoots the Target Dummy only once it hangs high up (dummy_min_height, 10 blocks above the pivot; user
+     * 2026-12-12 "boleh hanya jika posisi dummy berada jauh diatas"): a dummy on the ground 6 blocks ahead is never shot,
+     * one 12 blocks above the pivot (standing on a block) is.
+     */
+    @GameTest(template = "pit", timeoutTicks = 240, batch = "antiAirShootsTheDummyOnlyHighUp")
+    public static void antiAirShootsTheDummyOnlyHighUp(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("dummmmmmy")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos at = new BlockPos(2, 2, 5);
+        dev.bastion.turret.LargeTurretBaseBlock.placeAt(helper.getLevel(), helper.absolutePos(at), BastionBlocks.LARGE_TURRET_BASE.get());
+        TurretBaseBlockEntity turret = (TurretBaseBlockEntity) helper.getBlockEntity(at);
+        turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(BastionItems.ANTI_AIR_TURRET.get()));
+        turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(BastionItems.CREATIVE_AMMO.get()));
+        LivingEntity ground = dummy(helper, new Vec3(9.5, 2, 6));
+        List<Entity> high = new ArrayList<>();
+        List<Entity> hit = new ArrayList<>();
+        Consumer<TurretHitEvent> listener = event -> hit.add(event.getTarget());
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, TurretHitEvent.class, listener);
+        Runnable cleanup = cleanup(helper, 240, List.of(listener), turret, null);
+        helper.runAtTickTime(80, () -> { // the ground dummy alone for 80 ticks, then one high up
+            // on a block (a dummy over air breaks itself), far enough out that the shot passes beside that block
+            int feet = (int) Math.ceil(helper.relativeVec(turret.pivot(turret.inventory().weaponData())).y + 12);
+            helper.setBlock(new BlockPos(15, feet - 1, 5), Blocks.STONE);
+            high.add(dummy(helper, new Vec3(15.5, feet, 5.5)));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertFalse(hit.contains(ground), "the Anti-Air shot a target dummy on the ground");
+            helper.assertTrue(!high.isEmpty() && hit.contains(high.get(0)), "no hit on the dummy 12 blocks up yet, turret " + turret.state() + " at " + turret.target());
+            cleanup.run();
+        });
+    }
+
+    /** The DPS figure in one of the dummy's messages ("message.dummmmmmy.dps" with the number), or -1 for any other. */
+    private static float dpsIn(net.minecraft.network.chat.Component message) {
+        if (message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text) {
+            if (text.getKey().equals("message.dummmmmmy.dps") && text.getArgs().length > 0) {
+                try {
+                    return Float.parseFloat(String.valueOf(text.getArgs()[0]).replace(',', '.'));
+                } catch (NumberFormatException e) {
+                    return -1;
+                }
+            }
+            for (Object arg : text.getArgs()) {
+                if (arg instanceof net.minecraft.network.chat.Component inner && dpsIn(inner) >= 0) return dpsIn(inner);
+            }
+        }
+        return -1;
     }
 }

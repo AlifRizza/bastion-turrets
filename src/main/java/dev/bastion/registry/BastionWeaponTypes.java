@@ -3,16 +3,22 @@ package dev.bastion.registry;
 import dev.bastion.Bastion;
 import dev.bastion.weapon.WeaponType;
 import dev.bastion.weapon.types.ArrowLauncherWeapon;
+import dev.bastion.weapon.types.ExecutionerWeapon;
 import dev.bastion.weapon.types.GunWeapon;
 import dev.bastion.weapon.types.IonRifleWeapon;
 import dev.bastion.weapon.types.BroodCannonWeapon;
 import dev.bastion.weapon.types.HiveCarrierWeapon;
 import dev.bastion.weapon.types.JavelinWeapon;
+import dev.bastion.weapon.types.AntiAirWeapon;
+import dev.bastion.weapon.types.AutocannonWeapon;
+import dev.bastion.weapon.types.FlakCannonWeapon;
 import dev.bastion.weapon.types.MachineGunWeapon;
 import dev.bastion.weapon.types.PlasmaCannonWeapon;
 import dev.bastion.weapon.types.PlasmaRepeaterWeapon;
+import dev.bastion.weapon.types.BlueInfernoWeapon;
 import dev.bastion.weapon.types.FlamethrowerWeapon;
 import dev.bastion.weapon.types.LaserRifleWeapon;
+import dev.bastion.weapon.types.LaserScytheWeapon;
 import dev.bastion.weapon.types.MissileLauncherWeapon;
 import dev.bastion.weapon.types.MortarWeapon;
 import dev.bastion.weapon.types.RailgunWeapon;
@@ -36,14 +42,21 @@ public final class BastionWeaponTypes {
     public static final Supplier<IForgeRegistry<WeaponType>> REGISTRY = REGISTER.makeRegistry(RegistryBuilder::new);
 
     public static final RegistryObject<WeaponType> GUN = REGISTER.register("gun", GunWeapon::new);
+    public static final RegistryObject<WeaponType> EXECUTIONER = REGISTER.register("executioner", ExecutionerWeapon::new);
     public static final RegistryObject<WeaponType> MACHINE_GUN = REGISTER.register("machine_gun", MachineGunWeapon::new);
+    public static final RegistryObject<WeaponType> AUTOCANNON = REGISTER.register("autocannon", AutocannonWeapon::new);
     public static final RegistryObject<WeaponType> SHOTGUN = REGISTER.register("shotgun", ShotgunWeapon::new);
+    public static final RegistryObject<WeaponType> FLAK_CANNON = REGISTER.register("flak_cannon", FlakCannonWeapon::new);
+    public static final RegistryObject<WeaponType> ANTI_AIR = REGISTER.register("anti_air", AntiAirWeapon::new);
+    public static final RegistryObject<WeaponType> SKYGUARD = REGISTER.register("skyguard", dev.bastion.weapon.types.SkyguardWeapon::new);
     public static final RegistryObject<WeaponType> SNIPER = REGISTER.register("sniper", SniperWeapon::new);
     public static final RegistryObject<WeaponType> ROCKET_LAUNCHER = REGISTER.register("rocket_launcher", RocketLauncherWeapon::new);
     public static final RegistryObject<WeaponType> MISSILE_LAUNCHER = REGISTER.register("missile_launcher", MissileLauncherWeapon::new);
     public static final RegistryObject<WeaponType> TESLA = REGISTER.register("tesla", TeslaWeapon::new);
     public static final RegistryObject<WeaponType> FLAMETHROWER = REGISTER.register("flamethrower", FlamethrowerWeapon::new);
+    public static final RegistryObject<WeaponType> BLUE_INFERNO = REGISTER.register("blue_inferno", BlueInfernoWeapon::new);
     public static final RegistryObject<WeaponType> LASER_RIFLE = REGISTER.register("laser_rifle", LaserRifleWeapon::new);
+    public static final RegistryObject<WeaponType> LASER_SCYTHE = REGISTER.register("laser_scythe", LaserScytheWeapon::new);
     public static final RegistryObject<WeaponType> RAILGUN = REGISTER.register("railgun", RailgunWeapon::new);
     public static final RegistryObject<WeaponType> MORTAR = REGISTER.register("mortar", MortarWeapon::new);
     public static final RegistryObject<WeaponType> REPULSOR = REGISTER.register("repulsor", RepulsorWeapon::new);
@@ -59,4 +72,14 @@ public final class BastionWeaponTypes {
     public static final RegistryObject<WeaponType> SNOWBALL = REGISTER.register("snowball", SlingWeapon::new);
     public static final RegistryObject<WeaponType> POTATO = REGISTER.register("potato", SlingWeapon::new);
     public static final RegistryObject<WeaponType> ARROW_LAUNCHER = REGISTER.register("arrow_launcher", ArrowLauncherWeapon::new);
+
+    /** A charged beam through every target in its line (charge sound and glow, pierce "∞"): the Laser Rifle and the Laser Scythe. */
+    public static boolean laser(net.minecraft.resources.ResourceLocation type) {
+        return LASER_RIFLE.getId().equals(type) || LASER_SCYTHE.getId().equals(type);
+    }
+
+    /** A flame stream on the client (the jet, the pilot light, the roar): the Flamethrower and the Blue Inferno. */
+    public static boolean flame(net.minecraft.resources.ResourceLocation type) {
+        return FLAMETHROWER.getId().equals(type) || BLUE_INFERNO.getId().equals(type);
+    }
 }

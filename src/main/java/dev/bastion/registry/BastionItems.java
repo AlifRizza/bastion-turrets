@@ -52,18 +52,40 @@ public final class BastionItems {
     // Weapon modules, PLAN 7; each names its data/bastion/turret_weapons JSON.
     public static final RegistryObject<WeaponModuleItem> GUN_TURRET = REGISTER.register("gun_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("gun")));
+    public static final RegistryObject<WeaponModuleItem> GUN_TURRET_MK2 = REGISTER.register("gun_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("gun_mk2"), BaseKind.STANDARD, "gun_turret"));
+    public static final RegistryObject<WeaponModuleItem> EXECUTIONER_TURRET = REGISTER.register("executioner_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("executioner"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> MACHINE_GUN_TURRET = REGISTER.register("machine_gun_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("machine_gun")));
+    /** Mk2 modules (0.6.0): the Mk1 plus an Augment Core Mk2 at the Module Workstation; same base, same model with mk2_* bones. */
+    public static final RegistryObject<WeaponModuleItem> MACHINE_GUN_TURRET_MK2 = REGISTER.register("machine_gun_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("machine_gun_mk2"), BaseKind.STANDARD, "machine_gun_turret"));
+    /** Mk3 (0.6.0): the Mk2 plus an Augment Core Mk3 and its own parts at the Part Assembler; a new turret on the Large Base. */
+    public static final RegistryObject<WeaponModuleItem> AUTOCANNON_TURRET = REGISTER.register("autocannon_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("autocannon"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> SHOTGUN_TURRET = REGISTER.register("shotgun_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("shotgun")));
+    public static final RegistryObject<WeaponModuleItem> SHOTGUN_TURRET_MK2 = REGISTER.register("shotgun_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("shotgun_mk2"), BaseKind.STANDARD, "shotgun_turret"));
+    public static final RegistryObject<WeaponModuleItem> FLAK_CANNON_TURRET = REGISTER.register("flak_cannon_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("flak_cannon"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> SNIPER_TURRET = REGISTER.register("sniper_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("sniper")));
     public static final RegistryObject<WeaponModuleItem> ROCKET_LAUNCHER_TURRET = REGISTER.register("rocket_launcher_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("rocket_launcher")));
     public static final RegistryObject<WeaponModuleItem> FLAMETHROWER_TURRET = REGISTER.register("flamethrower_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("flamethrower")));
+    public static final RegistryObject<WeaponModuleItem> FLAMETHROWER_TURRET_MK2 = REGISTER.register("flamethrower_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("flamethrower_mk2"), BaseKind.STANDARD, "flamethrower_turret"));
+    public static final RegistryObject<WeaponModuleItem> BLUE_INFERNO_TURRET = REGISTER.register("blue_inferno_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("blue_inferno"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> LASER_RIFLE_TURRET = REGISTER.register("laser_rifle_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("laser_rifle")));
+    public static final RegistryObject<WeaponModuleItem> LASER_RIFLE_TURRET_MK2 = REGISTER.register("laser_rifle_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("laser_rifle_mk2"), BaseKind.STANDARD, "laser_rifle_turret"));
+    public static final RegistryObject<WeaponModuleItem> LASER_SCYTHE_TURRET = REGISTER.register("laser_scythe_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("laser_scythe"), BaseKind.LARGE));
     /** Pushes mobs away from the turrets, no damage; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> REPULSOR_TURRET = REGISTER.register("repulsor_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("repulsor")));
@@ -91,6 +113,14 @@ public final class BastionItems {
     /** A big slow plasma ball that bursts into a ring of twelve small ones; Plasma Cells. */
     public static final RegistryObject<WeaponModuleItem> PLASMA_CANNON_TURRET = REGISTER.register("plasma_cannon_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_cannon"), true));
+    /** Anti-Air Turret (0.6.0, user 2026-11-21): flying mobs only, four barrels, Large Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> ANTI_AIR_TURRET = REGISTER.register("anti_air_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("anti_air"), BaseKind.LARGE));
+    public static final RegistryObject<WeaponModuleItem> ANTI_AIR_TURRET_MK2 = REGISTER.register("anti_air_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("anti_air_mk2"), BaseKind.LARGE, "anti_air_turret"));
+    /** Skyguard (0.6.0, Mk3 of the Anti-Air): three pods aim and fire on their own at up to three flyers; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> SKYGUARD_TURRET = REGISTER.register("skyguard_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("skyguard"), BaseKind.FORTRESS));
     /** One big missile straight up, then straight down on the densest crowd under open sky; Fortress Turret Base. */
     public static final RegistryObject<WeaponModuleItem> JAVELIN_TURRET = REGISTER.register("javelin_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("javelin"), BaseKind.FORTRESS));
@@ -147,6 +177,9 @@ public final class BastionItems {
     public static final RegistryObject<Item> REPAIR_KIT = REGISTER.register("repair_kit", () -> hinted(new Item.Properties().stacksTo(16), "repair_kit"));
     public static final RegistryObject<Item> TIER_UPGRADE_KIT_T2 = REGISTER.register("tier_upgrade_kit_t2", () -> hinted(new Item.Properties().stacksTo(16), "tier_upgrade_kit", 1));
     public static final RegistryObject<Item> TIER_UPGRADE_KIT_T3 = REGISTER.register("tier_upgrade_kit_t3", () -> hinted(new Item.Properties().stacksTo(16), "tier_upgrade_kit", 2));
+    /** Turret upgrades (0.6.0): with a weapon module at a station it makes the module's next Mk. */
+    public static final RegistryObject<Item> AUGMENT_CORE_MK2 = REGISTER.register("augment_core_mk2", () -> hinted(new Item.Properties().stacksTo(16), "augment_core", 2));
+    public static final RegistryObject<Item> AUGMENT_CORE_MK3 = REGISTER.register("augment_core_mk3", () -> hinted(new Item.Properties().stacksTo(16), "augment_core", 3));
     public static final RegistryObject<TurretConfiguratorItem> TURRET_CONFIGURATOR = REGISTER.register("turret_configurator",
             () -> new TurretConfiguratorItem(new Item.Properties()));
     /** The guide and research tree (PLAN 8 "Riset & Turret Codex"); its recipe never needs research. */
@@ -206,6 +239,8 @@ public final class BastionItems {
             "gun_barrel", "gun_receiver", "gun_mount",
             "machine_gun_barrels", "machine_gun_receiver", "machine_gun_mount",
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
+            "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
+            "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -219,12 +254,24 @@ public final class BastionItems {
             "ion_barrel", "ion_capacitor", "ion_mount",
             "plasma_barrel", "plasma_chamber", "repeater_mount",
             "plasma_cannon_core", "plasma_cannon_barrel", "plasma_cannon_mount",
+            "anti_air_barrels", "anti_air_housing", "anti_air_mount",
             "javelin_silo", "javelin_radar", "javelin_mount",
             "brood_barrel", "brood_chamber", "brood_mount",
             "hive_hangar", "hive_relay", "hive_bays"
     ).map(id -> REGISTER.register(id, () -> new PartItem(new Item.Properties().stacksTo(16)))).toList();
     /** The Fortress Turret Base's own part; the rest of its recipe is Large Base parts. */
     public static final RegistryObject<PartItem> FORTRESS_FRAME = PARTS.stream().filter(p -> p.getId().getPath().equals("fortress_frame")).findFirst().orElseThrow();
+
+    /** A weapon module's upgrades, Mk2 then Mk3 (the Codex lists them on its page); empty for a module without any. */
+    public static List<Item> upgrades(Item module) {
+        if (module == GUN_TURRET.get()) return List.of(GUN_TURRET_MK2.get(), EXECUTIONER_TURRET.get());
+        if (module == MACHINE_GUN_TURRET.get()) return List.of(MACHINE_GUN_TURRET_MK2.get(), AUTOCANNON_TURRET.get());
+        if (module == SHOTGUN_TURRET.get()) return List.of(SHOTGUN_TURRET_MK2.get(), FLAK_CANNON_TURRET.get());
+        if (module == FLAMETHROWER_TURRET.get()) return List.of(FLAMETHROWER_TURRET_MK2.get(), BLUE_INFERNO_TURRET.get());
+        if (module == LASER_RIFLE_TURRET.get()) return List.of(LASER_RIFLE_TURRET_MK2.get(), LASER_SCYTHE_TURRET.get());
+        if (module == ANTI_AIR_TURRET.get()) return List.of(ANTI_AIR_TURRET_MK2.get(), SKYGUARD_TURRET.get());
+        return List.of();
+    }
 
     private static RegistryObject<WorkstationItem> workstation(RegistryObject<WorkstationBlock> block) {
         return REGISTER.register(block.getId().getPath(), () -> new WorkstationItem(block.get(), new Item.Properties()));

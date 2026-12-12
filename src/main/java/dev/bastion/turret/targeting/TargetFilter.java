@@ -1,12 +1,15 @@
 package dev.bastion.turret.targeting;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.monster.Enemy;
@@ -24,10 +27,15 @@ import java.util.UUID;
 /**
  * Who a turret may shoot, set in the Targeting tab (PLAN 4.7). Categories first, then per-entity-type
  * rules override them (whitelist = always, blacklist = never); players follow the player mode.
- * Defaults: hostiles and bosses only, never the owner, team mates or trusted players.
+ * Defaults: hostiles and bosses only, never the owner, team mates or trusted players. Entity types in the tag
+ * bastion:always_targeted are shot whatever the categories say, unless a Never rule names them (MmmMmmMmmMmm's Target
+ * Dummy, a passive mob, to measure a turret's DPS on: user 2026-11-22; a datapack may add or remove types).
  */
 public final class TargetFilter {
     public enum Category {HOSTILE, NEUTRAL, PASSIVE, PLAYERS, BOSS}
+
+    /** Entity types every turret shoots unless its filter has a Never rule for them (data/bastion/tags/entity_types). */
+    public static final TagKey<EntityType<?>> ALWAYS_TARGETED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("bastion", "always_targeted"));
 
     public enum PlayerMode {
         /** Every player in range. */
@@ -76,6 +84,7 @@ public final class TargetFilter {
         }
         Rule rule = rules.get(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
         if (rule != null) return rule == Rule.ALWAYS;
+        if (entity.getType().is(ALWAYS_TARGETED)) return true;
         return category(categoryOf(entity));
     }
 

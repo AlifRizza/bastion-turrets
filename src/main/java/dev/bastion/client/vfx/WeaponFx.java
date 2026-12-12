@@ -21,11 +21,29 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
                        float recoilKick, boolean casing, boolean pump, RegistryObject<SoundEvent> fire, RegistryObject<SoundEvent> fireTail) {
     public static final WeaponFx GUN = new WeaponFx(VfxPresets.GUN_MUZZLE, VfxPresets.GUN_IMPACT, VfxPresets.GUN_LOCK_IMPACT,
             0.075f, 12f, 55f, true, false, BastionSounds.GUN_FIRE, BastionSounds.GUN_FIRE_TAIL);
+    /** Executioner (0.6.0): the Gun's muzzle and lock impact on a thicker, faster tracer and a harder kick; an execute hit's red burst and thud come as their own event (ClientPacketHandler, EXECUTE). */
+    public static final WeaponFx EXECUTIONER = new WeaponFx(VfxPresets.GUN_MUZZLE, VfxPresets.GUN_IMPACT, VfxPresets.GUN_LOCK_IMPACT,
+            0.11f, 14f, 75f, true, false, BastionSounds.EXECUTIONER_FIRE, BastionSounds.EXECUTIONER_FIRE_TAIL);
     public static final WeaponFx MACHINE_GUN = new WeaponFx(VfxPresets.MG_MUZZLE, VfxPresets.MG_IMPACT, VfxPresets.MG_IMPACT,
             0.05f, 10f, 14f, true, false, BastionSounds.MACHINE_GUN_FIRE, BastionSounds.MACHINE_GUN_FIRE_TAIL);
+    /** Autocannon (0.6.0): the Gun's heavier muzzle flash and impact on a thick, slower tracer, and a hard kick. */
+    public static final WeaponFx AUTOCANNON = new WeaponFx(VfxPresets.GUN_MUZZLE, VfxPresets.GUN_IMPACT, VfxPresets.GUN_IMPACT,
+            0.1f, 8f, 40f, true, false, BastionSounds.AUTOCANNON_FIRE, BastionSounds.AUTOCANNON_FIRE_TAIL);
     public static final WeaponFx SHOTGUN = new WeaponFx(VfxPresets.SG_MUZZLE, VfxPresets.SG_PELLET_IMPACT, VfxPresets.SG_PELLET_IMPACT,
             0.04f, 6f, 120f, false, true, BastionSounds.SHOTGUN_FIRE, BastionSounds.SHOTGUN_FIRE_TAIL);
 
+    /** Flak Cannon (0.6.0 explosive buckshot): the Shotgun's muzzle blast, thin pellet tracers, a small blast where each stops. */
+    public static final WeaponFx FLAK_CANNON = new WeaponFx(VfxPresets.SG_MUZZLE, VfxPresets.FLAK_PELLET_BLAST, VfxPresets.FLAK_PELLET_BLAST,
+            0.06f, 4f, 70f, true, false, BastionSounds.FLAK_FIRE, BastionSounds.FLAK_FIRE);
+    /**
+     * Anti-Air (0.6.0): the Gun's muzzle flash and impact; its rounds fly as heavy glowing bolts (TurretFireEffects: a ball
+     * head and a ribbon one tick of travel long, 0.16 wide: twice the Gun's tracer, user 23:00), not as the Gun's thin tracer.
+     */
+    public static final WeaponFx ANTI_AIR = new WeaponFx(VfxPresets.GUN_MUZZLE, VfxPresets.GUN_IMPACT, VfxPresets.GUN_IMPACT,
+            0.16f, 9f, 25f, true, false, BastionSounds.ANTI_AIR_FIRE, BastionSounds.ANTI_AIR_FIRE_TAIL);
+    /** Skyguard (0.6.0 batch 4): the Anti-Air's bolts and flash from each pod; no kick on the radar (the pods recoil, fire_i). */
+    public static final WeaponFx SKYGUARD = new WeaponFx(VfxPresets.GUN_MUZZLE, VfxPresets.GUN_IMPACT, VfxPresets.GUN_IMPACT,
+            0.16f, 9f, 0f, true, false, BastionSounds.SKYGUARD_FIRE, BastionSounds.SKYGUARD_FIRE_TAIL);
     public static final WeaponFx SNIPER = new WeaponFx(VfxPresets.SNIPER_MUZZLE, VfxPresets.SNIPER_IMPACT, VfxPresets.SNIPER_IMPACT,
             0.11f, 32f, 95f, true, false, BastionSounds.SNIPER_FIRE, BastionSounds.SNIPER_FIRE_TAIL);
     /** No tracer: the rocket is a real entity with its own renderer and trail (RocketEffects). */
@@ -41,6 +59,13 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     /** A flame stream instead of tracers (FlameEffects); the roar is a loop (ClientTurret), the fire sound starts a burst. */
     public static final WeaponFx FLAMETHROWER = new WeaponFx(VfxPresets.FLAME_STREAM, VfxPresets.FLAME_SPLASH, VfxPresets.FLAME_SPLASH,
             0, 1f, 2f, false, false, BastionSounds.FLAMETHROWER_IGNITE, BastionSounds.FLAMETHROWER_IGNITE);
+    /** Blue Inferno (0.6.0): the Flamethrower's stream in its own colour (blue_inferno.json), with its own deeper roar. */
+    public static final WeaponFx BLUE_INFERNO = new WeaponFx(VfxPresets.FLAME_STREAM, VfxPresets.FLAME_SPLASH, VfxPresets.FLAME_SPLASH,
+            0, 1f, 2f, false, false, BastionSounds.BLUE_INFERNO_IGNITE, BastionSounds.BLUE_INFERNO_IGNITE);
+
+    /** Laser Scythe (0.6.0): its beam burns a sweep, one event a tick (LaserEffects.sweep); a slight shiver, not a kick. */
+    public static final WeaponFx LASER_SCYTHE = new WeaponFx(VfxPresets.LASER_MUZZLE, VfxPresets.LASER_IMPACT, VfxPresets.LASER_IMPACT,
+            0.13f, 1f, 2f, false, false, BastionSounds.LASER_SCYTHE_SWEEP, BastionSounds.LASER_FIRE_TAIL);
 
     /** A beam instead of a tracer (LaserEffects); a heavy kick. */
     public static final WeaponFx LASER_RIFLE = new WeaponFx(VfxPresets.LASER_MUZZLE, VfxPresets.LASER_IMPACT, VfxPresets.LASER_IMPACT,
@@ -98,10 +123,10 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             0, 1f, 10f, false, false, BastionSounds.ARROW_LAUNCHER_FIRE, BastionSounds.ARROW_LAUNCHER_FIRE);
 
     private static final Map<ResourceLocation, WeaponFx> BY_TYPE = Map.ofEntries(
-            Map.entry(Bastion.id("gun"), GUN), Map.entry(Bastion.id("machine_gun"), MACHINE_GUN), Map.entry(Bastion.id("shotgun"), SHOTGUN),
+            Map.entry(Bastion.id("gun"), GUN), Map.entry(Bastion.id("executioner"), EXECUTIONER), Map.entry(Bastion.id("machine_gun"), MACHINE_GUN), Map.entry(Bastion.id("autocannon"), AUTOCANNON), Map.entry(Bastion.id("shotgun"), SHOTGUN), Map.entry(Bastion.id("flak_cannon"), FLAK_CANNON), Map.entry(Bastion.id("anti_air"), ANTI_AIR), Map.entry(Bastion.id("skyguard"), SKYGUARD),
             Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
             Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA),
-            Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE),
+            Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
             Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),
             Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER),

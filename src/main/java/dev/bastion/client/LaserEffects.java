@@ -34,6 +34,41 @@ public final class LaserEffects {
                 VfxParams.of().color(color).scale(0.6f + 0.6f * progress).seed(level.random.nextLong()));
     }
 
+    /**
+     * One tick of a Laser Scythe sweep (shots[0]: where the beam ends; the rest: who it burnt this tick). Short-lived
+     * beams, one a tick, overlap into a fading fan; where it meets a wall it scorches a line (a mark every tick, sparks every
+     * other). A mob's first hit of the sweep gets the Laser Rifle's impact, its later ones (it burns every tick the beam is
+     * on it) a few sparks. {@code first}: the sweep's first tick, which flashes at the emitter and plays the sweep. One
+     * dynamic light every other tick (PLAN 9: 24). PLAN 9 budget: about 90 particles a sweep for the wall, 18 a mob plus 3
+     * a later hit.
+     */
+    public static void sweep(ClientLevel level, TurretFireEvent event, Vec3 emitter, int color, boolean first) {
+        if (event.shots().isEmpty()) return;
+        TurretFireEvent.Shot end = event.shots().get(0);
+        Vec3 direction = end.end().subtract(emitter).normalize();
+        BeamRenderer.spawn(emitter, end.end(), color, 0.28f, 6);
+        if (first) VfxManager.play(VfxPresets.LASER_MUZZLE, emitter, direction, VfxParams.of().color(color).seed(event.seed()));
+        for (int i = 1; i < event.shots().size(); i++) {
+            TurretFireEvent.Shot hit = event.shots().get(i);
+            VfxManager.play(hit.blockState() <= 1 ? VfxPresets.LASER_IMPACT : VfxPresets.LASER_GRAZE, hit.end(), hit.normal().reverse(),
+                    VfxParams.of().color(color).normal(hit.normal()).seed(event.seed() + i));
+        }
+        boolean even = level.getGameTime() % 2 == 0;
+        if (end.hit() == TurretFireEvent.BLOCK) {
+            int blockColor = 0xFF000000 | Block.stateById(end.blockState()).getMapColor(level, net.minecraft.core.BlockPos.containing(end.end())).col;
+            VfxParams params = VfxParams.of().color(color).normal(end.normal()).blockColor(blockColor).seed(event.seed() + 99);
+            VfxManager.play(VfxPresets.LASER_SCORCH, end.end(), end.normal().reverse(), params);
+            if (even) VfxManager.play(VfxPresets.LASER_SWEEP_END, end.end(), end.normal().reverse(), params);
+        }
+        if (even) DynamicLightManager.add(emitter.add(end.end().subtract(emitter).scale(0.5)), 12, 4);
+        var player = Minecraft.getInstance().player;
+        if (!first || player == null) return;
+        boolean far = player.position().distanceTo(emitter) > FAR_SOUND_DISTANCE;
+        RandomSource random = RandomSource.create(event.seed());
+        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance((far ? BastionSounds.LASER_FIRE_TAIL : BastionSounds.LASER_SCYTHE_SWEEP).get(),
+                SoundSource.HOSTILE, far ? 1.6f : 1.1f, 0.96f + random.nextFloat() * 0.08f, random, emitter.x, emitter.y, emitter.z));
+    }
+
     /** shots[0] is where the beam ended; the rest are the targets it went through. */
     public static void fire(ClientLevel level, TurretFireEvent event, Vec3 emitter, int color) {
         if (event.shots().isEmpty()) return;

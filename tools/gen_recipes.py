@@ -92,6 +92,9 @@ PARTS = {
                              "plasma_cannon_barrel": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
                              "plasma_cannon_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)},
     # Fortress Turret Base weapons (0.5.0, PLAN "Turret 3x3"): heavy parts, assembled under the large-weapon tab.
+    "anti_air_turret": {"anti_air_barrels": ({"iron_block": 2, "iron_ingot": 6}, LARGE_PART),
+                        "anti_air_housing": ({"iron_block": 2, "redstone_block": 1, "observer": 1}, LARGE_PART),
+                        "anti_air_mount": ({"iron_ingot": 6, "copper_ingot": 2, "redstone_block": 1}, LARGE_PART)},
     "javelin_turret": {"javelin_silo": ({"iron_block": 3, "dispenser": 1, "piston": 2}, LARGE_PART),
                        "javelin_radar": ({"diamond": 1, "observer": 2, "copper_block": 1}, LARGE_PART),
                        "javelin_mount": ({"iron_ingot": 6, "copper_ingot": 2, "redstone_block": 1}, LARGE_PART)},
@@ -102,7 +105,7 @@ PARTS = {
                             "hive_relay": ({"diamond": 1, "observer": 2, "lightning_rod": 1}, LARGE_PART),
                             "hive_bays": ({"iron_ingot": 6, "piston": 3, "redstone_block": 1}, LARGE_PART)},
 }
-LARGE = {"large_turret_base", "missile_launcher_turret", "tesla_turret", "railgun_turret", "mortar_turret", "repulsor_dome_turret", "plasma_cannon_turret"}
+LARGE = {"large_turret_base", "missile_launcher_turret", "tesla_turret", "railgun_turret", "mortar_turret", "repulsor_dome_turret", "plasma_cannon_turret", "anti_air_turret"}
 HUGE = {"javelin_turret", "brood_cannon_turret", "hive_carrier_turret"}  # Fortress Turret Base modules: a longer, costlier assembly
 PART_COUNT = {"missile_pod": 2}  # the launcher has two pods
 
@@ -113,7 +116,32 @@ TOOLS = {"repair_kit": ({"iron_ingot": 2, "copper_ingot": 1, "redstone": 1}, 60,
          "tier_upgrade_kit_t2": ({"gold_ingot": 4, "iron_ingot": 4, "diamond": 1}, 160, 6000, 1),
          "tier_upgrade_kit_t3": ({"diamond": 4, "netherite_scrap": 4, B + "tier_upgrade_kit_t2": 1}, 240, 12000, 1),
          "turret_configurator": ({"iron_ingot": 6, "redstone": 1, "glass_pane": 1, "comparator": 1}, 80, 1500, 1),
-         "feed_hub": ({"iron_block": 1, "hopper": 2, "copper_ingot": 4, "redstone": 2}, 100, 3000, 1)}
+         "feed_hub": ({"iron_block": 1, "hopper": 2, "copper_ingot": 4, "redstone": 2}, 100, 3000, 1),
+         "augment_core_mk2": ({"diamond": 2, "redstone": 4, "gold_ingot": 2}, 100, 4000, 1),
+         "augment_core_mk3": ({"netherite_scrap": 1, "diamond": 2, "amethyst_shard": 2}, 140, 8000, 1)}
+# Turret upgrades (0.6.0): Mk1 module + Augment Core Mk2 -> Mk2 at the Module Workstation, in a tab of their own.
+MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_turret", "shotgun_turret_mk2": "shotgun_turret",
+       "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret"}
+# Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
+# Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
+MK3 = {"executioner_turret": ("gun_turret_mk2", {
+    "executioner_barrel": ({"iron_block": 2, "iron_ingot": 4, "obsidian": 2}, LARGE_PART),
+    "executioner_scope": ({"iron_block": 1, "spyglass": 2, "redstone": 4}, LARGE_PART)}),
+       "autocannon_turret": ("machine_gun_turret_mk2", {
+    "autocannon_barrels": ({"iron_block": 2, "iron_ingot": 4, "copper_ingot": 2}, LARGE_PART),
+    "autocannon_drum": ({"iron_block": 1, "redstone_block": 1, "hopper": 1}, LARGE_PART)}),
+       "flak_cannon_turret": ("shotgun_turret_mk2", {
+    "flak_barrels": ({"iron_block": 2, "iron_ingot": 4, "gunpowder": 2}, LARGE_PART),
+    "flak_magazine": ({"iron_block": 1, "redstone_block": 1, "dispenser": 1}, LARGE_PART)}),
+       "blue_inferno_turret": ("flamethrower_turret_mk2", {
+    "blue_inferno_tanks": ({"iron_block": 2, "blaze_rod": 2, "copper_ingot": 2}, LARGE_PART),
+    "blue_inferno_nozzle": ({"iron_block": 1, "blaze_powder": 4, "soul_sand": 2}, LARGE_PART)}),
+       "laser_scythe_turret": ("laser_rifle_turret_mk2", {
+    "laser_scythe_emitter": ({"iron_block": 1, "diamond": 2, "amethyst_shard": 4}, LARGE_PART),
+    "laser_scythe_gimbal": ({"iron_block": 2, "iron_ingot": 4, "redstone": 4}, LARGE_PART)}),
+       "skyguard_turret": ("anti_air_turret_mk2", {
+    "skyguard_pods": ({"iron_block": 2, "iron_ingot": 4, "copper_ingot": 4}, LARGE_PART),
+    "skyguard_radar": ({"iron_block": 1, "redstone": 6, "gold_ingot": 2}, LARGE_PART)})}
 
 # Turret Control Hub (PLAN "Turret Control Hub"): its own tab at the Module Workstation. result: (ingredients, time, energy, count)
 HUB = {"hub_casing": ({"iron_ingot": 4, "copper_ingot": 2, "redstone": 1}, 60, 1000, 8),
@@ -217,6 +245,16 @@ def main():
         n += 2
     for tool, (ingredients, time, energy, count) in TOOLS.items():
         write(out / "module_workstation" / f"{tool}.json", recipe("module_workstation", B + "repair_kit", B + tool, ingredients, time, energy, count))
+    for mk2, mk1 in MK2.items():
+        write(out / "module_workstation" / f"{mk2}.json", recipe("module_workstation", B + "augment_core_mk2", B + mk2,
+                                                               {B + mk1: 1, B + "augment_core_mk2": 1}, 100, 4000))
+    n += len(MK2)
+    for target, (mk2, parts) in MK3.items():
+        for part, (ingredients, (time, energy)) in parts.items():
+            write(out / "part_workstation" / f"{part}.json", recipe("part_workstation", B + target, B + part, ingredients, time, energy))
+        write(out / "part_assembler" / f"{target}.json", recipe("part_assembler", B + "missile_launcher_turret", B + target,
+                                                                {B + mk2: 1, B + "augment_core_mk3": 1, **{B + p: 1 for p in parts}}, 300, 15000))
+        n += len(parts) + 1
     for part, (ingredients, time, energy, count) in HUB.items():
         write(out / "module_workstation" / f"{part}.json", recipe("module_workstation", B + "hub_interface", B + part, ingredients, time, energy, count))
     n += len(HUB)

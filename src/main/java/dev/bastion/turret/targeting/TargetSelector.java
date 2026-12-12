@@ -4,9 +4,22 @@ import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.TurretHitboxEntity;
 import dev.bastion.weapon.StatSheet;
 import dev.bastion.weapon.WeaponType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -115,6 +128,26 @@ public final class TargetSelector {
         }
         return null;
     }
+
+    /**
+     * A flying kind (whether or not it is in the air right now): phantoms and ghasts, bees and parrots, bats, blazes, vexes,
+     * allays, the Wither, the dragon, and anything without gravity (other mods' flyers). One list for every weapon that
+     * cares (the Mortar never shells one, the Anti-Air shoots only those in the air). A flyer whose mod sets its gravity
+     * flag only while it moves (FlyingMoveControl with hoversInPlace false, like the Wither's) counts through its class,
+     * not the flag; an unlisted one of those flickers in and out while it hovers. Types in {@link #GROUNDED} switch gravity
+     * off to stand still and are no flyers.
+     */
+    public static boolean flyingKind(Entity entity) {
+        return entity instanceof FlyingMob || entity instanceof FlyingAnimal || entity instanceof AmbientCreature || entity instanceof Blaze
+                || entity instanceof Vex || entity instanceof Allay || entity instanceof WitherBoss || entity instanceof EnderDragon
+                || entity.isNoGravity() && !entity.getType().is(GROUNDED);
+    }
+
+    /**
+     * Entity types that stand on the ground though their gravity is off (data/bastion/tags/entity_types): MmmMmmMmmMmm's
+     * Target Dummy, so the ground-only weapons shoot it too (user 2026-11-22: DPS of every turret on it).
+     */
+    public static final TagKey<EntityType<?>> GROUNDED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("bastion", "grounded"));
 
     /** Degrees above the horizon (Minecraft pitch is the negative of this). */
     public static float elevation(Vec3 direction) {

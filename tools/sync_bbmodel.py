@@ -52,10 +52,39 @@ def element(c, old):
     return e
 
 
+def add_missing_groups(bb, bones):
+    """Gives every geo bone the project lacks a group (a copy of its parent's, new uuid, name and pivot) under its
+    parent's outliner node, in geo order: a bone added by a blockout script (the Mk2 mk2_* bones) shows in Blockbench."""
+    by_name = {g["name"]: g for g in bb["groups"]}
+    nodes = {}
+
+    def index(children):
+        for node in children:
+            if not isinstance(node, str):
+                nodes[node["uuid"]] = node
+                index(node["children"])
+
+    index(bb["outliner"])
+    for name, bone in bones.items():
+        if name in by_name or bone.get("parent") not in by_name:
+            continue
+        parent = by_name[bone["parent"]]
+        group = copy.deepcopy(parent)
+        group.update(name=name, uuid=str(uuid.uuid4()), children=[],
+                     origin=[r(-bone["pivot"][0]), r(bone["pivot"][1]), r(bone["pivot"][2])],
+                     rotation=[r(-v) if i < 2 else r(v) for i, v in enumerate(bone.get("rotation", [0, 0, 0]))])
+        bb["groups"].append(group)
+        by_name[name] = group
+        node = {"uuid": group["uuid"], "isOpen": False, "children": []}
+        nodes[parent["uuid"]]["children"].append(node)
+        nodes[group["uuid"]] = node
+
+
 def sync(bb_path, geo_path):
     """The bbmodel with its cubes rebuilt from the geo."""
     bb = json.loads(bb_path.read_text())
     bones = {b["name"]: b for b in json.loads(geo_path.read_text())["minecraft:geometry"][0]["bones"]}
+    add_missing_groups(bb, bones)
     groups = {g["uuid"]: g["name"] for g in bb["groups"]}
     old = {e["uuid"]: e for e in bb["elements"]}
     elements = []
@@ -84,7 +113,8 @@ def main():
         geo_path = GEO / f"{rel}.geo.json"
         bb = sync(bb_path, geo_path)
         before = json.loads(bb_path.read_text())
-        same = {e["uuid"]: e for e in bb["elements"]} == {e["uuid"]: e for e in before["elements"]}
+        same = ({e["uuid"]: e for e in bb["elements"]} == {e["uuid"]: e for e in before["elements"]}
+                and len(bb["groups"]) == len(before["groups"]))
         print(f"{rel}: {'in sync' if same else 'differs from its geo' if check else 'rebuilt'} ({len(bb['elements'])} cubes)")
         if not same:
             status = 1

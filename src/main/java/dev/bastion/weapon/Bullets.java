@@ -65,6 +65,10 @@ public final class Bullets {
         /** The bullet stopped at a block, at {@code at} (Railgun: the shockwave goes off there too). */
         default void blocked(Bullet bullet, Vec3 at) {
         }
+
+        /** The bullet flew its whole range and ended at {@code at} without meeting anything. */
+        default void expired(Bullet bullet, Vec3 at) {
+        }
     }
 
     public static final class Bullet {
@@ -172,6 +176,7 @@ public final class Bullets {
         bullet.pos = to;
         bullet.left -= length;
         if (bullet.left > 1e-3) return true;
+        bullet.onHit.expired(bullet, to);
         end(bullet, null);
         return false;
     }

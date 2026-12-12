@@ -3,6 +3,7 @@ package dev.bastion.weapon.types;
 import dev.bastion.projectile.TurretRocketEntity;
 import dev.bastion.registry.BastionEntities;
 import dev.bastion.turret.TurretBaseBlockEntity;
+import dev.bastion.turret.targeting.TargetSelector;
 import dev.bastion.turret.targeting.LineOfSight;
 import dev.bastion.weapon.Ballistics;
 import dev.bastion.weapon.FireContext;
@@ -14,15 +15,7 @@ import dev.bastion.weapon.WeaponData;
 import dev.bastion.weapon.WeaponState;
 import dev.bastion.weapon.WeaponType;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ambient.AmbientCreature;
-import net.minecraft.world.entity.animal.FlyingAnimal;
-import net.minecraft.world.entity.animal.allay.Allay;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.monster.Blaze;
-import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -52,9 +45,7 @@ public class MortarWeapon extends WeaponType {
 
     /** Walking, swimming or between two steps; never a flyer, which a shell falling from above cannot catch. */
     public static boolean grounded(Entity entity) {
-        if (entity instanceof FlyingMob || entity instanceof FlyingAnimal || entity instanceof AmbientCreature || entity instanceof Blaze
-                || entity instanceof Vex || entity instanceof Allay || entity instanceof WitherBoss || entity instanceof EnderDragon
-                || entity.isNoGravity()) return false;
+        if (TargetSelector.flyingKind(entity)) return false;
         return entity.onGround() || entity.isInWater() || entity.fallDistance < 2;
     }
 

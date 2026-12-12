@@ -7,6 +7,7 @@ import dev.bastion.Bastion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 
 import java.util.HashMap;
@@ -37,15 +38,22 @@ public record WeaponData(
      * min_pitch == max_pitch makes a fixed-elevation weapon that only turns left and right (Missile Launcher).
      * sweep_tolerance: how far off aim the weapon keeps firing while a burst is going and it swings to the next target
      * (Flamethrower, Machine Gun); unset = aim_tolerance.
+     * rest_pitch: the elevation (degrees up) the weapon holds with nothing to shoot, its idle sweep included (Anti-Air: 35);
+     * unset = level, as near as the elevation limits allow.
      */
     public record Aim(float turnSpeed, float tolerance, int lockTicks, float minPitch, float maxPitch,
-                      float pivotHeight, float muzzleLength, float sweepTolerance) {
+                      float pivotHeight, float muzzleLength, float sweepTolerance, float restPitch) {
         public boolean fixedPitch() {
             return minPitch == maxPitch;
         }
 
         public float sweep() {
             return Math.max(tolerance, sweepTolerance);
+        }
+
+        /** The rest elevation inside the limits (Missile Launcher: its fixed pitch, Mortar: up), degrees up. */
+        public float rest() {
+            return Mth.clamp(restPitch, minPitch, maxPitch);
         }
 
         static final MapCodec<Aim> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -56,7 +64,8 @@ public record WeaponData(
                 Codec.FLOAT.optionalFieldOf("max_pitch", 60f).forGetter(Aim::maxPitch),
                 Codec.FLOAT.fieldOf("pivot_height").forGetter(Aim::pivotHeight),
                 Codec.FLOAT.fieldOf("muzzle_length").forGetter(Aim::muzzleLength),
-                Codec.FLOAT.optionalFieldOf("sweep_tolerance", 0f).forGetter(Aim::sweepTolerance)
+                Codec.FLOAT.optionalFieldOf("sweep_tolerance", 0f).forGetter(Aim::sweepTolerance),
+                Codec.FLOAT.optionalFieldOf("rest_pitch", 0f).forGetter(Aim::restPitch)
         ).apply(i, Aim::new));
     }
 
@@ -115,7 +124,7 @@ public record WeaponData(
         }
         Aim newAim = new Aim(number(overrides, "turn_speed", aim.turnSpeed()), number(overrides, "aim_tolerance", aim.tolerance()),
                 ticks(overrides, "aim_lock_ticks", aim.lockTicks()), minPitch, maxPitch, aim.pivotHeight(), aim.muzzleLength(),
-                number(overrides, "sweep_tolerance", aim.sweepTolerance()));
+                number(overrides, "sweep_tolerance", aim.sweepTolerance()), aim.restPitch());
         Heat newHeat = new Heat(number(overrides, "heat_per_shot", heat.perShot()),
                 number(overrides, "heat_dissipation_per_second", heat.dissipationPerSecond()), number(overrides, "max_heat", heat.max()),
                 ticks(overrides, "overheat_ticks", heat.overheatTicks()));

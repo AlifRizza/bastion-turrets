@@ -51,13 +51,21 @@ public class GunWeapon extends WeaponType {
         boolean lock = context.precisionLock();
         Bullets.fire(context, this, 0, List.of(direction), data.param("bullet_speed"), context.stats().pierce(),
                 Bullets.validTargets(context, this), (bullet, hit) -> {
-                    float amount = damage;
-                    if (lock && bullet.hits == 0) { // the lock bonus belongs to the target that was locked
-                        amount *= data.param("precision_lock_multiplier");
-                        if (isHeadshot(hit)) amount *= data.param("headshot_multiplier");
-                    }
+                    // the lock bonus belongs to the target that was locked: the bullet's first
+                    float amount = amount(data, damage, lock && bullet.hits == 0, hit);
+                    onHit(context, hit, amount);
                     Hitscan.damage(bullet, hit, BastionDamageTypes.turretShot(context.level()), amount);
                 });
+    }
+
+    /** One bullet's damage on {@code hit}: {@code damage}, x the lock bonus on a locked hit and x more on its headshot. */
+    public float amount(WeaponData data, float damage, boolean lockedHit, EntityHitResult hit) {
+        if (!lockedHit) return damage;
+        return damage * data.param("precision_lock_multiplier") * (isHeadshot(hit) ? data.param("headshot_multiplier") : 1);
+    }
+
+    /** Right before a hit of {@code amount} lands (Executioner: its execute flash). */
+    protected void onHit(FireContext context, EntityHitResult hit, float amount) {
     }
 
     /** Top quarter of the target's box counts as the head. */

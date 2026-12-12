@@ -10,8 +10,8 @@ Damage numbers and the target's HP bar come from ToroHealth (dev runClient only)
 so a 7-damage shot lands as ~6.9.
 
 ## Weapons (Fase 2, 4–6)
-- [ ] Gun Turret: tracks a moving zombie smoothly, cyan tracer + impact sparks, lock reticle appears after ~1 s on one target, the lock shot hits harder.
-- [ ] Gun Turret does not shoot through a wall and stops with `No ammo` when empty.
+- [ ] Sentry Mk1: tracks a moving zombie smoothly, cyan tracer + impact sparks, lock reticle appears after ~1 s on one target, the lock shot hits harder.
+- [ ] Sentry Mk1 does not shoot through a wall and stops with `No ammo` when empty.
 - [ ] Machine Gun: barrels spin up before firing, spin whine follows the barrels, heat bar rises, overheat vents steam + alarm, targets get Slowness.
 - [ ] Shotgun: 8-pellet spread, magenta muzzle shockwave, pump + shell ejection, heavy knockback, weaker at long range.
 - [ ] Shotgun damage (beta.4): 5 per pellet (~4.9 on a zombie). Point blank, one blast of ~4-5 pellets kills a 20 HP zombie; at ~6 blocks only 1-2 pellets land.
@@ -34,7 +34,7 @@ so a 7-damage shot lands as ~6.9.
 - [ ] Module Workstation, Range Module tab: "Range Module Mk2" needs the Mk1 + 2 diamonds + 4 redstone, "Mk3" needs the Mk2 + netherite scrap + 2 diamonds + amethyst shard; Choke Module tab has the Choke and Autoloader upgrades. The recipe list still scrolls.
 - [ ] Turret with Range Module (Mk1): a Range Mk3 is refused (click and shift-click); a Damage Amplifier Mk2 goes in. (Automation never puts modules into turrets: their item port takes ammo only.)
 - [ ] Hopper/chest above a Module Workstation set to Range Module Mk2, holding several Mk1 + diamonds + redstone, a hopper below: it keeps upgrading one after another (inputs never fill up with modules).
-- [ ] Info tab with Range Module Mk3: range +50%; Overclock Mk3: turret HP -30%; Penetrator Mk3: a Gun Turret bullet hits 4 mobs in a line (pierces 3).
+- [ ] Info tab with Range Module Mk3: range +50%; Overclock Mk3: turret HP -30%; Penetrator Mk3: a Sentry Mk1 bullet hits 4 mobs in a line (pierces 3).
 - [ ] Choke Mk3 (Shotgun) tightens the spread a lot but still spreads a little; Autoloader Mk3 refills rockets/missiles clearly faster.
 
 ## Mod compatibility (0.2.0): `-PwithCompatMods` (Fungal Infection: Spore 2.2.0j, TaCZ 1.1.8-hotfix2)
@@ -47,6 +47,19 @@ Automated: `./gradlew runGameTestServer --offline -PwithCompatMods` runs `Compat
 - [ ] Crosshair still goes through the turret to its base block: right-click opens the GUI, mining works, you still cannot punch it.
 - [ ] Flyers: `/bastiondev busser [hp] [count] [variant]` (Spore's flying Busser; variant default/kidnapper/kamikaze/noxious/transporter, only **noxious** shoots stingers, the rest fight in melee; without a variant it is default). Every turret that can aim up shoots it without hitting the ground or itself; the Mortar should ignore it (ground only); its stingers hit and damage turrets.
 
+
+## Xersian and Anatomy: `-PwithXersian` (2026-11-21)
+
+The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/xersian-1.20.1-0.1.0.jar`,
+`../Anatomy/build/libs/anatomy-1.20.1-0.1.0.jar`; rebuild them there first when they changed; other versions:
+`-Pxersian_version=… -Panatomy_version=…`). Works for `runClient` and `runGameTestServer`, alone or with the other flags.
+
+- Automated: `./gradlew runGameTestServer --offline -PwithXersian` runs `CompatModTests.xersianGrazerIsShotThroughItsParts`
+  (a gun turret with a rule for `xersian:grazer` hits it; every hit names the grazer, any part reported is the grazer's).
+  Without the flag that test passes at once. 487/487 with the flag (2026-11-21).
+- In game: `./gradlew runClient --offline -PwithXersian`, then `/summon xersian:grazer`. The grazer is a creature: give the
+  turret a rule for it (Targeting tab, Always) or switch Passive on, then run "Multipart mobs" below and the upgrade
+  checks (Autocannon, Flak) against it.
 ## Placement hologram (0.2.0)
 - [ ] Hold each of Large Turret Base, Part Workstation, Part Assembler, Module Workstation, Ammo Workstation and aim at the floor: a see-through cyan model plus a cyan box per block it will fill; workstations show their front toward you. Click: it lands exactly there.
 - [ ] Put a solid block in one of the cells: that cell's box and the whole model turn red; clicking does nothing. Tall grass or a snow layer there stays cyan (it gets replaced).
@@ -58,7 +71,7 @@ Automated: `./gradlew runGameTestServer --offline -PwithCompatMods` runs `Compat
 ## Health lights, creative bases, module tooltip (0.2.0)
 - [ ] Damage a turret (`/bastiondev zombie`, or arrows): above half HP the base glows cyan; below half its tall window slits, energy ring (and T3 fin/post caps) turn steady yellow and the odd spark flies; below a quarter they blink red fast and spark often. The weapon module keeps its cyan glow throughout. No cyan showing through the yellow/red. Repair Kit: back to yellow/cyan. Dev scene: `-Pshowcase=health -PshowcaseWorld=showcase_fx`.
 - [ ] Creative tab Turret Bases: Turret Base and Large Turret Base each appear three times (T1, tooltip Tier 2, Tier 3); a placed T3 shows armour + fins at once and full T3 HP.
-- [ ] Module tooltip: "Hold Shift: ..." line; with Shift: Range Module "Works on every turret", Coolant Loop "Works on: Machine Gun Turret", Penetrator lists Gun, Machine Gun, Shotgun, Sniper, Railgun; Damage Amplifier "every turret except" the two Repulsors; Ammo Recycler skips Tesla and both Repulsors. In Indonesian too.
+- [ ] Module tooltip: "Hold Shift: ..." line; with Shift: Range Module "Works on every turret", Coolant Loop "Works on:" lists the weapons that heat up, Penetrator the bullet weapons, by their new names (Sentry Mk1, Gatling Mk1, Scattergun Mk1, Longshot, Railgun, ...); Damage Amplifier "every turret except" the two Repulsors; Ammo Recycler skips Tesla and both Repulsors. In Indonesian too.
 
 ## Balance 0.2.0
 - [ ] Mortar: one shell kills a plain zombie or husk standing where it lands; tankier mobs survive the blast and burn in the patch.
@@ -183,9 +196,9 @@ Automated: `./gradlew runGameTestServer --offline -PwithCompatMods` runs `Compat
 - [ ] Repulsor Dome (Omni, 10-16): a rising suck-in during the charge, then a huge gust of wind rushing out that fades over ~3 s (two variants), no crack or bang; from 40+ blocks a muffled rush.
 - [ ] Ion Rifle (Omni, 10-16): a sharp electric zap-crack with a sizzle, two variants alternating; steady fire every 0.8 s stays clear, no clicks.
 - [ ] Mortar (Omni, 10-16): a deep hollow thoomp with a short ring as the shell leaves (two variants, one a little lower); from 40+ blocks a muffled thump. The shell falls silently (no whistle since 10-17).
-- [ ] Early game (Omni, 10-27), each on a Makeshift Turret Base: Cobblestone (SFX generator), a light clack then a springy release as the rock leaves (two variants, one a little higher), nothing like a gate being rammed, gone before the next shot; Snowball Repeater, a ratchet click with a soft snowy fwump, a steady 5-per-second stream stays clean (no clicks, no pile-up); Potato Shotgun, a hollow deep pop with a short ringing pipe and a hiss; Arrow Launcher, a deep twang of several strings with a wooden knock (two variants, neither like the vanilla bow). Quieter than the Gun Turret, no clipping crackle. Listen without the game: `build/sfx-sheets/early_preview.wav`.
+- [ ] Early game (Omni, 10-27), each on a Makeshift Turret Base: Cobblestone (SFX generator), a light clack then a springy release as the rock leaves (two variants, one a little higher), nothing like a gate being rammed, gone before the next shot; Snow Repeater, a ratchet click with a soft snowy fwump, a steady 5-per-second stream stays clean (no clicks, no pile-up); Spud Blaster, a hollow deep pop with a short ringing pipe and a hiss; Volley Launcher, a deep twang of several strings with a wooden knock (two variants, neither like the vanilla bow). Quieter than the Sentry Mk1, no clipping crackle. Listen without the game: `build/sfx-sheets/early_preview.wav`.
 - [ ] Makeshift Turret Base (SFX generator, 10-27): placing it, and mounting a weapon on it, gives a dull wooden knock and a short creak (not the vanilla plank sound); when its HP runs out, a heavy crunch, splintering and boards clattering down, no explosion. Breaking it by hand still plays vanilla wood. Preview: `build/sfx-sheets/makeshift_preview.wav`.
-- [ ] Arrow Launcher arrows (user 10-27): each arrow makes vanilla's thunk when it hits a mob or sticks in a block, and splashes in water; the other early projectiles stay silent on impact.
+- [ ] Volley Launcher arrows (user 10-27): each arrow makes vanilla's thunk when it hits a mob or sticks in a block, and splashes in water; the other early projectiles stay silent on impact.
 - [ ] 3x3 turrets (SFX generator, 10-27; previews `build/sfx-sheets/javelin_preview.wav`, `brood_preview.wav`, `hive_preview.wav`): Javelin, the silo doors hiss open with a deep clunk when it finds a target and slam shut when it goes idle (not on every launch); a huge launch roar, the engine roar riding up and dying away in the sky over ~2 s once the missile is out of sight (not cut off), a rising shriek on the dive, the biggest blast in the mod. Brood Cannon, a hollow pneumatic thoomp, a pod clanking down and hissing open; the spiders skitter quietly as they walk and climb (a dozen at once is not a wall of noise), snap when they bite, kick and whoosh on a leap, pop when they burst. Hive Carrier, bay doors and fans spinning up on launch, a light fan hum per drone, a fast rattle of shots (10 a second) that does not pile into noise with 3 drones, a sharp blast on a kamikaze.
 - [ ] Plasma Repeater: three slightly different shots; Turret base: deploy, idle hum (loops without a click), repair, destroyed (a Large Turret Base sounds bigger).
 - [ ] Volume: the new sounds sit about as loud as the turrets still on placeholders (Rocket, Tesla, ...).
@@ -195,14 +208,14 @@ Automated: `./gradlew runGameTestServer --offline -PwithCompatMods` runs `Compat
 
 ## Repulsor & Repulsor Dome
 - [ ] Repulsor on a standard base (floor, wall, ceiling) with FE (Creative Power Source, cable, or a Feed Hub): turns to a mob even right at its feet, the three rings in its horn light up one by one while it charges, then a wave (rings + a sweeping air cone) throws every mob in front of it, up to 5 blocks out, ~4 blocks back in one push; dust at their feet. No damage.
-- [ ] Put it behind a Gun Turret and let zombies hug the gun: the Repulsor pushes them off so the gun can shoot again.
+- [ ] Put it behind a Sentry Mk1 and let zombies hug the gun: the Repulsor pushes them off so the gun can shoot again.
 - [ ] A mob behind a wall is not pushed by the Repulsor. You, pets and villagers in its cone are never pushed.
 - [ ] Repulsor Dome on a Large Turret Base with FE: its ring spins up while it charges, then a white sphere of force grows out to 9 blocks (was 7 before 0.2.0) with a sand ring rolling on the ground, the screen shakes lightly (within ~10 blocks); every hostile within 7 blocks flies ~6 blocks away, also behind walls. No damage.
 - [ ] Dome push by distance: a zombie right next to the dome flies ~12 blocks, one 8 blocks out ~7; anything in between lands in between (one more block per block closer).
 - [ ] Without FE both sit in NO_AMMO and push nothing; 500 FE per Repulsor push, 2,000 per Dome pulse (GUI energy bar).
 - [ ] Range Module / Rapid Cycler work; the Info tab shows damage 0. Recipes: 3 parts each at the Part Workstation, assembled at the Part Assembler.
 - [ ] Heavy mobs (Iron Golem, Ravager, Warden): the Repulsor ignores them (does not fire, no FE spent, they stay put); the Dome throws them ~60 % less far (~4 blocks from 4.5 blocks out). Add a modded mob id to `repulsorHeavyMobs` in `config/bastion-common.toml`: after a restart it is treated as heavy too; `repulsorHeavyMobPush` changes the 40 %.
-- [ ] Put the Repulsor one block behind a Gun Turret: mobs in front of the gun (~4-5 blocks from the Repulsor) are pushed.
+- [ ] Put the Repulsor one block behind a Sentry Mk1: mobs in front of the gun (~4-5 blocks from the Repulsor) are pushed.
 
 ## Laser Rifle
 - [ ] Fits the standard base; Laser Cells as ammo (creative tab or `/give`, no recipe yet: they will come from a charging station later). Creative Ammo also works.
@@ -222,7 +235,7 @@ Automated: `./gradlew runGameTestServer --offline -PwithCompatMods` runs `Compat
 - [ ] Plasma Cannon into a mixed crowd (zombies, spiders, baby zombies): the blast hits all of them, short mobs too.
 
 ## Weapon-specific modules
-- [ ] Choke Module (craft: nuggets, redstone, copper, hopper): goes in a modules slot only while a Shotgun is mounted (refused next to other weapons). Tooltip: "-40% spread", "Only for: Shotgun Turret".
+- [ ] Choke Module (craft: nuggets, redstone, copper, hopper): goes in a modules slot only while a Scattergun (Mk1, Mk2 or the Hellstorm Flak Cannon) is mounted (refused next to other weapons). Tooltip: "-40% spread", "Only for:" the Scattergun line by its new names.
 - [ ] With it, the Shotgun's pellets land in a visibly tighter cone; Info tab Spread drops from 12° to 7.2°.
 - [ ] Swap the Shotgun for another weapon with the Choke still inside: its slot turns red and it does nothing until a Shotgun is back.
 - [ ] Autoloader (Module Workstation: nuggets, redstone, copper, piston): only fits next to a Rocket or Missile Launcher. Tooltip "+40% reload speed". Missile Launcher: tubes refill visibly faster, Info tab Reload 1.5s → 1.1s. Rocket Launcher: rockets come faster, Info tab Fire rate goes up.
@@ -289,14 +302,14 @@ Put every value back to its "Default" number when done (or delete the file): the
 Run `./gradlew runClient --offline` (JEI and Jade come with the dev run; `-PnoDevMods` leaves them out).
 
 **JEI**
-- [ ] Press R on a Gun Barrel: the Part Workstation page shows 3 Iron Ingot + 1 Copper Ingot with their counts, 5 s · 3000 FE (30 FE/t), the Part Workstation as catalyst. All 5 stations have a tab; the Module and Ammo Workstation pages say they also craft instantly.
+- [ ] Press R on a Sentry Barrel: the Part Workstation page shows 3 Iron Ingot + 1 Copper Ingot with their counts, 5 s · 3000 FE (30 FE/t), the Part Workstation as catalyst. All 5 stations have a tab; the Module and Ammo Workstation pages say they also craft instantly.
 - [ ] Press U on Kinetic Rounds: the Turret Weapons pages of the Gun, Machine Gun (and every turret that fires them) show up. Each page shows the weapon, the base it mounts on, its ammo (FE weapons: "Runs on FE"), the T1 stats exactly as in a turret's Info tab with that weapon, and "Ability: hover the weapon" (hovering the weapon slot shows it); no text overlaps or runs past the page, also in Bahasa Indonesia (the Mortar page has the longest text).
-- [ ] Change `[gun] damage` in `config/bastion-turrets.toml` while playing, reopen the Gun's JEI page: the new number shows. Put it back to 7.
+- [ ] Change `[gun] damage` in `config/bastion-turrets.toml` while playing, reopen the Sentry's JEI page: the new number shows. Put it back to 7.
 - [ ] Press U on a Turret Base, Repair Kit, Hub Connector, Creative Power Source: an Information page with the text from the lang file.
 - [ ] Open an Ammo Workstation with copper, gunpowder, iron nuggets and one Kinetic Rounds in your inventory, hover the Kinetic Rounds in your inventory slots inside the station GUI and press R (recipes; U would list the turrets that fire them), click + next to the recipe: the recipe is picked in the GUI and one of each moves into the inputs. Shift-click +: as many as you have. Remove the gunpowder and look at +: red, the gunpowder slot marked; clicking does nothing. On a Part Workstation page with the Ammo Workstation open there is no + button.
 
 **Jade**
-- [ ] Look at a Gun Turret: "Gun Turret · T1", HP, State; hold Shift: Owner (your name), Modules, Heat, Target while it shoots. Ammo shows as items (Jade's own), an energy weapon shows an FE bar, a non-energy one shows no FE bar.
+- [ ] Look at a Sentry Mk1: "Sentry Mk1 · T1", HP, State; hold Shift: Owner (your name), Modules, Heat, Target while it shoots. Ammo shows as items (Jade's own), an energy weapon shows an FE bar, a non-energy one shows no FE bar.
 - [ ] Look at each block of a Large Turret Base, a Part Assembler, and a Control Hub's casing, Power Port and satellite: the core's info (turret, station, hub), not the part's.
 - [ ] Workstation: "Pick a recipe", then "Making: …", then "Working N%" while it works, with its FE bar. Feed Hub: "Feeds N turrets". Control Hub: Online / Offline / Not formed, the satellite line with the connected turret count (updates within a second), FE.
 - [ ] Jade's plugin config lists Bastion's four switches; turning "Turret" off removes the turret lines.
@@ -339,7 +352,7 @@ Setup: a formed Control Hub (T2+), online. Two Gun turrets, a Mortar and a Tesla
 11. **Ceiling and wall turrets** (fixed after review): take control of a Gun on a ceiling and one on a wall. Third person looks out from below/beside it and the barrel follows the crosshair (not into its own base).
 12. **Switching** (fixed after review): control turret A, press → to B, then look at A from B. A's barrel tracks targets again; it is not frozen where you left it.
 13. **Shots in flight** (fixed after review): with the Missile Launcher, lock a cow and fire, then press Shift before the missile lands. It still hits the cow.
-14. **F5 and HUD** (fixed after your test): F5 looks out like a sight just over the muzzle; nothing of the turret blocks the view, and the shots (also the Gun's tracers) fly out from under the crosshair. At GUI scale 3–4, no HUD text runs off the screen (the hints wrap onto two lines).
+14. **F5 and HUD** (fixed after your test): F5 looks out like a sight just over the muzzle; nothing of the turret blocks the view, and the shots (also the Sentry's tracers) fly out from under the crosshair. At GUI scale 3–4, no HUD text runs off the screen (the hints wrap onto two lines).
 15. **Sneak: Toggle** (Options > Controls, fixed after review): one Shift press leaves, the body is not left crouching, and the next session also leaves with one press.
 15b. **Aim on a mob's body** (fixed after your test): put the crosshair on a zombie's chest. The barrel aims there, not at its feet.
 15c. **Right-click on the hub** (QoL after your test): right-click the Interface holding anything (a base, a weapon module, a Hub Connector) and its screen opens. Shift + right-click links a Hub Connector or Overwatch Link, and places a block you hold.
@@ -389,7 +402,7 @@ Setup: a Control Hub as in "Overwatch Link", a Rocket Launcher and a Missile Lau
 ## Early game turrets (0.4.0)
 
 **First**: check that `run/config/bastion-turrets.toml` has `[arrow_launcher] shell_speed = 1.4` (reset from a stale
-2.2 on 2026-10-23) and `min_pitch = 40` (was 20, 2026-10-23 13:00). With 2.2 the Arrow Launcher arcs about 38 blocks
+2.2 on 2026-10-23) and `min_pitch = 40` (was 20, 2026-10-23 13:00). With 2.2 the Volley Launcher arcs about 38 blocks
 high, never fires under a low roof, and 6 GameTests fail; with 20 it rests nearly level.
 
 Setup: a world with a few Makeshift Turret Bases, the four early turrets and their ammo. Targets: `/bastiondev zombie`
@@ -399,10 +412,10 @@ Setup: a world with a few Makeshift Turret Bases, the four early turrets and the
 1. **Recipes** (crafting table; JEI R on each item). Key: C cobblestone, I iron ingot, L any log, P any planks,
    S string, K stick, B snow block, O potato, H leather, X crossbow. Every one needs iron.
    - Makeshift Turret Base `CIC / LIL / CIC`
-   - Cobblestone Turret `CSC / ICI / P P`
-   - Snowball Repeater `KBK / IPI / PIP`
-   - Potato Shotgun `IOI / IHI / P P`
-   - Arrow Launcher `PXP / IPI / _I_` (`_` = empty)
+   - Cobble Slinger `CSC / ICI / P P`
+   - Snow Repeater `KBK / IPI / PIP`
+   - Spud Blaster `IOI / IHI / P P`
+   - Volley Launcher `PXP / IPI / _I_` (`_` = empty)
 2. **Base on floor, wall, ceiling**: place one on each. It reads as a plank crate on a stone plinth with iron straps,
    rivets and rope. Wood creaks when it is placed and when a weapon is mounted. Nothing glows, by day or by night. An
    axe or a pickaxe mines it.
@@ -410,27 +423,27 @@ Setup: a world with a few Makeshift Turret Bases, the four early turrets and the
    Connector frames, only the 3 ammo slots (no hatched locked frames). Hovering where the Connector slot was shows
    nothing.
 4. **Locks**:
-   - Each early turret mounts on it (right-click with the module); a Gun Turret is refused.
+   - Each early turret mounts on it (right-click with the module); a Sentry Mk1 is refused.
    - An early turret on a standard or Large Turret Base is refused: "This module fits a Makeshift Turret Base only".
    - A Tier Upgrade Kit on it is refused ("A makeshift base cannot be upgraded") and stays in your hand.
    - Turret Configurator copy/paste, ON/OFF and redstone work as on a standard base.
-5. **Arrow Launcher, floor only**: on a wall or ceiling base it is refused ("This module fits a base on the floor
+5. **Volley Launcher, floor only**: on a wall or ceiling base it is refused ("This module fits a base on the floor
    only"), by right-click and by shift-click in the screen. Mount it on a floor base, mine the base, place the base on a
    wall: the launcher pops off as an item.
    An empty wall or ceiling base takes no arrows (hopper, shift-click) but still takes stones; a floor base takes arrows.
    Spectral arrows: Glowing lasts `glow_ticks` (200 by default).
-6. **Cobblestone Turret**: cobblestone or cobbled deepslate, one per shot, a shot every 0.75 s, reaches 16 blocks,
+6. **Cobble Slinger**: cobblestone or cobbled deepslate, one per shot, a shot every 0.75 s, reaches 16 blocks,
    ~2.9 per hit. Look: a short hooped cannon with a stone in its mouth and a spring behind; when it fires the barrel
    kicks back into the spring, the stone leaves and a new one appears. In flight a grey rock tumbles with a thin dust
    wisp; chips and dust where it hits. Sound: a spring thunk and twang.
-7. **Snowball Repeater**: 5 shots a second, one snowball for 4 shots (16 snowballs = 64 shots, about 13 s), reaches 14
+7. **Snow Repeater**: 5 shots a second, one snowball for 4 shots (16 snowballs = 64 shots, about 13 s), reaches 14
    blocks, ~1.4 per hit. Look: four barrels on a drum, a snow hopper on top, a crank at the back, a gear on the left.
    The drum turns a quarter and the crank once per shot, and keeps turning through a burst (no stop-go). Cold vapour at
    the muzzle, a white clump with faint frost in flight, a snow burst with white flakes on a hit.
-8. **Potato Shotgun**: a shot every 1.5 s, 5 chunks in a wide cone, reaches 10 blocks, ~1.9 per chunk. Poisonous
+8. **Spud Blaster**: a shot every 1.5 s, 5 chunks in a wide cone, reaches 10 blocks, ~1.9 per chunk. Poisonous
    potatoes fire too and poison nothing. Look: a fat iron pipe, a dark pressure tank and a hand pump with a T-handle;
    the pump goes down and up after each shot. Tumbling potato chunks, a flat splat ring and tan bits on a hit.
-9. **Arrow Launcher**: a zombie 6 to 32 blocks away. One arrow item = one volley of 6, every 2.5 s. The volley climbs
+9. **Volley Launcher**: a zombie 6 to 32 blocks away. One arrow item = one volley of 6, every 2.5 s. The volley climbs
    about 14–20 blocks and lands about 2.25–2.75 s after it leaves: one arrow at the zombie's feet, five on a ring about
    1.5 blocks around it, ~2.9 per arrow.
    - It ignores flyers (a bat, a phantom) and anything closer than 6 blocks.
@@ -470,22 +483,22 @@ Setup: a world with a few Makeshift Turret Bases, the four early turrets and the
     them back.
 19. **Automation**:
     - A hopper into an empty makeshift base: cobblestone, snowballs, potatoes and arrows go in; Kinetic Rounds do not.
-    - With a Cobblestone Turret mounted, only cobblestone and cobbled deepslate go in.
+    - With a Cobble Slinger mounted, only cobblestone and cobbled deepslate go in.
     - A hopper with cobblestone into an empty standard Turret Base: nothing goes in.
-    - A makeshift base with a Cobblestone Turret on a Feed Hub face, cobblestone in the hub: the turret gets fed.
+    - A makeshift base with a Cobble Slinger on a Feed Hub face, cobblestone in the hub: the turret gets fed.
     - A comparator reads the ammo level.
 20. **JEI**: U on cobblestone, a snowball, a potato or a plain arrow opens that turret's Turret Weapons page: base Makeshift
     Turret Base, HP 50, the ammo and the stats. U on the Makeshift Turret Base: its information page (also in Bahasa
-    Indonesia, where it names the Pelontar Panah).
-21. **Jade**: look at a makeshift base with a Cobblestone Turret: "Cobblestone Turret" with no "· T1", HP `now/50`, the
+    Indonesia, where it names the Volley Launcher).
+21. **Jade**: look at a makeshift base with a Cobble Slinger: "Cobble Slinger" with no "· T1", HP `now/50`, the
     state.
-22. **Bahasa Indonesia**: Base Turret Darurat, Turret Batu, Pelontar Bola Salju, Shotgun Kentang, Pelontar Panah.
+22. **Bahasa Indonesia**: Base Turret Darurat, Cobble Slinger, Snow Repeater, Spud Blaster, Volley Launcher.
 23. **Dedicated server** (`runServer` + a client): the four turrets fire, arrows draw (spectral ones yellow), no errors
     in either log.
 
 ## Fortress Turret Base (0.5.0)
 
-The Fortress takes only huge (3x3) weapon modules: the Javelin Missile Turret (next section) is the first; the Brood
+The Fortress takes only huge (3x3) weapon modules: the Javelin (next section) is the first; the Brood
 Cannon and Hive Carrier follow in 0.5.0. Weapon steps (firing, sparks, the Overwatch fire) are in the Javelin section.
 Visual reference: `-Pshowcase=fortress` (`run/screenshots/showcase_fortress_*`).
 
@@ -551,12 +564,12 @@ Setup: creative world; the bastion tab has the Fortress Turret Base as T1, T2 an
 The first 3x3 turret, on a Fortress Turret Base only. Visual reference: `-Pshowcase=javelin`
 (`run/screenshots/showcase_jv_*`). Its sounds are placeholders (`docs/SOUND_SHEET.md` 77–80).
 
-Setup: creative world, a flat open area outdoors by day; a Fortress Turret Base (T1 is fine), a Javelin Missile Turret,
+Setup: creative world, a flat open area outdoors by day; a Fortress Turret Base (T1 is fine), a Javelin,
 Javelin Missiles, and FE into the base (a Feed Hub under it, or any FE cable). Spawn husks with `/summon husk ~ ~ ~
 {NoAI:1b}` for still targets.
 
 1. **Recipes** (JEI R): Javelin Silo, Javelin Radar Mast, Javelin Mount at the Part Workstation (Large Base sizes);
-   the Javelin Missile Turret at the Part Assembler under the Missile Launcher tab, 20 s, 25,000 FE; the Javelin
+   the Javelin at the Part Assembler under the Missile Launcher tab, 20 s, 25,000 FE; the Javelin
    Missile at the Ammo Workstation under the Rockets tab: 4 iron ingots, 2 TNT, 1 firework rocket, 2 redstone, 5 s,
    2,000 FE, makes one.
 2. **Items**: the module icon is a grey armoured silo with cyan strips and a small radar mast; the missile is a white
@@ -596,7 +609,7 @@ Javelin Missiles, and FE into the base (a Feed Hub under it, or any FE cable). S
 13. **Night**: the silo goes dark like the world; the strips, lens and missile nose glow; the launch and the blast
     light the ground; the smoke column is dark, not glowing.
 14. **Far away**: watch from 60–100 blocks: the missile stays drawn on the whole climb and dive.
-15. **Bahasa Indonesia**: Turret Rudal Javelin, Rudal Javelin, Silo Javelin, Tiang Radar Javelin, Dudukan Javelin;
+15. **Bahasa Indonesia**: Javelin, Rudal Javelin, Silo Javelin, Tiang Radar Javelin, Dudukan Javelin;
     tooltip and subtitles translated.
 16. **Save and reload** with a missile in flight, then a dedicated server (`runServer` + a client): the turret works,
     no missile is left over, no errors in either log.
@@ -606,10 +619,10 @@ Javelin Missiles, and FE into the base (a Feed Hub under it, or any FE cable). S
 The second 3x3 turret, on a Fortress Turret Base only. Visual reference: `-Pshowcase=brood`
 (`run/screenshots/showcase_bc_*`). Its sounds are placeholders (`docs/SOUND_SHEET.md` 81–85).
 
-Setup: creative world, a flat open area; a Fortress Turret Base, a Brood Cannon Turret, Brood Capsules, and FE into the
+Setup: creative world, a flat open area; a Fortress Turret Base, a Broodmother Cannon, Brood Capsules, and FE into the
 base. A stone wall 4 high between the turret and the targets helps. Still targets: `/summon husk ~ ~ ~ {NoAI:1b}`.
 
-1. **Recipes** (JEI R): Brood Barrel, Brood Chamber, Brood Mount at the Part Workstation; the Brood Cannon Turret at
+1. **Recipes** (JEI R): Broodmother Barrel, Broodmother Chamber, Broodmother Mount at the Part Workstation; the Broodmother Cannon at
    the Part Assembler under the Missile Launcher tab, 20 s, 25,000 FE; the Brood Capsule at the Ammo Workstation under
    the Rockets tab: 3 iron ingots, 1 copper ingot, 2 redstone, 1 spider eye, 4 s, 1,500 FE, makes one.
 2. **Items**: the module is a fat cannon on a round chamber with cyan-lit windows; the capsule is a dark round pod with
@@ -644,7 +657,7 @@ base. A stone wall 4 high between the turret and the targets helps. Still target
 12. **Overwatch**: an Overwatch Link in the Fortress, Take control: the arc shows where the capsule lands (red inside
     6 blocks or out of reach); press attack: the capsule comes down there and opens.
 13. **Night**: the cannon and spiders go dark like the world; their lights, the capsule core and the windows glow.
-14. **Bahasa Indonesia**: Turret Meriam Induk, Kapsul Induk, Laba-laba Induk, Laras Induk, Ruang Induk, Dudukan Induk;
+14. **Bahasa Indonesia**: Broodmother Cannon, Kapsul Induk, Laba-laba Induk, Laras Broodmother, Ruang Broodmother, Dudukan Broodmother;
     tooltip and subtitles translated.
 15. **Save and reload** with spiders out, then a dedicated server (`runServer` + a client): no spiders come back, the
     turret fires again, no errors in either log.
@@ -672,7 +685,7 @@ The third 3x3 turret, on a Fortress Turret Base only. Visual reference: `-Pshowc
 (`run/screenshots/showcase_hc_*`, checked 2026-10-24). Its sounds are
 placeholders (`docs/SOUND_SHEET.md` 86–89).
 
-Setup: creative world, a flat open area; a Fortress Turret Base, a Hive Carrier Turret, Hive Drones, and FE into the
+Setup: creative world, a flat open area; a Fortress Turret Base, a Hive Carrier, Hive Drones, and FE into the
 base. Still targets: `/summon husk ~ ~ ~ {NoAI:1b}`; a flyer: `/summon phantom ~ ~5 ~ {NoAI:1b}`.
 
 1. **Recipes** (JEI R): Hive Hangar, Hive Relay Mast, Hive Launch Bays at the Part Workstation; the Hive Carrier
@@ -723,7 +736,7 @@ base. Still targets: `/summon husk ~ ~ ~ {NoAI:1b}`; a flyer: `/summon phantom ~
     doorways after about 5 s. In a forest: a drone out of bullets dives at the husk, not into the leaves next to it.
 12. **Night**: the hive goes dark like the world; the doorway frames, pad lights, antenna and drone lights glow;
     tracers read.
-13. **Bahasa Indonesia**: Turret Kapal Induk Sarang, Drone Sarang, Hanggar Sarang, Tiang Relay Sarang, Ruang Luncur
+13. **Bahasa Indonesia**: Hive Carrier, Drone Sarang, Hanggar Sarang, Tiang Relay Sarang, Ruang Luncur
     Sarang; tooltip, JEI rows and subtitles translated.
 14. **Save and reload** with drones out and docked, then a dedicated server (`runServer` + a client): the flying ones
     are gone, the docked ones are still there (the next wave relaunches them for 1,000 FE each, no Hive Drone taken),
@@ -741,26 +754,26 @@ netherite scrap when a step needs them.
 2. **Locked**: the crafting table makes no Part Workstation (the pattern gives no result); the Codex, the Makeshift
    Turret Base and the four early turrets still craft. A Bastion item's tooltip (in JEI or creative) says
    "Not researched: …" in red.
-3. **Codex**: right-click it. Three tabs; the Turrets tab is the tree from the user's diagram (Cobblestone → Gun →
-   Sniper / Ion…, Arrow → Rocket / Mortar…), row 0 at the bottom; free cards cyan, the rest red; a card that can be
+3. **Codex**: right-click it. Three tabs; the Turrets tab is the tree from the user's diagram (Cobble Slinger → Sentry Mk1 →
+   Longshot / Ion Projector…, Volley Launcher → Salvo Pod / Hellfire Mortar…), row 0 at the bottom; free cards cyan, the rest red; a card that can be
    researched now pulses; small base icons on turret cards until that base is researched. Hover a card: name and
    state. Drag (and scroll) pans when the tab is bigger than the panel, also a drag that starts on a card (a plain click
    picks it); small arrows show more off an edge. The page (a turret: "1x1 · Turret Base · floor, wall or ceiling"):
    the item turning (drag turns it), base and ammo, three bars, text, Unlocks, Needs, the costs with how many you carry
    (red when short). The Modules tab: two bands of five columns, Mk1 → Mk2 → Mk3 upward. What a card brings along sits
-   beside it as smaller cards in its colour (Gun → Kinetic Rounds; Laser Rifle → Laser Cell, Empty Laser Cell, Charging
+   beside it as smaller cards in its colour (Sentry Mk1 → Kinetic Rounds; Beam Lance → Laser Cell, Empty Laser Cell, Charging
    Station; Control Hub → Casing, Power Port, Uplinks T1-T3, Hub Connector; Turret Base → Repair Kit, Configurator); no
    parts there (they are in the page's Unlocks). Hover one: its name and "Comes with …"; clicking it picks its card.
 4. **First research**: Workshop tab, Workstations, with 8 iron + 8 copper + 4 redstone: press Research: the card
    flashes cyan, a chime, a chat line "<you> researched Workstations", the items are gone. Now the crafting table makes
    the stations. Without the items the button stays grey.
-5. **Chain**: Turret Base, then Gun (Turrets tab): the Gun card pulses only after the Turret Base. At the Part
-   Workstation the Gun Barrel row loses its padlock; a locked row (Sniper Barrel) is dim with a padlock, clicking it
-   does nothing, its tooltip says "Research Sniper Turret in the Turret Codex". Kinetic Rounds open with the Gun or the
-   Machine Gun; the Charging Station with the Laser Rifle or the Plasma Repeater.
+5. **Chain**: Turret Base, then Sentry Mk1 (Turrets tab): the Sentry Mk1 card pulses only after the Turret Base. At the Part
+   Workstation the Sentry Barrel row loses its padlock; a locked row (Longshot Barrel) is dim with a padlock, clicking it
+   does nothing, its tooltip says "Research Longshot in the Turret Codex". Kinetic Rounds open with the Sentry Mk1 or the
+   Gatling; the Charging Station with the Beam Lance or the Plasma Repeater.
    The Part Workstation's tab row stays inside its screen: 11 tabs between < and > (click them or scroll the wheel
    over the tabs; the dim arrow is the end); the open recipe's tab is in view when the screen opens.
-6. **Modules**: Choke Module Mk1 shows a small Shotgun icon and stays locked until the Shotgun is researched; Mk2 needs
+6. **Modules**: Choke Module Mk1 shows a small Scattergun icon and stays locked until the Scattergun is researched; Mk2 needs
    Mk1, Mk3 needs Mk2; the Module Workstation's Mk2 rows open only after the Mk2 card.
 7. **Creative**: switch to creative: Research needs no items.
 8. **LAN / second player**: open to LAN, join with a second client: they get their own Codex; when one player
@@ -768,12 +781,12 @@ netherite scrap when a step needs them.
 9. **Old world**: open a world last played with 0.5.0 or older: every card is cyan, every recipe works as before.
 10. **Config while playing**: in `config/bastion-research.toml` set `enabled = false` and save: the Codex says
     research is off, the Research button is gone, every recipe opens. Back to `true`: locks return (a station that had a
-    locked recipe picked stops). Change `gun`'s cost (for example to `["minecraft:dirt 2"]`) and save: the Gun page shows
+    locked recipe picked stops). Change `gun`'s cost (for example to `["minecraft:dirt 2"]`) and save: the Sentry Mk1 page shows
     it at once; a typo (`"minecraft:dirtt 2"`) is skipped with a warning in the log. Put the file back.
-11. **JEI**: R on an iron ingot: the Research pages that cost iron; U on the Gun Turret: its Research page (cost, what
+11. **JEI**: R on an iron ingot: the Research pages that cost iron; U on the Sentry Mk1: its Research page (cost, what
     it unlocks, Needs, Leads to, researched or not). A locked station recipe shows a small padlock bottom-right with
     the same hint on hover, and its + button is red with "Research … in the Turret Codex". The Codex's Recipe button
-    opens JEI on the selected item. With `gun`'s cost changed to `["minecraft:dirt 2"]` (step 10): R on dirt finds the Gun
+    opens JEI on the selected item. With `gun`'s cost changed to `["minecraft:dirt 2"]` (step 10): R on dirt finds the Sentry Mk1
     page, R on copper no longer does.
 12. **Commands** (op): `/bastion research list` (free cards left out), `/bastion research grant gun`, `/bastion research revoke all`,
     `/bastion research revoke cobblestone` (refused: always researched)
@@ -801,7 +814,7 @@ Bastion's part (plain Bastion, no other mods): the aim moved to the body centre.
 
 1. **Aim**: a Machine Gun, Sniper or Laser turret and a zombie walking towards it: the barrel points at its chest, not
    its eyes; tracers end on the chest. Same for a spider (wide and low): the shots land on its body.
-2. **Gun keeps the head**: a Gun Turret aims at the zombie's eyes; the locked first shot still does its headshot damage.
+2. **Gun keeps the head**: a Sentry Mk1 aims at the zombie's eyes; the locked first shot still does its headshot damage.
 3. **Nothing else changed**: kills take about as many shots as before; a mob behind a half wall whose chest is hidden
    but whose head shows is still shot (in the head).
 4. GameTests: `gunShotPostsTurretHitEvent`, `splashPostsNoTurretHitEvent`, `laserPostsTurretHitEventPerTarget`,
@@ -809,9 +822,9 @@ Bastion's part (plain Bastion, no other mods): the aim moved to the body centre.
 
 ### Multipart mobs (Forge PartEntity, 2026-11-10)
 
-Needs a mob with extra hitboxes: Xersian's grazer (Anatomy parts). The checks below go per weapon: Gun, Machine Gun,
+Needs a mob with extra hitboxes: Xersian's grazer (Anatomy parts; `-PwithXersian`, see "Xersian and Anatomy"). The checks below go per weapon: Gun, Machine Gun,
 Shotgun, Sniper, Railgun, Ion Rifle, Plasma Repeater, Plasma Cannon, Laser Rifle, Rocket/Missile, Javelin, Brood
-Cannon, Arrow Launcher, Hive Carrier drones.
+Cannon, Volley Launcher, Hive Carrier drones.
 
 1. **Parts stop shots**: stand the turret so the grazer's head, neck or tail is between it and the body. Tracers end
    on the part, the grazer loses health, and Anatomy marks that part (not the body behind it).
@@ -840,3 +853,196 @@ poses, hidden faces culled); `python3 tools/geo_check.py` must report `total: 0 
    drones on their racks, Missile/Rocket Launcher reloads, Javelin doors, Tesla and Railgun coil lights.
 5. **Unchanged look**: compare against the renders of the report (before/after, 4 sides each): edges may move 0.1-0.4
    px, nothing else. Part items in the Part Workstation look complete (no holes).
+
+## Turret upgrades Mk2/Mk3: Gatling and Scattergun (0.6.0)
+
+Spec `docs/superpowers/specs/2026-11-21-turret-upgrades-mg-shotgun-design.md`. Scene:
+`./gradlew devClasses runClient --offline -Pshowcase=upgrades -PshowcaseWorld=showcase_fx` (screen unlocked): Gatling,
+Mk2, Vulcan Autocannon, Scattergun, Mk2, Hellstorm Flak Cannon in a row at T3, shot close and far, then firing at husks 12 blocks north
+(`run/screenshots/showcase_upgrades_{near,far,fire}_NN.png`; the log prints each turret's state at its fire shot).
+
+1. **Recipes (survival)**: research Augment Core Mk2 (Workshop tab), make it at the Module Workstation, then Gatling +
+   Augment Core Mk2 there (tab "Augment Core Mk2") gives Gatling Mk2; the same for the Scattergun. Research Augment Core Mk3,
+   make the Vulcan Barrels and Drum at the Part Workstation, then Gatling Mk2 + Augment Core Mk3 + both parts at the
+   Part Assembler gives the Vulcan Autocannon; Scattergun Mk2 + core + Hellstorm Barrels + Hellstorm Magazine gives the Hellstorm Flak Cannon. Hoppers into
+   the stations do the same (timed).
+2. **Mk2 looks**: the Gatling Mk2 has a second ammo box stacked on the first with yellow hazard bands and cheek plates
+   on the front; the Scattergun Mk2 a heat shield over the barrels, a shell carrier on the stock and a hazard band. A Machine
+   Sentry Mk1 next to it shows none of these (place both, also as items in hand and in the Codex).
+3. **Mk2 numbers**: tooltip damage 3.5 (Gatling) / 7 (Scattergun); everything else as the Mk1. The Choke Module fits the
+   Scattergun Mk2.
+4. **Mk3 base**: the Vulcan Autocannon and the Hellstorm Flak Cannon go only on a Large Turret Base (refused on a small or wall base).
+5. **Vulcan Autocannon**: spins up (low whir) before its first shot, heavy shots (8 each, about 8-9 a second, slower than the Gatling's 2.5 x 12), thick tracers,
+   a hard kick; a long burst overheats it (vents, pause). Aim range -15 to 60 degrees.
+6. **Hellstorm Flak Cannon** (explosive buckshot): every 1.5 s twelve pellets spread out; each that meets a mob hurts it (5) and blows
+   up small (a flash, a puff, sparks; 6 at the centre within 1.5 blocks), one that meets a block blows up there, one that
+   flies its 20 blocks out goes out. Try a crowd of zombies. A villager, a tame wolf or a player beside a target takes
+   nothing; no block breaks. The Choke Module fits it (tighter spread).
+6b. **Interceptor Mk1** (Large Base, research above the Scattergun, three parts at the Part Assembler): four barrels fire in
+   turn, 12 a bullet, about 3.5 a second, 40 blocks. At night: phantoms come down in a few volleys; in the Nether: blazes in
+   the air, and a Wither while it hovers to attack. It never shoots a zombie (even one jumping or knocked up) or a blaze
+   standing on a floor (a bee hovering over a flower is in the air and counts, only if the filter lets bees through).
+   Only its pods elevate; the hull just turns. With nothing to shoot (idle sweep, switched off, out of ammo) the pods rest
+   35 degrees up, and so does the item in hand, in the inventory and in the Codex. Its rounds fly as thick amber glowing
+   bolts (a ball at the head, a ribbon behind), not the Sentry's thin tracer; against the noon sky the amber reads pale.
+7. **Overwatch**: control the Vulcan Autocannon, the Hellstorm Flak Cannon and the Interceptor by hand; the Interceptor's bullets only hit flying
+   mobs (they fly through a zombie under the crosshair; the HUD's impact mark may still sit on it).
+8. **Codex and JEI**: the Gatling and Scattergun pages list "Upgrades" (Mk2 and Mk3 icons; hover for their stats, click
+   for their JEI recipes, as for the Unlocks and Needs icons); the Augment Core cards show the turrets they open beside
+   them. JEI shows each new module's weapon page and recipes. Without JEI a click does nothing.
+9. **Old worlds**: a world from before 0.6.0 keeps its Gatlings and Scatterguns as they were; the new research nodes start
+   closed there.
+10. **Sounds**: Vulcan Autocannon, Flak and Interceptor have hybrid kitbashed sounds (2026-11-21, `docs/SOUND_SHEET.md`): heavy
+   for the Vulcan Autocannon at 8-9 a second (the Gatling's roar, deeper and heavier, with a thud and a breech clank), a boom with a crackle of small blasts for the Flak, for the Interceptor the user's own take
+   (a video they generated of it, 23:45): a sharp, dry mid-calibre crack with a short field echo; far away their tails. Listen first: `build/sfx-sheets/060_hybrid_schedule.wav`.
+11. GameTests: `UpgradeTests` (26).
+
+## DPS on MmmMmmMmmMmm's Target Dummy (dev, 2026-11-22)
+
+`./gradlew runClient --offline -PwithDummy` loads Moonlight Lib and MmmMmmMmmMmm (its dev copy:
+`build/dev-mods/dummmmmmy-dev-1.20-2.0.12.jar`; on a fresh machine first `./gradlew dependencies --configuration dummySource`
+then `python3 tools/dev_refmap.py`). Place a Target Dummy (creative tab of MmmMmmMmmMmm) in range of a turret: every turret
+shoots it with the default filter (tag `bastion:always_targeted`); stand within 32 blocks of the dummy to see its damage
+numbers over it and its DPS on your action bar, just above the hotbar ("Target Dummy: DPS: …"; config `DPS_mode` in
+`run/config/dummmmmmy-common.toml`: DYNAMIC updates while it is hit, STATIC shows once after the fight). It shows both only
+to players it tracks, and a turret is not a player: `TargetDummyCompat` tracks the players nearby; and it counts DPS only
+while its vanilla combat tracker is in combat, which vanilla starts only for a living attacker: `TargetDummyCompat` starts
+it for turret damage too (only a hit that lands: a cancelled one starts no fight). Its DPS is total damage / (seconds in
+combat + 1), so it reads low for the first seconds and settles; a fight ends 15 s after the last hit. Every turret counts:
+the Volley Launcher's arrows and the Brood spiders' bites too (they hurt through vanilla, and call the compat themselves),
+and the ground-only turrets (Volley Launcher, Mortar, Javelin, Brood spiders) shoot it although it turns its gravity off to
+stand still (tag `bastion:grounded`; without it a mob with no gravity counts as a flyer). A Never rule for "Target Dummy"
+in the Targeting tab (or the Control Hub) stops a turret. The Interceptor ignores it (it stands on the ground). In a real
+instance the published MmmMmmMmmMmm jar works as is; the tags ship in the mod. GameTests: `CompatModTests` (8, with
+`-PwithDummy`).
+
+## Turret upgrades Mk2/Mk3: Incinerator and Beam Lance (0.6.0)
+
+Spec `docs/superpowers/specs/2026-11-22-turret-upgrades-flamethrower-laser-design.md`. Scene: the same
+`-Pshowcase=upgrades` (13 slots now: + Incinerator, Mk2, Blue Inferno, Beam Lance, Mk2, Laser Scythe; the flamethrowers'
+husks stand 2 blocks inside their range; the Laser Scythe adds two frames mid-sweep, `showcase_upgrades_fire_12_sweep{0,1}.png`).
+Run 2026-11-22 11:20 (44 shots): Mk2 bones, longer/wider Mk2 stream, the Blue Inferno's blue stream, the Laser Scythe's
+fan of fading beams with the barrel on the newest beam. Still to see in play: blue flames on a burning mob's body.
+
+1. **Recipes (survival)**: with Augment Core Mk2 researched, Incinerator + Augment Core Mk2 at the Module Workstation gives
+   Incinerator Mk2, Beam Lance + core gives Beam Lance Mk2. With Mk3: Blue Inferno Tanks and Nozzle (Part Workstation:
+   iron blocks, blaze rods, copper / blaze powder, soul sand) + Incinerator Mk2 + Augment Core Mk3 at the Part Assembler
+   gives the Blue Inferno; Laser Scythe Emitter (diamonds, amethyst) and Gimbal + Beam Lance Mk2 + core gives the Laser Scythe.
+2. **Mk2 looks**: Incinerator Mk2: a third canister on top of the tanks with a hazard band, a heat shield over the finned
+   tube, cheek plates beside the tube. Laser Mk2: heat-sink fins on the capacitor, an armoured sleeve on the barrel, a hazard
+   band round the stock. The Mk1s next to them show none of it (placed, in hand, in the Codex).
+3. **Incinerator Mk2**: the stream reaches 11 blocks (Mk1: 8) and spreads wider (22 degrees either side, Mk1: 16): the jet
+   and its particles are visibly longer and wider; damage per pulse and the burn as the Mk1 (tooltip).
+4. **Blue Inferno** (Large Base only): a blue stream, 14 blocks, 28 degrees, 2.0 a pulse; mobs it sets burning burn blue,
+   5 a second. A zombie licked by an ordinary Incinerator too stays blue (the stronger burn wins) and keeps taking 5. Its
+   roar is deeper than the Incinerator's. Aim -20 to 60. Villagers, pets and players in the cone: untouched.
+5. **Beam Lance Mk2**: 39 a target (Mk1: 28), still through every target in the line.
+6. **Laser Scythe** (Large Base only): the Beam Lance's charge (rings spin up, light gathers at the lens) for 2 s, then the
+   red beam burns for a second while the barrel sweeps from the target out to one side and across to the other (about 80
+   degrees in all; the next sweep goes the other way round); each mob in that front takes 20 every tick the beam touches
+   it, at most 6 times a sweep (user 2026-11-22): a zombie far out 1-2 hits, the target it centres on (left, then crossed
+   again) more, a wide or near mob up to 6 (120); on the Target Dummy: one number per hit; a line of
+   scorch marks where the beam rakes a wall, a short fan of fading beams. One Laser Cell a sweep, one sweep every 5 s.
+   It stops at walls (a mob behind one is safe); a villager on its path is not hurt. Kill its target mid-sweep: the sweep
+   still runs to its end. Switch it off mid-sweep: it stops there.
+7. **Overwatch**: take the Laser Scythe by hand: hold the trigger to charge; the sweep centres on where you aim when the
+   charge fills, and the barrel turns by itself during the second it sweeps (the crosshair stays where you put it, no jerk
+   back and forth). The Blue Inferno by hand: as the Incinerator.
+8. **Codex**: the Incinerator and Beam Lance pages list their Upgrades (Mk2, Mk3). JEI: the four new weapon pages and recipes.
+9. **Config** (`run/config/bastion-turrets.toml`): sections `[flamethrower_mk2]`, `[blue_inferno]`, `[laser_rifle_mk2]`,
+   `[laser_scythe]` (with `sweep_ticks`, `sweep_arc`, `sweep_max_hits`).
+10. **Sounds**: Blue Inferno ignite and loop (the Incinerator's take, lower and heavier), Laser Scythe charge (2 s,
+    ends on the sweep) and sweep (the Beam Lance's discharge held for the sweep, then its ring-out), once per sweep, not
+    every tick.
+11. **Barrel and beam**: watching a Laser Scythe (and controlling one), the barrel turns with the beam the whole sweep;
+    the beam always leaves the lens, never off the barrel's side.
+12. GameTests: `FlameLaserUpgradeTests` (23).
+
+
+## Turret upgrades Mk2/Mk3: Sentry (0.6.0)
+
+Spec `docs/superpowers/specs/2026-11-22-turret-upgrades-gun-design.md`. Scene: the same `-Pshowcase=upgrades` (16 slots
+now: Sentry Mk1, Sentry Mk2, Executioner Rifle first; the Executioner Rifle's husk stands at 20% health, so its hits execute).
+
+1. **Recipes (survival)**: with Augment Core Mk2 researched, Sentry Mk1 + Augment Core Mk2 at the Module Workstation gives
+   Sentry Mk2. With Mk3: Executioner Barrel (Part Workstation: iron blocks, iron ingots, obsidian) and Executioner Scope
+   (iron block, spyglasses, redstone) + Sentry Mk2 + Augment Core Mk3 at the Part Assembler gives the Executioner Rifle.
+2. **Mk2 looks**: the Sentry Mk2 has cheek plates either side of the barrel shroud, a second magazine on top beside the scope
+   with a hazard band, a second sleeve on the barrel ahead of the collar and a hazard band round the receiver's back. A
+   Sentry Mk1 next to it shows none of these (placed, in hand, in the Codex).
+3. **Mk2 numbers**: tooltip damage 10 (Mk1: 7); the Precision Lock and the headshot as the Mk1's.
+4. **Executioner Rifle** (Large Base only; refused on a small or wall base): a long heavy marksman gun; a shot every 0.6 s, 14 a
+   hit, 40 blocks, a faster thicker amber tracer than the Sentry's, a harder kick; it still aims at the head and keeps the Precision
+   Lock (x1.5) and the headshot (x1.5 more). Aim -15 to 90 degrees.
+5. **Execute**: hurt a zombie below 30% health (another turret, a sword), then let the Executioner Rifle hit it: 42 (x3), with
+   the lock 63, lock + headshot 94.5. A shot at a mob under 30% flies red (muzzle flash, tracer, casing); each x3 hit
+   bursts red on the mob with a heavy thud; a hit on a mob above 30% is a
+   normal 14 with the Sentry's impact. A Wither low on health takes the x3 too. On the Target Dummy (`-PwithDummy`) the
+   numbers read 14 / 21 / 31.5 only: the dummy never loses health, so it never executes; use a zombie for the x3.
+6. **Only valid targets**: a villager or a tame wolf below 30% health in the line of fire is never hit (the bullet flies
+   through), even when the zombie behind it is executed.
+7. **Penetrator**: with a Penetrator the bullet goes through a healthy zombie (14) into a wounded one behind (42): each
+   is judged on its own health; the lock bonus is the first target's only.
+8. **Overwatch**: control the Executioner Rifle by hand: it shoots under the crosshair, the execute bursts show there too.
+9. **Codex and JEI**: the Sentry Mk1 page lists its Upgrades (Mk2, Executioner Rifle); JEI shows the two new weapon pages and
+   recipes; the Executioner Rifle's ability line says "under 30% ... x3".
+10. **Config** (`run/config/bastion-turrets.toml`): sections `[gun_mk2]` and `[executioner]` (with `execute_threshold`,
+    `execute_multiplier`); a changed threshold or multiplier shows in the tooltip and in play.
+11. **Sounds**: the Executioner Rifle's shot is the Sentry's, deeper and heavier with a longer tail; far away its muffled tail;
+    each execute hit a short heavy thud on the mob. Listen first: `build/sfx-sheets/060_executioner_schedule.wav` (Executioner Rifle near 0.0-3.0 s at its 0.6 s schedule, the Gun at 4.2 / 4.8 s to compare, far tails 6.0 / 6.6 s, three shots with their execute thud 8.0-9.2 s).
+12. GameTests: `GunUpgradeTests` (17).
+
+## Turret upgrades Mk2/Mk3: Interceptor (0.6.0)
+
+Spec `docs/superpowers/specs/2026-12-12-turret-upgrades-anti-air-design.md`. Scene: the same `-Pshowcase=upgrades` (18 slots
+now: the Interceptor Mk2 and the Aegis Skyguard after the Interceptor; the Aegis Skyguard on a Fortress with three phantoms round it, one
+in each pod's sector).
+
+1. **Recipes (survival)**: with Augment Core Mk2 researched, Interceptor Mk1 + Augment Core Mk2 at the Module Workstation
+   gives Interceptor Mk2. With Mk3: Skyguard Pods (Part Workstation: iron blocks, iron ingots, copper ingots) and
+   Skyguard Radar (iron block, redstone, gold ingots) + Interceptor Mk2 + Augment Core Mk3 at the Part Assembler gives
+   the Aegis Skyguard.
+2. **Mk2 looks**: an armour plate on top of each pod (it tilts with the pod) and a hazard band round the back of the hull.
+   An Interceptor Mk1 next to it shows none of these (placed, in hand, in the Codex).
+3. **Mk2 numbers**: tooltip damage 16 (Mk1: 12); the rest as the Mk1's (3.5 shots a second, 40 blocks, flyers only).
+4. **Aegis Skyguard** (Fortress Turret Base only; a Large or small base refuses it): a deck with a low radar head in the
+   middle and three cannon pods on tall posts at its corners, two at the front (north), one at the back. At rest each pod
+   faces outward, 35 degrees up. Each pod turns and aims on its own and fires a heavy bolt (16) every 0.4 s from its two barrels in turn.
+5. **Three flyers**: phantoms east, west and south of it: each pod takes its own phantom and all three fire at once.
+6. **One flyer**: a single phantom in front, behind, east or west: all three pods turn to it and fire (user "3 pod
+   semua"); the pods on the far side shoot over the radar.
+7. **Full turn**: walk a phantom round the Aegis Skyguard: every pod follows it all the way round, its barrels passing over
+   the radar and never through another pod or a post. A target low behind the radar (under the pods' horizon): the pod
+   facing across the radar lifts its barrels and holds; the others shoot it.
+8. **Retarget**: kill the phantom a pod is shooting: within half a second it turns to another flyer.
+9. **Off / dry**: switch it off or empty its ammo mid-fight: the pods stop firing and settle back to rest (outward, 35 up);
+   the state reads Disabled / No Ammo. Each pod's shot takes one round from the same ammo slot (6 Kinetic Rounds: 6 shots).
+10. **Ground mobs**: a zombie or husk on the ground is never shot (as the Interceptor).
+11. **Target Dummy** (`-PwithDummy`), all three Interceptors: a dummy on the ground is never shot; a dummy whose feet are 10 or
+    more blocks above the turret's pivot is (stand it on a pillar: a dummy over air breaks itself). Its DPS shows as for
+    other turrets.
+12. **Overwatch**: control the Aegis Skyguard by hand: every pod that can reach the crosshair turns to it and fires while the
+    trigger is held; a point under the Fortress fires nothing.
+13. **Codex and JEI**: the Interceptor page lists its Upgrades (Mk2, Aegis Skyguard); JEI shows the new weapon pages and recipes;
+    the Aegis Skyguard's ability line says "3 pods ... up to 120 damage a second" (one flyer, all pods on it); the stat rows are
+    one pod's (16, 2.5/s, 48 blocks).
+14. **Config** (`run/config/bastion-turrets.toml`): sections `[anti_air_mk2]` and `[skyguard]`, and
+    `dummy_min_height` in all three; a changed value shows in play.
+15. **Sounds**: the Aegis Skyguard's shot is the Interceptor's, two semitones deeper with a sub thump and a longer roll; three pods
+    firing in one tick sound once; far away its muffled tail. Listen first: `build/sfx-sheets/060_skyguard_schedule.wav`
+    (three pods together every 0.4 s for 2 s, then the pods one after another).
+16. GameTests: `AntiAirUpgradeTests` (18); with `-PwithDummy`: `CompatModTests.antiAirShootsTheDummyOnlyHighUp`.
+
+## Turret names (0.6.0 naming overhaul)
+
+1. **Names**: every turret module in JEI and the creative tab has its new name (Sentry Mk1, Gatling Mk2, Executioner
+   Rifle, Aegis Skyguard, Cobble Slinger, Hydra Missile Pod, ...; list in `docs/TURRET_ROSTER.md`); none says "Turret".
+2. **Formerly line**: hover a renamed module: the last tooltip line, dark grey, says "Formerly: Gun Turret" (and so on);
+   Blue Inferno, Laser Scythe, Repulsor and Repulsor Dome have none.
+3. **Old world**: open a world from 0.5.x: its turrets keep their weapons, now under the new names; nothing is lost.
+4. **Parts**: Sentry Barrel, Gatling Receiver, Salvo Tubes, Hydra Pod, Tesla Coil Core, Broodmother Chamber, ...; no two
+   items share a name (the Tesla Coil turret and its Tesla Coil Core part).
+5. **Subtitles** (Options > Accessibility > Show Subtitles): "Sentry fires", "Interceptor fires", "Hellfire Mortar fires".
+6. **Bahasa Indonesia**: the same English names (Sentry Mk1, not "Turret Senapan"); the Formerly line reads "Dulu: Turret
+   Senapan"; descriptions stay Indonesian.
+7. **Codex, research tree, Jade, Control Hub, config comments**: the new names everywhere.

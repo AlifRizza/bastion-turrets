@@ -41,6 +41,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Fase 3-7 acceptance checks (PLAN 8): Machine Gun and Shotgun, modifiers, the target filter, redstone,
@@ -395,10 +396,10 @@ public class TurretSystemsTests {
     /** The Shift tooltip of a module lists the turrets it changes something on, not every turret it fits (user 2026-10-07). */
     @GameTest(template = ARENA, batch = "moduleListsTurretsItWorksOn")
     public static void moduleListsTurretsItWorksOn(GameTestHelper helper) {
-        helper.assertTrue(worksOn(BastionItems.COOLANT_LOOP).equals(List.of("machine_gun", "plasma_repeater")), "Coolant Loop: " + worksOn(BastionItems.COOLANT_LOOP));
-        helper.assertTrue(worksOn(BastionItems.PENETRATOR).equals(List.of("gun", "machine_gun", "shotgun", "sniper", "railgun")),
+        helper.assertTrue(Set.copyOf(worksOn(BastionItems.COOLANT_LOOP)).equals(Set.of("machine_gun", "machine_gun_mk2", "autocannon", "plasma_repeater")), "Coolant Loop: " + worksOn(BastionItems.COOLANT_LOOP));
+        helper.assertTrue(Set.copyOf(worksOn(BastionItems.PENETRATOR)).equals(Set.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "railgun", "anti_air", "anti_air_mk2", "skyguard")),
                 "Penetrator: " + worksOn(BastionItems.PENETRATOR));
-        helper.assertTrue(worksOn(BastionItems.CHOKE_MODULE).equals(List.of("shotgun")), "Choke: " + worksOn(BastionItems.CHOKE_MODULE));
+        helper.assertTrue(Set.copyOf(worksOn(BastionItems.CHOKE_MODULE)).equals(Set.of("shotgun", "shotgun_mk2", "flak_cannon")), "Choke: " + worksOn(BastionItems.CHOKE_MODULE));
         List<String> amplified = worksOn(BastionItems.DAMAGE_AMPLIFIER), recycled = worksOn(BastionItems.AMMO_RECYCLER);
         helper.assertTrue(!amplified.contains("repulsor") && !amplified.contains("repulsor_dome") && amplified.contains("tesla"), "Damage Amplifier: " + amplified);
         helper.assertTrue(!recycled.contains("tesla") && !recycled.contains("repulsor") && recycled.contains("railgun"), "Ammo Recycler: " + recycled);

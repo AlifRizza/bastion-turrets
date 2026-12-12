@@ -27,7 +27,7 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class BastionNetwork {
-    private static final String PROTOCOL = "14";
+    private static final String PROTOCOL = "15"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync
     /** Every S->C turret packet only reaches players this close (PLAN 4.8). */
     public static final double BROADCAST_RADIUS = 96;
 

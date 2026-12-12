@@ -18,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -67,7 +68,11 @@ public class TurretPlacementTests {
         helper.succeed();
     }
 
-    /** A cow standing in a station's back cell: that cell is in the way and nothing is placed inside it (no suffocated pets). */
+    /**
+     * A cow standing in a station's back cell: that cell is in the way and nothing is placed inside it (no suffocated pets).
+     * Checked once the level shows the cow to entity searches: a test structure's chunk can hide its entities for a few
+     * ticks after it is placed (flaky under load, 2026-11-22: "the cow's cell is not marked: []" at tick 0).
+     */
     @GameTest(template = ARENA, batch = "stationRefusesToBuildInsideAMob")
     public static void stationRefusesToBuildInsideAMob(GameTestHelper helper) {
         BlockItem item = (BlockItem) BastionItems.PART_ASSEMBLER.get();
@@ -77,11 +82,13 @@ public class TurretPlacementTests {
         cow.moveTo(Vec3.atBottomCenterOf(back));
         cow.setNoAi(true);
         helper.getLevel().addFreshEntity(cow);
-        Footprint footprint = BastionBlocks.PART_ASSEMBLER.get().footprint(context);
-        helper.assertTrue(footprint.blocked().contains(back), "the cow's cell is not marked: " + footprint.blocked());
-        helper.assertTrue(!item.place(context).consumesAction(), "placed a station around a cow");
-        cow.discard();
-        helper.succeed();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getLevel().getEntities(null, new AABB(back)).contains(cow), "the level does not show the cow yet");
+            Footprint footprint = BastionBlocks.PART_ASSEMBLER.get().footprint(context);
+            helper.assertTrue(footprint.blocked().contains(back), "the cow's cell is not marked: " + footprint.blocked());
+            helper.assertTrue(!item.place(context).consumesAction(), "placed a station around a cow");
+            cow.discard();
+        });
     }
 
     @GameTest(template = ARENA, batch = "assemblerFootprintMarksTheBlocker")

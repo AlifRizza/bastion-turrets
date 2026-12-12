@@ -34,6 +34,15 @@ configurations {
     renderMods
     // -PwithCompatMods: content mods we check compatibility with (their mobs, their guns); runClient and GameTests.
     compatMods
+    // -PwithXersian: the user's sibling mob mod ../Xersian and its body-part library ../Anatomy, from their last builds
+    // (build/libs); runClient and GameTests. Rebuild them there first when they changed.
+    xersianMods
+    // -PwithDummy: MmmMmmMmmMmm's Target Dummy (and its library Moonlight) to measure turret DPS on; runClient and
+    // GameTests (CompatModTests). Turrets shoot it by default (tag bastion:always_targeted, user 2026-11-22). Its mixins
+    // name members by bare SRG name with no refmap, which a dev run cannot remap: it loads from a dev copy with a
+    // generated refmap, build/dev-mods/dummmmmmy-dev-*.jar (python3 tools/dev_refmap.py, once, after dummySource is fetched).
+    dummyMods
+    dummySource
 }
 
 minecraft {
@@ -97,6 +106,13 @@ mixin {
 }
 
 repositories {
+    // -PwithXersian: the jars ../Xersian and ../Anatomy build ("local:<name>:<version>" = <name>-<version>.jar).
+    if (project.hasProperty('withXersian')) {
+        flatDir { dirs '../Xersian/build/libs', '../Anatomy/build/libs' }
+    }
+    if (project.hasProperty('withDummy')) {
+        flatDir { dirs 'build/dev-mods' }
+    }
     maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -169,6 +185,15 @@ dependencies {
     renderMods fg.deobf("maven.modrinth:oculus:iQ1SwGc3")     // 1.20.1-1.8.0; shader pack in run/shaderpacks
     compatMods fg.deobf("maven.modrinth:fungal-infectionspore:PbOZOahW")      // Fungal Infection: Spore 2.2.0j
     compatMods fg.deobf("maven.modrinth:timeless-and-classics-zero:AzCBJlex") // TaCZ 1.1.8-hotfix2
+    dummyMods fg.deobf("maven.modrinth:moonlight:rF6052yd")      // Moonlight Lib 1.20-2.16.39-forge
+    dummySource "maven.modrinth:mmmmmmmmmmmm:c1HMqDvI"            // MmmMmmMmmMmm (Dummmmmmy) 1.20-2.0.12-forge, as published
+    if (project.hasProperty('withDummy')) {
+        dummyMods fg.deobf("local:dummmmmmy-dev:1.20-2.0.12")    // its dev copy (tools/dev_refmap.py)
+    }
+    if (project.hasProperty('withXersian')) {
+        xersianMods fg.deobf("local:xersian-1.20.1:${project.findProperty('xersian_version') ?: '0.1.0'}")
+        xersianMods fg.deobf("local:anatomy-1.20.1:${project.findProperty('anatomy_version') ?: '0.1.0'}")
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -229,6 +254,16 @@ tasks.matching { it.name in ['runClient', 'runGameTestServer'] && project.hasPro
 tasks.matching { it.name in ['runClient', 'runGameTestServer'] && project.hasProperty('withCompatMods') }.configureEach {
     runtimeClasspathArtifacts.from(configurations.compatMods)
     classpath(configurations.compatMods)
+}
+
+tasks.matching { it.name in ['runClient', 'runGameTestServer'] && project.hasProperty('withDummy') }.configureEach {
+    runtimeClasspathArtifacts.from(configurations.dummyMods)
+    classpath(configurations.dummyMods)
+}
+
+tasks.matching { it.name in ['runClient', 'runGameTestServer'] && project.hasProperty('withXersian') }.configureEach {
+    runtimeClasspathArtifacts.from(configurations.xersianMods)
+    classpath(configurations.xersianMods)
 }
 
 tasks.matching { it.name == 'runClient' && project.hasProperty('withRenderMods') }.configureEach {

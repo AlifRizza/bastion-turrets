@@ -52,6 +52,9 @@ public final class ResearchTree {
         turret(n, "plasma_cannon", 2, 4, "plasma_repeater", LARGE, Tier.R3, "plasma_cannon_turret", "plasma_cannon_core", "plasma_cannon_barrel",
                 "plasma_cannon_mount", "plasma_cell", "empty_plasma_cell");
         turret(n, "shotgun", 4, 1, "potato", SMALL, Tier.R1, "shotgun_turret", "shotgun_barrels", "shotgun_receiver", "shotgun_mount", "scatter_shells");
+        // Anti-Air (0.6.0): above the Shotgun, whose column was empty up to the 2x2 row.
+        turret(n, "anti_air", 4, 4, "shotgun", LARGE, Tier.R3, "anti_air_turret", "anti_air_barrels", "anti_air_housing", "anti_air_mount",
+                "kinetic_rounds");
         turret(n, "flamethrower", 3, 2, "shotgun", SMALL, Tier.R2, "flamethrower_turret", "flamethrower_nozzle", "flamethrower_fuel_tanks",
                 "flamethrower_housing", "fuel_canister");
         turret(n, "repulsor", 5, 2, "shotgun", SMALL, Tier.R2, "repulsor_turret", "repulsor_emitter", "repulsor_coil", "repulsor_mount");
@@ -79,6 +82,13 @@ public final class ResearchTree {
         workshop(n, "control_hub", 3, 3, SMALL, Tier.R3, "hub_interface", "hub_casing", "hub_power_port", "satellite_uplink_t1",
                 "satellite_uplink_t2", "satellite_uplink_t3", "hub_connector");
         workshop(n, "overwatch_link", 3, 4, "control_hub", Tier.R3, "overwatch_link");
+        // Turret upgrades (0.6.0): a core opens itself and the upgrades it makes; each still needs the module it upgrades.
+        workshop(n, "augment_core_mk2", 2, 1, "workstations", Tier.R2, "augment_core_mk2", "gun_turret_mk2", "machine_gun_turret_mk2", "shotgun_turret_mk2",
+                "flamethrower_turret_mk2", "laser_rifle_turret_mk2", "anti_air_turret_mk2");
+        workshop(n, "augment_core_mk3", 2, 2, "augment_core_mk2", Tier.R3, "augment_core_mk3", "executioner_turret", "executioner_barrel", "executioner_scope", "autocannon_turret", "autocannon_barrels",
+                "autocannon_drum", "flak_cannon_turret", "flak_barrels", "flak_magazine", "blue_inferno_turret", "blue_inferno_tanks",
+                "blue_inferno_nozzle", "laser_scythe_turret", "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_turret", "skyguard_pods",
+                "skyguard_radar");
 
         // Module tab: a column per module (Mk1 → Mk2 → Mk3 upward), in two bands of five with an empty row between, so all
         // ten fit the Codex at GUI scale 3 without panning; a weapon-specific module waits for its weapon.

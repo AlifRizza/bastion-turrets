@@ -53,4 +53,23 @@ public final class WeaponState {
     public int arcTarget = -1;
     public long arcCheckedAt;
     public boolean arcClear;
+
+    // Laser Scythe: the sweep under way (tick, -1 = none), the bearing and elevation it is centred on, which way it goes
+    // (flips every sweep), and how often it has hit each target this sweep (entity id -> hits; at most sweep_max_hits).
+    public int sweepTick = -1;
+    public float sweepCentre, sweepPitch;
+    public int sweepSign = 1;
+    public final java.util.Map<Integer, Integer> sweepHits = new java.util.HashMap<>();
+
+    // Skyguard: each pod's aim (Minecraft yaw in the world, pitch < 0 = up), its target (entity id, -1 = none), ticks until
+    // it may fire again, which of its two barrels fires next and when it last fired (game time). podsEngaged: the pods work
+    // (WeaponType#busy); podsPlaced: they were put at rest when the weapon came in. The aim last sent to clients (PodSync).
+    public final float[] podYaw = new float[3], podPitch = new float[3], podCooldown = new float[3];
+    public final int[] podTarget = {-1, -1, -1}, podBarrel = new int[3];
+    public final long[] podFiredAt = new long[3];
+    public boolean podsEngaged, podsPlaced;
+    public final float[] podSentYaw = new float[3], podSentPitch = new float[3];
+    public int podsSyncTimer, podsRetarget;
+    /** Ticks each pod has been on its aim (aim_lock_ticks before it fires). */
+    public final int[] podLock = new int[3];
 }

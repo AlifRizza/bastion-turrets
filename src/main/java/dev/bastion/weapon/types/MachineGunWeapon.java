@@ -69,6 +69,11 @@ public class MachineGunWeapon extends WeaponType {
         return stats.fireInterval() / Math.max(state.spin, 0.05f);
     }
 
+    /** Barrel tips the model has (muzzle_0..n-1), fired in turn. */
+    protected int muzzles() {
+        return 4;
+    }
+
     @Override
     public void onFire(FireContext context) {
         WeaponData data = context.stats().data();
@@ -77,7 +82,7 @@ public class MachineGunWeapon extends WeaponType {
         Vec3 direction = Hitscan.spread(context.direction(), spread, RandomSource.create(context.seed()));
         float damage = context.stats().damage();
         // The barrel at the top fires: muzzle_0..3 in turn as the cluster rotates.
-        context.state().muzzle = (context.state().muzzle + 1) % 4;
+        context.state().muzzle = (context.state().muzzle + 1) % muzzles();
         Bullets.fire(context, this, context.state().muzzle, List.of(direction), data.param("bullet_speed"), context.stats().pierce(),
                 Bullets.validTargets(context, this), (bullet, hit) -> {
                     Hitscan.damage(bullet, hit, BastionDamageTypes.turretShot(context.level()), damage);

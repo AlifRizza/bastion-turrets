@@ -9,6 +9,7 @@ public final class VfxParams {
     private long seed;
     private Vec3 normal = new Vec3(0, 1, 0);
     private int blockColor = 0xFF888888;
+    private float width = 1f;
 
     public static VfxParams of() {
         return new VfxParams();
@@ -43,8 +44,18 @@ public final class VfxParams {
         return this;
     }
 
+    /** How much wider than the preset's own a spread is (a Flamethrower Mk2's cone: its cone_angle over the Mk1's 16). */
+    public VfxParams width(float width) {
+        this.width = width;
+        return this;
+    }
+
     public int color() {
         return color;
+    }
+
+    public float width() {
+        return width;
     }
 
     public float scale() {

@@ -1,0 +1,25 @@
+{
+  "type": "bastion:flak_cannon",
+  "ammo": "bastion:ammo/scatter",
+  "energy_color": "#FF4FD8",
+  "bullet_color": "#FFB347",
+  "range": 20,
+  "fire_interval": 30,
+  "damage": 5,
+  "spread": 8,
+  "ammo_per_shot": 1,
+  "turn_speed": 9,
+  "aim_tolerance": 3,
+  "aim_lock_ticks": 2,
+  "min_pitch": -10,
+  "max_pitch": 60,
+  "pivot_height": 0.75,
+  "muzzle_length": 1.7625,
+  "params": {
+    "pellets": 12,
+    "bullet_speed": 4,
+    "blast_radius": 1.5,
+    "blast_damage": 6,
+    "lead_accuracy": 0.9
+  }
+}

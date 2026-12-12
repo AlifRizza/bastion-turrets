@@ -7,6 +7,167 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
+**NOW (2026-12-12 23:15): 0.6.0 released to git.** `mod_version` 0.6.0; committed and pushed (user "commit push"), upload
+folder `build/upload/0.6.0/` (release + dev jar from that commit, changelog, paste-ready description with the live
+pictures, LANGKAH.md). Store description: Weapons table replaced by eight turrets and "many more" (user). The user
+uploads to CurseForge by hand. Next: 0.7.0 (hybrids; drop the Formerly tooltip line).
+
+**NOW (2026-12-12 20:25): 0.6.0 naming overhaul (spec `docs/superpowers/specs/2026-12-12-turret-naming-overhaul-design.md`,
+plan `docs/superpowers/plans/2026-12-12-turret-naming-overhaul.md`, user "setuju" 20:09, "native" 20:10), built, not
+committed.** Display names only: every turret module, the parts and subtitles that carry its name, in en_us AND id_id
+(English names in both, user 20:06), plus `TurretStatsConfig.NAMES` (config comments) and a 0.6.x tooltip line
+`tooltip.bastion.formerly.<id>` ("Formerly: Gun Turret" / "Dulu: Turret Senapan"; WeaponModuleItem adds it when the
+language has the key; **drop it in 0.7.0**). Item, weapon, sound and entity ids, file names, class names and config
+sections are unchanged (that is why old worlds keep working); this file, PLAN.md and SOUND_SHEET still use the old names
+for history. Table: `docs/TURRET_ROSTER.md`. Tests: `NamingTests` (4).
+
+**NOW (2026-12-12 17:20): 0.6.0 batch 4, Anti-Air upgrades (user 2026-12-12: spec "setuju" 15:44, plan "lanjut" 15:48),
+built, not committed.** Spec `docs/superpowers/specs/2026-12-12-turret-upgrades-anti-air-design.md`, plan
+`docs/superpowers/plans/2026-12-12-turret-upgrades-anti-air.md`, ledger
+`.superpowers/sdd/2026-12-12-turret-upgrades-anti-air/progress.md` (rulings). Executed native, final review by an Opus
+xhigh agent. Anti-Air Mk2 (`anti_air_mk2`, 16 a hit, same geo + `mk2_armor_l`/`_r`/`mk2_stripe`) → **Skyguard**
+(`skyguard_turret`, Fortress, `SkyguardWeapon extends AntiAirWeapon`): three pods (`pod_yaw_i`/`pod_pitch_i`, rest
+outward and 35 up) each aim (`LeadSolver.intercept` from `podPivot`) and fire (16, every 8 ticks, muzzle `2i`/`2i+1`)
+on their own at up to 3 flyers (`TargetSelector.findAll(.., 3)`, re-split every 10 ticks or when a pod's target is
+gone); spare pods join the target they turn to least (user "ikut"). `busy()` while the pods work (the turret neither
+aims nor fires; the radar = `holdAim`); each pod shot pays through the new `TurretBaseBlockEntity.payShot` (ammo, heat;
+`fire()` shares `shotFired`). Remodelled (user "3 ubah model", for "3 pod semua"): pods on 22 px posts at radius 17, barrels
+18.5 px, radar head low (pivot_height 0.6875) under the barrels' sweep: every pod turns all the way round (no `pod_arc`),
+facing the radar (> 150 off rest) only at or over the horizon (`SkyguardWeapon.lowest`, from the geo sweep). New `PodSync` (a `TurretEvents` kind, PROTOCOL stays 15) → `ClientTurret` eases
+`WeaponAnimatable.podYaw/podPitch` → `WeaponModel` turns the pod bones (held: geo rest pose). Target Dummy rule for all
+three Anti-Airs: shot only when its feet are `dummy_min_height` (10) above the pivot. Sounds `cut_sfx.py skyguard_sfx()`
+(Anti-Air take -2 st + sub punch + outdoor tail), QC in SOUND_SHEET, listen file
+`build/sfx-sheets/060_skyguard_schedule.wav`. `UpgradesShowcase` 18 slots. Tests `AntiAirUpgradeTests` (18) and
+`CompatModTests.antiAirShootsTheDummyOnlyHighUp` (`-PwithDummy`; a Target Dummy over air breaks itself every 20 ticks,
+so the test stands it on a block). Flakes seen this batch, green on rerun: `BroodTests.spidersNeverWalkIntoAMoat`
+(new), `knockbackDoesNotBendTheDyingLeap`, `antiAirSkipsAFlyerOnTheGround`. Open for the user: listen to the
+Skyguard sounds, the manual test (`docs/TESTING.md` "Anti-Air"), commit/push.
+
+**NOW (2026-11-28 22:00): 0.6.0 batch 3, Gun Turret upgrades (user 20:51 "lanjut implementasi upgrade gun turret" = spec
+approved with its proposed numbers), built, not committed.** Spec `docs/superpowers/specs/2026-11-22-turret-upgrades-gun-design.md`,
+plan `docs/superpowers/plans/2026-11-28-turret-upgrades-gun.md`, ledger `.superpowers/sdd/2026-11-28-turret-upgrades-gun/progress.md`
+(rulings). Executed native (user 20:51-20:52: implement in the session, final review dispatched to an Opus xhigh agent as in
+Claude Code). Gun Turret Mk2 (`gun_mk2`, 10 a hit, same geo + `mk2_armor`/`mk2_mag`/`mk2_shroud`/`mk2_stripe`) → **Executioner**
+(`executioner_turret`, Large Base, 14, 40 blocks, bullet 8 b/t, aim -15..90): `ExecutionerWeapon extends GunWeapon`; new
+`GunWeapon.amount(data, damage, lockedHit, hit)` (lock x headshot) and `onHit` hook; Execute = `health / max <
+execute_threshold` (0.3; the ratio, since 0.3f * 100 > 30) → x `execute_multiplier` (3), stacked with lock + headshot (42 /
+63 / 94.5), bosses too, multipart = the parent (Hitscan lists it). An x3 hit sends `TurretImpactEvent.EXECUTE` (12, no new
+packet, PROTOCOL stays 15): red `EXECUTE_IMPACT` + `executioner.execute` thud. Sounds `cut_sfx.py executioner_sfx()` (Gun
+take -3 st + sub punch + outdoor tail; execute = Railgun impact crack + sub kick), QC in SOUND_SHEET, listen file
+`build/sfx-sheets/060_executioner_schedule.wav`. Parts `executioner_barrel` / `executioner_scope`. `UpgradesShowcase` 16 slots
+(Executioner's husk at 20% health). Tests `GunUpgradeTests` (17); `TurretCombatTests.fastBulletIntoTheVoidStillHits` now waits
+until the level lists its husk (it fired on the spawn tick and failed once the new tests moved it into a fresh chunk).
+Tools need `~/miniforge3/bin/python3` (numpy, PIL); `fit_item_display.py` rewrites ~67 item models by old drift: restore all
+but the new ones from `build/resources/main/...` after running it. State 2026-11-29 00:05: final review (Opus xhigh agent,
+`.superpowers/sdd/2026-11-28-turret-upgrades-gun/final-review.md`) With fixes, 0 Critical / 1 Important / 4 Minor, all
+fixed (execute thud attenuation 48; `ExecutionerWeapon.signals` = no burst for a x1/0 hit, test
+`executeSignalsOnlyARaisedHit`; dead-husk assert; comments; changelog). Build OK, **All 544 required tests passed** after the amber/red change (00:17; the run
+before it hit the two known flakes antiAirSkipsAFlyerOnTheGround + knockbackDoesNotBendTheDyingLeap, green on rerun).
+User 00:06: bullets amber, red when the x3 is on -> `executioner.json` `#FFB347`; `WeaponType.executeShot(context)` (Executioner:
+`signals` on the aimed target) rides a new `execute` flag in `TurretFireEvent` (PROTOCOL stays 15, unreleased), the client
+draws that shot's flash/tracer/casing/impact in `EXECUTE_RED`; shortcut documented on `ExecutionerWeapon.executeShot`.
+Open for the user: the execute burst reads thin at 15-25 blocks (his eye), the sounds (listen file), commit/push/release.
+
+**NOW (2026-11-22 14:30): Laser Scythe hits every tick (user 14:15-14:18, option B), done, not committed.** A sweep used
+to hit each target once (45); now 20 every tick the beam's slice touches it, at most `sweep_max_hits` 6 a sweep
+(`WeaponState.sweepHits` counts per entity id; new param in JSON and `TurretStatsConfig`). A far zombie takes 1-2 hits, the
+target the sweep centres on more (the beam leaves it and crosses it again), a wide or near mob up to 6 (120). Dev config
+`run/config/bastion-turrets.toml` `[laser_scythe] damage` set to 20 (it held the old default 45, which would override the
+JSON; unreleased, so no player config has it). Tests: `scytheHitsAWideMobEachTickUpToTheCap` (new), `scytheSweepsAFront`,
+`scytheHitsAMobAtItsMuzzle` RED (one 45) → GREEN. Opus xhigh review (1 Important, 4 Minor), all fixed: the sweep's slice is
+measured round the pivot (was round the muzzle: gaps a thin mob slipped through at a fast sweep); a datapack JSON without
+`sweep_max_hits` no longer crashes (cap = sweep_ticks); per-tick hits stay in the particle budget (full impact on a mob's
+first hit only, lighter wall effect every other tick); the ability line says "up to 6 times, 120 damage a sweep" from the
+data (`WeaponType.abilityArgs`, `WeaponModuleItem.ability()`). 527/527. Showcase not run (screen locked 14:53): check the
+sweep in game.
+
+**NOW (2026-11-22 12:50): DPS on the Target Dummy (user 12:21), done, not committed.** The dummy's DPS (its action bar
+message, not over the dummy) never showed for turrets: it counts DPS only while its vanilla `CombatTracker` is in combat,
+and vanilla starts combat only for a living attacker (`CombatTracker.shouldEnterCombat`); turret damage has no entity.
+`TargetDummyCompat.afterTurretHurt` starts it for a turret hit that landed (reflection, SRG field names; `beforeTurretHurt`
+tracks the players nearby). GameTest `targetDummyShowsTurretDpsToPlayersNearby` RED ("8 turret hits, the watcher read no
+DPS") → GREEN. Opus xhigh review: 1 Important + 5 Minor, all fixed: the Arrow Launcher's arrows and Brood spider bites
+(vanilla hurt paths) call the hooks too; a hit that lands nothing starts no fight; tests clean up on a timeout too and the
+DPS test reads the dummy's DPS_mode; a failed `track` no longer switches the compat off. Found on the way: the dummy turns
+its gravity off every tick, so it counted as a flyer and the ground-only turrets never shot it: new tag `bastion:grounded`
+(`TargetSelector.GROUNDED`). Flaky fixed: `TurretPlacementTests.stationRefusesToBuildInsideAMob` waits until the level shows
+its cow. 523 GameTests. Other Forge 1.20.1 dummies with DPS checked (web, 12:35): only Powerful Dummy has a Forge 1.20.1 build (DPS
+scope undocumented); Bonefire Sparring Dummy (per-attacker), Training Dummy (NeoForge 1.21+), Damage Tester (26.x) do not
+fit; MmmMmmMmmMmm stays. The black flames past the dummy: dropped (user 12:34: only happens when shooting the dummy, not a
+problem to solve).
+
+**NOW (2026-11-22 11:40): Target Dummy for DPS (user).** `-PwithDummy` loads Moonlight + MmmMmmMmmMmm (dev copy with a
+generated refmap, `tools/dev_refmap.py`: the published jar's mixins use bare SRG names a dev run cannot remap); turrets shoot
+the dummy by default (tag `bastion:always_targeted`, `TargetFilter.ALWAYS_TARGETED`; a Never rule wins); players within 32
+blocks see its numbers and DPS (`compat/TargetDummyCompat`, from `Hitscan.damage`). Two flaky tests now wait for their
+state (blaze landing, hub forming). 518/518 with and without it. Not committed.
+
+**NOW (2026-11-22 night): 0.6.0 batch 2, Flamethrower and Laser Rifle upgrades (user 00:35-00:57), built, not
+committed.** Spec `docs/superpowers/specs/2026-11-22-turret-upgrades-flamethrower-laser-design.md`, plan
+`docs/superpowers/plans/2026-11-22-turret-upgrades-flamethrower-laser.md`, ledger
+`.superpowers/sdd/2026-11-22-turret-upgrades-flamethrower-laser/progress.md` (rulings). Flamethrower Mk2 (11 blocks, 22°)
+→ **Blue Inferno** (Large Base, blue, 14 blocks, 28°, 2.0 a pulse, burn 5/s blue: `TurretBurn` carries a colour, the
+strongest burn wins, `BurnSync` has the colour); Laser Rifle Mk2 (39) → **Laser Scythe** (Large Base: charge 2 s, a 1 s
+sweep ±40° from the target out and across, 45 each once a sweep, one cell a sweep; `WeaponType.busy` lets it hold the
+barrel, `TurretBaseBlockEntity.holdAim/muzzle/aimDirection`; hits the slice swept each tick). Names temporary (user: all
+turret names get an overhaul; list `docs/TURRET_ROSTER.md`; ids stay). Before it, the previous review's six minors fixed
+(rest_pitch is the one source of the held pose, Autocannon one gain per take and quieter, test can fail, ...). Showcase
+`-Pshowcase=upgrades` now 13 slots: run 2026-11-22 11:20, looks right (the scene itself fixed: flame husks without Fire
+Resistance, sweep frames read on the server thread, old lime walls cleared). Final review (Opus xhigh): no Critical, 1
+Important (client barrel follows the sweep: `holdSweepAim`) and 9 minors, all fixed (ledger "Final:"). GameTests 515/515.
+
+**NOW (2026-11-21 23:30): three adjustments (user 23:00), done, not committed.** (1) The Autocannon's fire sound is the
+Machine Gun's barrage made heavier (`tools/cut_sfx.py` `hybrid_060()`: the MG roar from its three cut points -5.7 st, sub
+punch, clank; tail from the MG trail take; earshot "heavy autocannon" z +4.21, p_real 0.90, cosine 0.80 to the MG). (2) The
+Anti-Air rests 35° up (user): new optional JSON aim field `rest_pitch` (default 0 = level, `Aim.rest()` clamps it to the
+limits); the server holds it with no target and switched off (`TurretBaseBlockEntity.rest`, only weapons that set it), the
+client idle sweep uses it; in hand and in the Codex `WeaponModel.HELD_PITCH` / `fit_item_display.py` HELD_PITCH
+(`anti_air_turret` 35; the tilt now applies only to whole models, part items stay level). (3) Its rounds are thick glowing
+bolts (`TurretFireEffects` → `TracerRenderer.spawnBolt`, width 0.16, head 0.11, ribbon 2.5; `bullet_color` #FFB02E).
+GameTest `UpgradeTests.antiAirRestsTiltedUp`; 492/492; showcase checked (`showcase_upgrades_near_06`, `_fire_06_bolt0..2`).
+Everything since 22a1c38 is uncommitted.
+Then (user 23:45) the **Anti-Air's sound** rebuilt from the user's own take: a video they generated from the turret's
+reference renders (`-Pshowcase=refs` → `tools/make_refs.py` → `build/video-refs/`), its audio in
+`sfx/anti_air_turret_video.wav` (raw copy in `.tmp/raw_sfx/2026-11-21_anti_air_video/`). `cut_sfx.py` `hybrid_060()`:
+three shots cut before the next + `outdoor()` tail; far tails = darkened shots + the take's own roll. QC in SOUND_SHEET
+(near z +4.8..+5.2 vs old +3.3). Review minors deferred (ledger "Final: minor").
+
+**NOW (2026-11-21 night): revision (user 21:31-21:49): Flak Cannon = explosive buckshot, new Anti-Air Turret.** Not
+committed. Plan `docs/superpowers/plans/2026-11-21-flak-buckshot-anti-air.md`, spec 7.3/7.8 (same spec file), ledger
+"Revision" section. Flak: 12 `Bullets` pellets (spread 8, 5 each) that blow up small where they stop on a mob or block
+(`FlakCannonWeapon.pellet`, `Splash`, 6 at the centre in 1.5 blocks; no blast at range end); air-burst code, `FLAK_BURST`,
+`flak.burst`, `burst_*` keys gone (backup in the ledger folder `airburst-flak-backup/`); Choke fits it; PLAN §9 budget
+"Flak Cannon: 12". Anti-Air: `AntiAirWeapon` (lead bullets, 12, 3.5/s, 40 blocks, 4 muzzles in turn), `flying()` = airborne
+flying kinds (FlyingMob, FlyingAnimal, Blaze, Vex, no-gravity) or elytra/creative-flying players; research `anti_air`
+(Turret tab 4,4 above the Shotgun, R3, Large Base); only its pods pitch. Showcase `-Pshowcase=upgrades` has 7 slots (a
+phantom for the Anti-Air). Sounds of the Autocannon, Flak and Anti-Air: hybrid kitbash (CLAUDE.md workflow, user 22:34),
+`tools/cut_sfx.py --only hybrid`, earshot layers in `sfx/earshot/`, QC numbers in SOUND_SHEET; listen file
+`build/sfx-sheets/060_hybrid_schedule.wav`.
+
+**NOW (2026-11-21 evening): 0.6.0 turret upgrades, Machine Gun and Shotgun lines (user).** Not committed (user commits);
+`mod_version` still 0.5.2 until the user calls the release. Spec `docs/superpowers/specs/2026-11-21-turret-upgrades-mg-shotgun-design.md`
+(PLAN §8 pointer), plan `docs/superpowers/plans/2026-11-21-turret-upgrades-mg-shotgun.md`, ledger
+`.superpowers/sdd/2026-11-21-turret-upgrades-mg-shotgun/progress.md` (rulings). Machine Gun → Machine Gun Mk2 → **Autocannon**,
+Shotgun → Shotgun Mk2 → **Flak Cannon**; Augment Core Mk2 (Module Workstation: module + core) and Mk3 (Part Assembler:
+Mk2 + core + two Mk3 parts); station only (user). Mk2 = own item and JSON, same type and **same geo** as its Mk1
+(`WeaponModuleItem(…, mk1Model)`, `mk2()`, `abilityKey()`); bones named `mk2_*` show only on the Mk2 (`WeaponModel`), are
+hidden by code for `geo_check`, left out of Mk1 part items and Mk1 icon bounds (`fit_item_display.py`). Autocannon =
+`AutocannonWeapon extends MachineGunWeapon` (3 muzzles). Flak: SUPERSEDED the same night by explosive buckshot (NOW
+above; the air-burst shell, `FLAK_BURST` and its fuse are gone; `TurretImpactEvent` normals stay floats, protocol 15). Research: nodes `augment_core_mk2/mk3` (Workshop) open
+the cores and the upgrades (`treeIsWhole` needs a node per recipe result). Codex: "Upgrades" row (`BastionItems.upgrades`).
+To add another turret's upgrades (0.6.x): JSON + item (+ `mk1Model` for a Mk2), `mk2_*` bones in its generator, an
+`upgrades` entry, `MK2`/`MK3` in `gen_recipes.py`, the unlock in the core's node, config `WEAPONS`/`NAMES`. Generators:
+run one function at a time (the bottom block of `design_weapons.py` rebuilds the hand-edited Missile Launcher). Also fixed:
+`ModelsShowcase` crashed every dev client at mod loading (registry read in a static block), FOV 12 refused (now 30).
+Sounds of the Autocannon and Flak are placeholders (SOUND_SHEET). Network PROTOCOL 15 (impact packet). Final review (Opus
+xhigh) fixed: protocol bump, the Flak fuse aims at the led point, a friendly-fire test that can fail. 482/482 GameTests;
+showcase checked (in-game shots). The review's minors fixed too (user 20:35): Codex page icons open JEI recipes on click,
+Flak hit/blocked/target-dies tests, spin-up gate test, FLAK_BURST source -1, store text `DESCRIPTION_UPDATE_0.6.0.md`.
+486/486 GameTests (BroodTests.knockbackDoesNotBendTheDyingLeap is flaky: failed twice today, passes on rerun).
+New run flag `-PwithXersian` (user 21:00): loads ../Xersian and ../Anatomy from their build/libs jars (flatDir +
+fg.deobf) in runClient and runGameTestServer; `CompatModTests.xersianGrazerIsShotThroughItsParts`; 487/487 with it, and
+the client starts with it (TESTING "Xersian and Anatomy").
+
 **NOW (2026-11-21): model optimisation, no more flickering textures (z-fighting), all 42 geo models.** Committed
 2026-11-21 (user 18:37), not pushed. `tools/geo_check.py`: finds faces that z-fight (same direction, < 0.05 px apart, overlapping) in the
 rest pose, every keyframe and midpoint of every clip (a pair counts only where the gap holds for 3 frames: a face

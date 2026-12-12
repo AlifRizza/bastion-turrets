@@ -1,0 +1,23 @@
+{
+  "type": "bastion:laser_scythe",
+  "ammo": "bastion:ammo/laser",
+  "energy_color": "#FF3046",
+  "range": 40,
+  "fire_interval": 60,
+  "damage": 20,
+  "spread": 0,
+  "ammo_per_shot": 1,
+  "turn_speed": 8,
+  "aim_tolerance": 0.8,
+  "aim_lock_ticks": 4,
+  "min_pitch": -30,
+  "max_pitch": 90,
+  "pivot_height": 0.8125,
+  "muzzle_length": 2.5625,
+  "params": {
+    "charge_ticks": 40,
+    "sweep_ticks": 20,
+    "sweep_arc": 80,
+    "sweep_max_hits": 6
+  }
+}

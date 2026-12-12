@@ -150,6 +150,9 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
     private float predictedYaw, predictedPitch;
     // Client render smoothing (PLAN 6.4): exponential follow + idle scan sweep
     private float renderYaw, renderPitch, prevRenderYaw, prevRenderPitch, scanCenterYaw;
+    // Client: a Laser Scythe sweep holds the drawn barrel on its beam until this game time (holdSweepAim).
+    private float sweepYaw, sweepPitch;
+    private long sweepUntil = -1;
     private int scanTicks;
 
     public TurretBaseBlockEntity(BlockPos pos, BlockState state) {
@@ -532,6 +535,23 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         if (hitbox != null) hitbox.discard();
     }
 
+    /** Where the barrel points, in the world. */
+    public Vec3 aimDirection() {
+        return toWorld(Vec3.directionFromRotation(pitch, yaw));
+    }
+
+    /** The muzzle, muzzle_length out from the pivot along the barrel. */
+    public Vec3 muzzle(WeaponData data) {
+        return pivot(data).add(aimDirection().scale(data.aim().muzzleLength()));
+    }
+
+    /** A weapon turning the barrel itself (WeaponType#busy: the Laser Scythe's sweep): straight there, the servo at rest. */
+    public void holdAim(float yaw, float pitch) {
+        this.yaw = Mth.wrapDegrees(yaw);
+        this.pitch = pitch;
+        yawVelocity = pitchVelocity = 0;
+    }
+
     /** World position of the weapon's yaw/pitch pivot. */
     public Vec3 pivot(WeaponData data) {
         return alongMount(BASE_HEIGHT + data.aim().pivotHeight());
@@ -600,6 +620,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         // Overwatch overrides the switch and redstone: a controller can fire a switched-off turret (user 2026-10-21).
         if (data == null || type == null || (!active(level) && !steering())) {
             if (data != null && type != null) type.switchedOff(this, weaponState, StatSheet.of(data, tier, inventory.modifierEffect()));
+            if (data != null) rest(data);
             state = TurretState.DISABLED;
             target = null;
             return;
@@ -624,10 +645,15 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         boolean armed = hasAmmo(stats) && !type.outOfAmmo(this, weaponState);
         type.tick(this, weaponState, stats, target != null && armed);
         trackLock();
+        if (type.busy(weaponState)) { // the weapon holds its own aim (Laser Scythe mid-sweep): no aiming, no firing
+            if (state != TurretState.OVERHEAT) state = TurretState.FIRING; // a pod shot (payShot) may have overheated it
+            return;
+        }
         if (target == null) {
             fireCooldown = Math.max(fireCooldown, 0);
             aimLockTicks = chargeTimer = 0;
             yawVelocity = pitchVelocity = 0;
+            rest(data);
             state = armed ? TurretState.IDLE : TurretState.NO_AMMO;
             return;
         }
@@ -686,13 +712,17 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         yawVelocity = pitchVelocity = 0;
         aimLockTicks = 0;
         ManualAim.Aim aim = manual.point() == null ? null : ManualAim.solve(this, type, stats, manual.point());
-        if (aim != null) {
+        if (aim != null && !type.busy(weaponState)) { // mid-sweep the Laser Scythe turns the barrel, not the controller
             yaw = Mth.wrapDegrees(aim.yaw());
             pitch = aim.pitch();
         }
         boolean armed = hasAmmo(stats) && !type.outOfAmmo(this, weaponState);
         boolean trigger = manual.trigger(level.getGameTime());
         type.tick(this, weaponState, stats, trigger && armed);
+        if (type.busy(weaponState)) {
+            if (state != TurretState.OVERHEAT) state = TurretState.FIRING;
+            return;
+        }
         if (type.firesPerClick()) {
             tickPerClick(level, stats, type, aim, armed);
             return;
@@ -900,14 +930,29 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
                 && weaponState.lockTicks >= data.param("precision_lock_ticks");
         if (lock) weaponState.lockSpent = true;
         consumeAmmo(stats, level);
-        Vec3 direction = toWorld(Vec3.directionFromRotation(pitch, yaw));
-        Vec3 muzzle = pivot(data).add(direction.scale(data.aim().muzzleLength()));
+        Vec3 direction = aimDirection();
+        Vec3 muzzle = muzzle(data);
         type.onFire(new FireContext(level, this, muzzle, direction, at, stats, weaponState,
                 level.random.nextLong(), lock, steered ? manual.point() : null));
-        sinceShot = 0;
         fireCooldown += type.fireInterval(stats, weaponState);
-        heat += stats.heatPerShot();
         state = TurretState.FIRING;
+        shotFired(stats);
+    }
+
+    /**
+     * Pays for one shot a weapon fires on its own from tick() (the Skyguard's pods): ammo as fire() takes it (ammo_per_shot,
+     * Ammo Recycler, Creative Ammo), heat and overheating. False, paying nothing, when there is no ammo.
+     */
+    public boolean payShot(StatSheet stats) {
+        if (!(level instanceof ServerLevel server) || !hasAmmo(stats)) return false;
+        consumeAmmo(stats, server);
+        shotFired(stats);
+        return true;
+    }
+
+    private void shotFired(StatSheet stats) {
+        sinceShot = 0;
+        heat += stats.heatPerShot();
         if (heat >= stats.maxHeat()) {
             state = TurretState.OVERHEAT;
             overheatTimer = stats.data().heat().overheatTicks();
@@ -982,9 +1027,24 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         turret.tickClient();
     }
 
+    /**
+     * Nothing to shoot: a weapon with a rest elevation (rest_pitch, Anti-Air: 35 up) holds it, so it starts its next aim from
+     * there and the client shows it switched off or out of ammo too; the others keep their last aim.
+     */
+    private void rest(WeaponData data) {
+        if (data.aim().restPitch() == 0) return;
+        pitch = -data.aim().rest();
+        pitchVelocity = 0; // switched off mid-swing: the servo starts from still when it comes back on
+    }
+
     private void tickClient() {
         prevRenderYaw = renderYaw;
         prevRenderPitch = renderPitch;
+        if (sweeping()) { // the barrel on the Scythe's beam, unsmoothed (the controller's view too: no predicted aim)
+            renderYaw = sweepYaw;
+            renderPitch = sweepPitch;
+            return;
+        }
         if (predicted) { // the controller's view: no smoothing, no sweep
             prevRenderYaw = renderYaw = predictedYaw;
             prevRenderPitch = renderPitch = predictedPitch;
@@ -997,7 +1057,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
             // its elevation limits allow (Missile Launcher: fixed, Mortar: always up). Weapons that never turn (Tesla) do not sweep.
             scanTicks++;
             wantedYaw = scanCenterYaw + 45f * Mth.sin(scanTicks * 0.03f);
-            wantedPitch = data == null ? 0 : -Mth.clamp(0, data.aim().minPitch(), data.aim().maxPitch());
+            wantedPitch = data == null ? 0 : -data.aim().rest();
         } else {
             scanTicks = 0;
             scanCenterYaw = clientYaw;
@@ -1006,12 +1066,27 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         renderPitch += (wantedPitch - renderPitch) * 0.35f;
     }
 
+    /**
+     * Client: a Laser Scythe sweep event's beam (TurretFireEffects) sets where the barrel points, exactly, until
+     * {@code until}: the synced yaw arrives every other tick and is smoothed, so the barrel would trail the beam, and the
+     * controller's predicted aim would hold it on the crosshair while the beam fans out of its side.
+     */
+    public void holdSweepAim(float yaw, float pitch, long until) {
+        sweepYaw = yaw;
+        sweepPitch = pitch;
+        sweepUntil = until;
+    }
+
+    private boolean sweeping() {
+        return level != null && level.getGameTime() <= sweepUntil;
+    }
+
     public float renderYaw(float partialTick) {
-        return predicted ? predictedYaw : Mth.rotLerp(partialTick, prevRenderYaw, renderYaw);
+        return predicted && !sweeping() ? predictedYaw : Mth.rotLerp(partialTick, prevRenderYaw, renderYaw);
     }
 
     public float renderPitch(float partialTick) {
-        return predicted ? predictedPitch : Mth.lerp(partialTick, prevRenderPitch, renderPitch);
+        return predicted && !sweeping() ? predictedPitch : Mth.lerp(partialTick, prevRenderPitch, renderPitch);
     }
 
     /** Overwatch, the controlling client: where its own aim puts the barrel, set every frame by the camera (OverwatchClient). */

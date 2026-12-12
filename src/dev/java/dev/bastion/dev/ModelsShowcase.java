@@ -47,9 +47,12 @@ public final class ModelsShowcase {
     private record Slot(String name, double height, double reach, BiConsumer<ServerLevel, BlockPos> build) {
     }
 
-    private static final List<Slot> SLOTS = new ArrayList<>();
+    /** Built on first use: the class loads (event subscriber) before the item registry is filled. */
+    private static List<Slot> slots;
 
-    static {
+    private static List<Slot> slots() {
+        if (slots != null) return slots;
+        List<Slot> out = new ArrayList<>();
         WeaponModuleItem[] weapons = {BastionItems.GUN_TURRET.get(), BastionItems.MACHINE_GUN_TURRET.get(), BastionItems.SHOTGUN_TURRET.get(),
                 BastionItems.SNIPER_TURRET.get(), BastionItems.ROCKET_LAUNCHER_TURRET.get(), BastionItems.FLAMETHROWER_TURRET.get(),
                 BastionItems.LASER_RIFLE_TURRET.get(), BastionItems.REPULSOR_TURRET.get(), BastionItems.ION_RIFLE_TURRET.get(),
@@ -62,15 +65,16 @@ public final class ModelsShowcase {
             BaseKind kind = weapon.kind();
             double reach = kind == BaseKind.FORTRESS ? 7.5 : kind == BaseKind.LARGE ? 5.0 : 3.4;
             double height = kind == BaseKind.FORTRESS ? 2.0 : kind == BaseKind.LARGE ? 1.6 : 1.2;
-            SLOTS.add(new Slot(weapon.toString(), height, reach, (level, pos) -> turret(level, pos, weapon)));
+            out.add(new Slot(weapon.toString(), height, reach, (level, pos) -> turret(level, pos, weapon)));
         }
         for (var station : List.of(BastionBlocks.PART_WORKSTATION, BastionBlocks.PART_ASSEMBLER, BastionBlocks.MODULE_WORKSTATION,
                 BastionBlocks.AMMO_WORKSTATION, BastionBlocks.CHARGING_STATION)) {
-            SLOTS.add(new Slot(station.getId().getPath(), 1.0, 4.5, (level, pos) -> station.get().placeAt(level, pos, Direction.NORTH)));
+            out.add(new Slot(station.getId().getPath(), 1.0, 4.5, (level, pos) -> station.get().placeAt(level, pos, Direction.NORTH)));
         }
         for (var uplink : List.of(BastionBlocks.SATELLITE_UPLINK_T1, BastionBlocks.SATELLITE_UPLINK_T2, BastionBlocks.SATELLITE_UPLINK_T3)) {
-            SLOTS.add(new Slot(uplink.getId().getPath(), 1.0, 4.0, (level, pos) -> uplink.get().placeAt(level, pos)));
+            out.add(new Slot(uplink.getId().getPath(), 1.0, 4.0, (level, pos) -> uplink.get().placeAt(level, pos)));
         }
+        return slots = out;
     }
 
     private ModelsShowcase() {
@@ -91,8 +95,8 @@ public final class ModelsShowcase {
             fov = mc.options.fov().get();
         }
         int start = 60;
-        for (int i = 0; i < SLOTS.size(); i++) {
-            Slot slot = SLOTS.get(i);
+        for (int i = 0; i < slots().size(); i++) {
+            Slot slot = slots().get(i);
             Vec3 at = Vec3.atBottomCenterOf(origin.offset(i * SPACING, 0, 0)).add(0, slot.height(), 0);
             int near = start + i * 2 * TICKS, far = near + TICKS;
             if (tick == near) {
@@ -101,12 +105,12 @@ public final class ModelsShowcase {
             }
             if (tick == near + TICKS - 2) Showcase.shot(mc, String.format("models_near_%02d", i));
             if (tick == far) {
-                mc.options.fov().set(12);
+                mc.options.fov().set(30); // the narrowest the game takes (12 was refused)
                 Showcase.camera(server, at.add(-17, 8, -15), at);
             }
             if (tick == far + TICKS - 2) Showcase.shot(mc, String.format("models_far_%02d", i));
         }
-        if (tick == start + SLOTS.size() * 2 * TICKS + 5) {
+        if (tick == start + slots().size() * 2 * TICKS + 5) {
             mc.options.fov().set(fov);
             mc.stop();
         }
@@ -122,13 +126,13 @@ public final class ModelsShowcase {
         level.setDayTime(6000);
         BlockPos spawn = level.getSharedSpawnPos();
         origin = new BlockPos(spawn.getX() - 80, 200, spawn.getZ());
-        for (int x = -8; x <= SLOTS.size() * SPACING + 8; x++) {
+        for (int x = -8; x <= slots().size() * SPACING + 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 level.setBlock(origin.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
                 for (int y = 0; y < 8; y++) level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        for (int i = 0; i < SLOTS.size(); i++) SLOTS.get(i).build().accept(level, origin.offset(i * SPACING, 0, 0));
+        for (int i = 0; i < slots().size(); i++) slots().get(i).build().accept(level, origin.offset(i * SPACING, 0, 0));
     }
 
     private static void turret(ServerLevel level, BlockPos pos, WeaponModuleItem weapon) {

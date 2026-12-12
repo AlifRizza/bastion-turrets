@@ -35,6 +35,8 @@ public class WeaponAnimatable implements GeoAnimatable {
     private final double createdTick = RenderUtils.getCurrentTick();
     private Supplier<Pose> pose = () -> Pose.IDLE;
     private AnimationController<WeaponAnimatable> action;
+    /** Skyguard: each pod's own recoil controller (one triggered clip per controller: pods firing a tick apart would cut each other's). */
+    private final java.util.List<AnimationController<WeaponAnimatable>> podActions = new java.util.ArrayList<>();
     private float yaw, pitch;
     /** Kick of pitch_pivot in degrees (positive = muzzle up). */
     public final RecoilSpring recoil = new RecoilSpring(260f, 22f);
@@ -59,6 +61,8 @@ public class WeaponAnimatable implements GeoAnimatable {
     public float coilFill = -1, chargeGlow;
     /** Javelin blast doors, this and last tick: 0 shut, 1 open (ClientTurret opens them while it engages; a launch kicks them open). */
     public float doors, prevDoors;
+    /** Skyguard: each pod's aim (Minecraft yaw, pitch), eased toward the server's (PodSync) every client tick; null until the first sync. */
+    public float[] podYaw, prevPodYaw, podPitch, prevPodPitch;
     /**
      * Hive Carrier: drones docked on its racks (server-synced), and how far the new drones on its empty pads are built
      * over the wait between waves (0: none being built, else 0..1).
@@ -135,7 +139,10 @@ public class WeaponAnimatable implements GeoAnimatable {
 
     /** Plays a one-shot clip ("fire", "pump", "cooldown_vent") over the current pose; restarting mid-way is fine. */
     public void trigger(String clip) {
-        if (action != null && has(clip)) action.tryTriggerAnimation(clip);
+        if (!has(clip)) return;
+        int pod = clip.startsWith("fire_") ? clip.charAt(5) - '0' : -1;
+        if (pod >= 0 && pod < podActions.size()) podActions.get(pod).tryTriggerAnimation(clip);
+        else if (action != null) action.tryTriggerAnimation(clip);
     }
 
     /** Whether this weapon's animation file defines the clip (each weapon has its own subset, PLAN 6.3). */
@@ -164,6 +171,12 @@ public class WeaponAnimatable implements GeoAnimatable {
                 .triggerableAnim("pump", RawAnimation.begin().thenPlay(prefix + "pump"))
                 .triggerableAnim("cooldown_vent", RawAnimation.begin().thenPlay(prefix + "cooldown_vent"));
         controllers.add(action);
+        for (int pod = 0; has("fire_" + pod); pod++) { // Skyguard: fire_0..2
+            var controller = new AnimationController<>(this, "pod_" + pod, 0, state -> PlayState.STOP)
+                    .triggerableAnim("fire_" + pod, RawAnimation.begin().thenPlay(prefix + "fire_" + pod));
+            podActions.add(controller);
+            controllers.add(controller);
+        }
     }
 
     @Override

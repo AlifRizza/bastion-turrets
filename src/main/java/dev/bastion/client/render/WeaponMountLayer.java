@@ -93,7 +93,8 @@ public class WeaponMountLayer extends GeoRenderLayer<TurretBaseBlockEntity> {
             Vec3 origin = turret.modelToWorld(mount.getPivotX() / 16f, mount.getPivotY() / 16f, mount.getPivotZ() / 16f);
             BakedGeoModel weaponModel = weaponRenderer.getGeoModel().getBakedModel(weaponRenderer.getGeoModel().getModelResource(weapon));
             for (int i = 0; i < client.muzzles.length; i++) client.muzzles[i] = world(turret, weaponModel, "muzzle_" + i, origin);
-            client.eject = world(turret, weaponModel, "eject_0", origin);
+            for (int i = 0; i < client.ejects.length; i++) client.ejects[i] = world(turret, weaponModel, "eject_" + i, origin);
+            client.eject = client.ejects[0];
             client.sensor = world(turret, weaponModel, "sensor", origin);
         });
     }

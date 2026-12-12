@@ -61,7 +61,7 @@ public final class BastionConfig {
                 .comment("Max HP of a Fortress Turret Base (3x3) relative to a standard base of the same tier.")
                 .defineInRange("fortressBaseHealthMultiplier", 5.0, 0.1, 100);
         MAX_TURRET_UNITS = b
-                .comment("Most turret units (Brood Cannon spiders, Hive Carrier drones) alive at once in one dimension, all turrets together.")
+                .comment("Most turret units (Broodmother Cannon spiders, Hive Carrier drones) alive at once in one dimension, all turrets together.")
                 .defineInRange("maxTurretUnits", 96, 0, 1024);
         MAKESHIFT_HEALTH = b
                 .comment("Max HP of a Makeshift Turret Base (the early-game base; it has no tiers and no modules).")
@@ -73,7 +73,7 @@ public final class BastionConfig {
                 .comment("Most FE a workstation accepts per tick.")
                 .defineInRange("workstationMaxInput", 2000, 1, Integer.MAX_VALUE);
         MORTAR_BLOCK_FIRE = b
-                .comment("Whether Mortar shells set burnable blocks in their fire patch on (vanilla) fire. The patch burns mobs and players either way.")
+                .comment("Whether Hellfire Mortar shells set burnable blocks in their fire patch on (vanilla) fire. The patch burns mobs and players either way.")
                 .define("mortarBlockFire", true);
         FEED_HUB_ENERGY_CAPACITY = b
                 .comment("FE each Feed Hub block stores; a merged structure holds this times its blocks.")
@@ -110,7 +110,7 @@ public final class BastionConfig {
                 .defineList("controlHubRange", List.<Number>of(1, 3, 7), o -> o instanceof Number n && n.intValue() >= 1 && n.intValue() % 2 == 1);
         OVERWATCH_RANGE_MULTIPLIER = b
                 .comment("Range of a turret while a player controls it through an Overwatch Link, relative to its own (modules included).",
-                        "A Mortar's shells still only fly as far as their speed allows.")
+                        "A Hellfire Mortar's shells still only fly as far as their speed allows.")
                 .defineInRange("overwatchRangeMultiplier", 1.5, 1.0, 4.0);
         b.push("tiers");
         TIER_HEALTH = b.comment("Max HP per tier T1, T2, T3.")

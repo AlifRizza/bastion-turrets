@@ -25,10 +25,11 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
      * JAVELIN_BLAST: a Javelin missile landing; scale = blast radius / 3.5 as for rockets. BROOD_LAND / BROOD_OPEN: a
      * Brood capsule coming to rest / opening (source = the capsule); SPIDER_BURST: a Brood spider's death burst, scale = its radius.
      * DRONE_SHOT: a Hive drone's bullet ending at pos (source = the drone, scale 1 on a hit else 0, normal = the face hit);
-     * DRONE_KAMIKAZE: a drone's dive bursting at pos, scale = its radius.
+     * DRONE_KAMIKAZE: a drone's dive bursting at pos, scale = its radius. EXECUTE: an Executioner hit under its threshold
+     * landing at pos (source = the target), the x3 flash and thud.
      */
     public static final int DESTROYED = 0, TIER_UP = 1, ROCKET_BLAST = 2, MISSILE_BLAST = 3, MORTAR_BLAST = 4, FIRE_PATCH = 5, JAVELIN_BLAST = 6,
-            BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11;
+            BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11, EXECUTE = 12;
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeDouble(pos.x);
@@ -36,13 +37,13 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
         buf.writeDouble(pos.z);
         buf.writeByte(kind);
         buf.writeFloat(scale);
-        buf.writeByte((int) Math.round(normal.x)).writeByte((int) Math.round(normal.y)).writeByte((int) Math.round(normal.z));
+        buf.writeFloat((float) normal.x).writeFloat((float) normal.y).writeFloat((float) normal.z); // floats since 0.6.0 (protocol 15)
         buf.writeVarInt(source + 1);
     }
 
     public static TurretImpactEvent decode(FriendlyByteBuf buf) {
         return new TurretImpactEvent(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readByte(), buf.readFloat(),
-                new Vec3(buf.readByte(), buf.readByte(), buf.readByte()), buf.readVarInt() - 1);
+                new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat()), buf.readVarInt() - 1);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

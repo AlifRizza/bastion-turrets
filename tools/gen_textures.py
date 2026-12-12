@@ -101,13 +101,29 @@ MODEL_MATERIALS = {
                     "armor_t2": "hex", "fins_t3": "frame", "glow_fins_t3": "status"},
     "gun_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "glow_strips": "emitter",
                    "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
-                   "glow_barrel": "emitter", "muzzle_brake": "steel", "bore": "bore"},
+                   "glow_barrel": "emitter", "muzzle_brake": "steel", "bore": "bore",
+                   "mk2_armor": "armor", "mk2_mag": "hex", "mk2_shroud": "hex", "mk2_stripe": "hazard"},
+    "executioner_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "glow_strips": "emitter",
+                           "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
+                           "glow_barrel": "emitter", "muzzle_brake": "steel", "bore": "bore"},
     "machine_gun_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex",
                            "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "fan": "steel", "sensor": "steel",
-                           "glow_lens": "emitter", "barrel_cluster": "frame", "glow_barrels": "emitter"},
+                           "glow_lens": "emitter", "barrel_cluster": "frame", "glow_barrels": "emitter",
+                           "mk2_armor": "armor", "mk2_ammo": "hex", "mk2_stripe": "hazard"},
+    "autocannon_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "drum": "steel",
+                          "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter",
+                          "barrel_cluster": "frame", "bores": "bore", "glow_barrels": "emitter"},
+    "anti_air_turret": {"yaw_pivot": "armor", "body": "armor", "body_frame": "steel", "glow_strips": "emitter", "sensor": "steel",
+                        "glow_lens": "emitter", "pod_l": "hex", "pod_r": "hex", "barrels_l": "frame", "barrels_r": "frame",
+                        "bores_l": "bore", "bores_r": "bore", "glow_pod_l": "emitter", "glow_pod_r": "emitter",
+                        "mk2_armor_l": "armor", "mk2_armor_r": "armor", "mk2_stripe": "hazard"},
+    "flak_cannon_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "magazine": "steel",
+                           "shells": "shell", "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel",
+                           "glow_lens": "emitter", "barrel_0": "frame", "ports": "bore", "glow_barrel": "emitter", "bore": "bore"},
     "shotgun_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "frame", "glow_strips": "emitter",
                        "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
-                       "muzzle_shroud": "armor", "bores": "bore", "glow_barrel": "emitter", "pump": "steel"},
+                       "muzzle_shroud": "armor", "bores": "bore", "glow_barrel": "emitter", "pump": "steel",
+                       "mk2_heatshield": "hex", "mk2_shells": "steel", "mk2_stripe": "hazard"},
     "sniper_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "glow_strips": "emitter",
                       "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
                       "glow_barrel": "emitter", "muzzle_brake": "steel", "bore": "bore"},
@@ -131,6 +147,9 @@ MODEL_MATERIALS = {
     "brood_cannon_turret": {"yaw_pivot": "armor", "glow_windows": "emitter", "brood": "steel", "glow_strips": "emitter", "vent_l": "vent",
                             "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "loader": "frame", "loader_capsule": "steel",
                             "axle": "steel", "body": "frame", "barrel_0": "steel", "glow_barrel": "emitter", "bore": "bore"},
+    "skyguard_turret": {"deck": "hex", "glow_deck": "emitter", "core": "armor", "yaw_pivot": "steel", "array": "frame", "glow_radar": "emitter",
+                        **{f"{bone}_{i}": material for i in range(3) for bone, material in (("pedestal", "armor"), ("pod_yaw", "steel"),
+                           ("pod_pitch", "hex"), ("hazard", "hazard"), ("glow_pod", "emitter"), ("barrels", "frame"), ("bores", "bore"))}},
     "javelin_turret": {"deck": "hex", "silo": "armor", "well": "bore", "glow_strips": "emitter", "door_l": "frame",
                        "door_r": "frame", "vent_l": "vent", "vent_r": "vent", "round": "steel", "yaw_pivot": "armor",
                        "sensor": "steel", "glow_lens": "emitter"},
@@ -147,13 +166,22 @@ MODEL_MATERIALS = {
                                 "pod_l_bores": "bore", "pod_r_bores": "bore", "glow_pod_l": "emitter", "glow_pod_r": "emitter",
                                 **{f"missile_{i}": "steel" for i in range(12)}, "sensor": "steel", "glow_lens": "emitter",
                                 "glow_strips": "emitter"},
+    "blue_inferno_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "tanks": "steel",
+                            "glow_tanks": "emitter", "feed": "frame", "barrel_0": "frame", "heatshield": "hex", "glow_barrel": "emitter",
+                            "nozzle": "steel", "bore": "bore", "glow_guides": "emitter", "igniter": "frame", "glow_igniter": "emitter",
+                            "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter"},
     "flamethrower_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "tanks": "steel",
                             "feed": "frame", "barrel_0": "frame", "glow_barrel": "emitter", "nozzle": "steel", "bore": "bore",
                             "igniter": "frame", "glow_igniter": "emitter", "glow_strips": "emitter", "vent_l": "vent",
-                            "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter"},
+                            "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter",
+                            "mk2_heatshield": "hex", "mk2_armor": "armor", "mk2_tank": "steel", "mk2_stripe": "hazard"},
+    "laser_scythe_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "glow_strips": "emitter",
+                            "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
+                            "focus_rings": "steel", "glow_focus": "emitter", "emitter": "steel", "glow_emitter": "emitter"},
     "laser_rifle_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "glow_strips": "emitter",
                            "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "barrel_0": "frame",
-                           "focus_rings": "steel", "glow_focus": "emitter", "emitter": "steel", "glow_emitter": "emitter"},
+                           "focus_rings": "steel", "glow_focus": "emitter", "emitter": "steel", "glow_emitter": "emitter",
+                           "mk2_armor": "hex", "mk2_shroud": "armor", "mk2_stripe": "hazard"},
     "railgun_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "drum": "steel", "drum_mount": "frame",
                        "glow_drum": "emitter", "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel",
                        "glow_lens": "emitter", "barrel_0": "frame", "coils": "armor", **{f"glow_coil_{i}": "emitter" for i in range(5)},
@@ -226,6 +254,8 @@ STATUS_BASE = rgb("3A4046")  # base glow texels: neutral, the translucent health
 MATERIAL_ALIASES = {"panel": "armor", "panel_plain": "armor", "graphite": "frame", "metal": "steel"}
 MATERIAL_COLOURS = {"armor": GUNMETAL, "hex": GUNMETAL, "frame": DARKSTEEL, "steel": STEEL, "vent": DARKSTEEL,
                     "bore": BORE, "emitter": GLOW_BASE, "status": STATUS_BASE,
+                    "hazard": rgb("E8B23A"),  # Mk2 rank band (0.6.0): yellow and dark diagonal stripes
+                    "shell": rgb("B8322A"),  # Flak Cannon drum: red shell ends (0.6.0)
                     # rustic, for the early-game base and turrets: wood, stone, iron, rope, leather, springs
                     "wood": rgb("A0723F"), "wood_dark": rgb("5C3D24"), "stone": rgb("75716A"), "iron_band": rgb("4A4C50"),
                     "rivet": rgb("A3A6AA"), "rope": rgb("BFA073"), "leather": rgb("7A4A2A"), "spring": rgb("80868D"),
@@ -321,6 +351,9 @@ def face_pixels(material, face, w, h, seed):
         for y, x in ((1, 1), (1, w - 2), (h - 2, 1), (h - 2, w - 2)):
             shade[y, x] *= 1.35  # rivets
     shade, rough = rustic(material, side, shade, rough, seed)
+    if material == "hazard":
+        yy, xx = np.mgrid[0:h, 0:w]
+        shade[(xx + yy) // 2 % 2 == 1] *= 0.22
     # bevels: light catches the top-left edges, the bottom-right ones fall into shadow
     if side and material not in ("bore", "emitter", "status"):
         if h > 1:
@@ -770,6 +803,35 @@ def upgrade_kit(level):
     top = 3 if level == 3 else 4
     for i in range(level):
         stamp(img, chevron, 4, top + 3 * i + (1 if level == 2 else 0))
+    return outline(img, OUTLINE)
+
+
+def augment_core(mk):
+    """Turret upgrade core (0.6.0): a glowing core held in a frame; the frame takes the Mk colour of the modules (Mk2 cyan,
+    Mk3 gold) and the Mk3 frame grows four prongs round the core."""
+    rows = [
+        "......gggg......",
+        "....ggFFFFgg....",
+        "...gFFggggFFg...",
+        "..gFggccccggFg..",
+        "..gFgcCCCCcgFg..",
+        ".gFgcCWWWWCcgFg.",
+        ".gFgcCWWWWCcgFg.",
+        ".gFgcCWWWWCcgFg.",
+        ".gFgcCWWWWCcgFg.",
+        "..gFgcCCCCcgFg..",
+        "..gFggccccggFg..",
+        "...gFFggggFFg...",
+        "....ggFFFFgg....",
+        "......gggg......",
+    ]
+    img = np.zeros((16, 16, 4))
+    core = rgb("4FD8FF")
+    stamp(img, Sprite(rows, {"g": GRAPHITE, "F": TIER_FRAME[mk], "c": core * 0.45, "C": core * 0.8, "W": rgb("D8F8FF")}), 0, 1)
+    if mk == 3:
+        prong = TIER_FRAME[3] * 1.15
+        for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+            rect(img, x, y, 1, 1, prong)
     return outline(img, OUTLINE)
 
 
@@ -1679,6 +1741,14 @@ TEXTURES = {
     "item/gun_turret_e.png": lambda: paint_model("gun_turret")[1],
     "item/machine_gun_turret.png": lambda: paint_model("machine_gun_turret")[0],
     "item/machine_gun_turret_e.png": lambda: paint_model("machine_gun_turret")[1],
+    "item/executioner_turret.png": lambda: paint_model("executioner_turret")[0],
+    "item/executioner_turret_e.png": lambda: paint_model("executioner_turret")[1],
+    "item/autocannon_turret.png": lambda: paint_model("autocannon_turret")[0],
+    "item/autocannon_turret_e.png": lambda: paint_model("autocannon_turret")[1],
+    "item/anti_air_turret.png": lambda: paint_model("anti_air_turret")[0],
+    "item/anti_air_turret_e.png": lambda: paint_model("anti_air_turret")[1],
+    "item/flak_cannon_turret.png": lambda: paint_model("flak_cannon_turret")[0],
+    "item/flak_cannon_turret_e.png": lambda: paint_model("flak_cannon_turret")[1],
     "item/shotgun_turret.png": lambda: paint_model("shotgun_turret")[0],
     "item/shotgun_turret_e.png": lambda: paint_model("shotgun_turret")[1],
     "item/kinetic_rounds.png": kinetic_rounds,
@@ -1708,6 +1778,8 @@ TEXTURES = {
     "item/missile_launcher_turret.png": lambda: paint_model("missile_launcher_turret")[0],
     "item/missile_launcher_turret_e.png": lambda: paint_model("missile_launcher_turret")[1],
     "item/missiles.png": missiles,
+    "item/blue_inferno_turret.png": lambda: paint_model("blue_inferno_turret")[0],
+    "item/blue_inferno_turret_e.png": lambda: paint_model("blue_inferno_turret")[1],
     "item/flamethrower_turret.png": lambda: paint_model("flamethrower_turret")[0],
     "item/flamethrower_turret_e.png": lambda: paint_model("flamethrower_turret")[1],
     "item/tesla_turret.png": lambda: paint_model("tesla_turret")[0],
@@ -1720,6 +1792,8 @@ TEXTURES = {
     "gui/workstation.png": workstation_gui,
     **{f"block/{n}.png": (lambda n=n: paint_model(n)[0]) for n in ("part_workstation", "part_assembler", "module_workstation", "ammo_workstation", "charging_station")},
     **{f"block/{n}_e.png": (lambda n=n: paint_model(n)[1]) for n in ("part_workstation", "part_assembler", "module_workstation", "ammo_workstation", "charging_station")},
+    "item/laser_scythe_turret.png": lambda: paint_model("laser_scythe_turret")[0],
+    "item/laser_scythe_turret_e.png": lambda: paint_model("laser_scythe_turret")[1],
     "item/laser_rifle_turret.png": lambda: paint_model("laser_rifle_turret")[0],
     "item/laser_rifle_turret_e.png": lambda: paint_model("laser_rifle_turret")[1],
     "item/rail_slugs.png": rail_slugs,
@@ -1740,6 +1814,8 @@ TEXTURES = {
     "item/hive_carrier_turret_e.png": lambda: paint_model("hive_carrier_turret")[1],
     "item/brood_cannon_turret.png": lambda: paint_model("brood_cannon_turret")[0],
     "item/brood_cannon_turret_e.png": lambda: paint_model("brood_cannon_turret")[1],
+    "item/skyguard_turret.png": lambda: paint_model("skyguard_turret")[0],
+    "item/skyguard_turret_e.png": lambda: paint_model("skyguard_turret")[1],
     "item/javelin_turret.png": lambda: paint_model("javelin_turret")[0],
     "item/javelin_turret_e.png": lambda: paint_model("javelin_turret")[1],
     "item/railgun_turret.png": lambda: paint_model("railgun_turret")[0],
@@ -1752,6 +1828,8 @@ TEXTURES = {
     "item/repair_kit.png": repair_kit,
     "item/tier_upgrade_kit_t2.png": lambda: upgrade_kit(2),
     "item/tier_upgrade_kit_t3.png": lambda: upgrade_kit(3),
+    "item/augment_core_mk2.png": lambda: augment_core(2),
+    "item/augment_core_mk3.png": lambda: augment_core(3),
     "item/turret_configurator.png": configurator,
     "item/turret_codex.png": codex,
     "item/damaged_turret_base.png": damaged_base,

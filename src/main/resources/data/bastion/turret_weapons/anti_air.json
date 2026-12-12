@@ -1,0 +1,24 @@
+{
+  "type": "bastion:anti_air",
+  "ammo": "bastion:ammo/kinetic",
+  "energy_color": "#FFD34F",
+  "bullet_color": "#FFB02E",
+  "range": 40,
+  "fire_interval": 5.7,
+  "damage": 12,
+  "spread": 0.4,
+  "ammo_per_shot": 1,
+  "turn_speed": 10,
+  "aim_tolerance": 3,
+  "aim_lock_ticks": 2,
+  "min_pitch": -10,
+  "max_pitch": 90,
+  "rest_pitch": 35,
+  "pivot_height": 0.75,
+  "muzzle_length": 2,
+  "params": {
+    "bullet_speed": 6,
+    "lead_accuracy": 1,
+    "dummy_min_height": 10
+  }
+}

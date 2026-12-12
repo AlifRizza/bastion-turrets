@@ -301,7 +301,7 @@ def hidden(c, fname, o, rel=None):
 
 
 # Bones the renderers hide by code (WeaponModel, TurretBaseModel), with all their children: never a cover.
-HIDDEN_BY_CODE = re.compile(r"(armor_t2|fins_t3|missile_\d+|dock_\d+|build_\d+(_\d+)?|glow_build_\d+_lit|glow_coil_\d+|rocket_\d+)$")
+HIDDEN_BY_CODE = re.compile(r"(armor_t2|fins_t3|mk2_[a-z0-9_]+|missile_\d+|dock_\d+|build_\d+(_\d+)?|glow_build_\d+_lit|glow_coil_\d+|rocket_\d+)$")
 PARTS = ASSETS / "parts.json"
 
 

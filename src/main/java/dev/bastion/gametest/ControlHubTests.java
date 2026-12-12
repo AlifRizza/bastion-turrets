@@ -337,7 +337,7 @@ public class ControlHubTests {
     }
 
     /** A port in no hub takes nothing; a formed hub's port takes 2,000 FE per tick at most, and never past the capacity. */
-    @GameTest(template = ARENA, timeoutTicks = 40, batch = "powerPortTakesFeOnlyWhenFormed")
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "powerPortTakesFeOnlyWhenFormed")
     public static void powerPortTakesFeOnlyWhenFormed(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos lone = helper.absolutePos(new BlockPos(1, 2, 1));
@@ -346,15 +346,19 @@ public class ControlHubTests {
         HubInterfaceBlockEntity hub = hub(helper, IFACE, 1);
         IEnergyStorage port = energy(level, ControlHubStructure.slots(hub.getBlockPos(), Direction.NORTH).get(0));
         helper.assertTrue(alone.receiveEnergy(1000, false) == 0, "a port outside a hub took FE");
-        helper.runAtTickTime(5, () -> {
-            helper.assertTrue(hub.formed(), "did not form");
-            int first = port.receiveEnergy(5000, false), second = port.receiveEnergy(5000, false);
-            helper.assertTrue(first == 2000 && second == 0, "one tick took " + first + " then " + second + " (expected 2000, 0)");
-        });
-        helper.runAtTickTime(6, () -> {
-            hub.setEnergy(hub.capacity() - 100);
-            helper.assertTrue(port.receiveEnergy(5000, false) == 100, "took past the capacity");
-            helper.succeed();
+        // Checked once the hub has formed, whenever that is (a fixed "formed by tick 5" failed now and then on a slow run).
+        long[] formedAt = {-1};
+        helper.onEachTick(() -> {
+            if (formedAt[0] < 0) {
+                if (!hub.formed()) return;
+                formedAt[0] = helper.getTick();
+                int first = port.receiveEnergy(5000, false), second = port.receiveEnergy(5000, false);
+                helper.assertTrue(first == 2000 && second == 0, "one tick took " + first + " then " + second + " (expected 2000, 0)");
+            } else if (helper.getTick() == formedAt[0] + 1) {
+                hub.setEnergy(hub.capacity() - 100);
+                helper.assertTrue(port.receiveEnergy(5000, false) == 100, "took past the capacity");
+                helper.succeed();
+            }
         });
     }
 

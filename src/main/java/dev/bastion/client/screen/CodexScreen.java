@@ -152,6 +152,11 @@ public class CodexScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
+        // An item icon on the page (Unlocks, Needs, Upgrades) opens its JEI recipes, as the Recipe button does for the card.
+        if (page.hovered() != null && page.inside(mx, my) && ModList.get().isLoaded("jei")) {
+            JeiBridge.showRecipes(page.hovered());
+            return true;
+        }
         pressed = tree.at(mx, my);
         dragged = 0;
         draggingTree = tree.inside(mx, my);

@@ -1,6 +1,7 @@
 package dev.bastion.weapon;
 
 import dev.bastion.api.TurretHitEvent;
+import dev.bastion.compat.TargetDummyCompat;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.damage.TurretHurtSounds;
 import dev.bastion.turret.TurretHitboxEntity;
@@ -118,7 +119,8 @@ public final class Hitscan {
     }
 
     /**
-     * Applies turret damage (every turret weapon, rocket, blast and burn comes through here). Invulnerability frames are
+     * Applies turret damage (every turret weapon, rocket, blast and burn comes through here; the Arrow Launcher's arrows and
+     * a Brood spider's bite hurt through vanilla and call the Target Dummy hooks themselves). Invulnerability frames are
      * cleared first: hitscan weapons fire faster than the vanilla 10-tick window and would otherwise lose most hits; so
      * every hit is a fresh one, and TurretHurtSounds keeps the hurt sounds that come with it in check. A hit of 0 or NaN
      * (a 0/0 from numbers set in bastion-turrets.toml) does nothing: NaN health would be saved with the world.
@@ -129,8 +131,11 @@ public final class Hitscan {
 
     public static boolean damage(Entity target, DamageSource source, float amount) {
         if (!(amount > 0)) return false;
+        TargetDummyCompat.beforeTurretHurt(target); // players nearby see a Target Dummy's numbers (MmmMmmMmmMmm)
         target.invulnerableTime = 0;
-        return TurretHurtSounds.hurt(target, source, amount);
+        boolean hurt = TurretHurtSounds.hurt(target, source, amount);
+        TargetDummyCompat.afterTurretHurt(target); // and its DPS
+        return hurt;
     }
 
     /** A hit with a real impact point: {@link TurretHitEvent} first (body-part mods), then the damage. */

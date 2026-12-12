@@ -16,6 +16,8 @@ import java.util.Map;
  */
 public final class VfxPresets {
     public static final int CYAN = 0xFF4FD8FF, AMBER = 0xFFFFB347, MAGENTA = 0xFFFF4FD8;
+    /** Executioner x3: its shot at a target under the threshold and the burst on the hit, a deep red apart from its amber. */
+    public static final int EXECUTE_RED = 0xFFFF2A2A;
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     // --- primitives: one per building block, for /bastion vfx ------------------------------------
@@ -60,6 +62,20 @@ public final class VfxPresets {
                 .burst(BastionParticles.SPARK.get(), 10, v.params().normal(), 75, 0.3f, 0.8f, 12, Curve.LINEAR, v.params().color())
                 .light(8, 3);
     };
+
+    /**
+     * Executioner execute hit (x3), on the target: a white-hot core flash inside a larger red flash, a red shockwave ring
+     * round the mob, red sparks thrown all round and slow embers that hang a second, a strong short light. Bigger and
+     * longer than the lock impact, so a x3 reads apart from a plain hit (the Gun's small sparks are gone in half a second).
+     */
+    public static final VfxPreset EXECUTE_IMPACT = v -> v
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 6f, 5, Curve.PULSE, 0xFFFFE0E0) // white-hot core
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 9f, 7, Curve.PULSE, v.params().color())
+            .ring(BastionParticles.SHOCKWAVE_RING.get(), v.origin(), UP, 0, 9f, 14, Curve.EASE_OUT, v.params().color())
+            .ring(BastionParticles.MUZZLE_RING.get(), v.origin(), v.params().normal(), 0.03f, 5f, 12, Curve.EASE_OUT, v.params().color())
+            .burst(BastionParticles.SPARK.get(), 22, UP, 180, 0.42f, 1.3f, 16, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 12, UP, 120, 0.08f, 1.1f, 34, Curve.FLICKER, v.params().color())
+            .light(12, 5);
 
     // --- Machine Gun Turret, amber (PLAN 7.2) ---------------------------------------------------
 
@@ -174,6 +190,19 @@ public final class VfxPresets {
                 .burst(BastionParticles.EMBER.get(), 5, UP, 100, 0.14f, 0.8f, 40, Curve.FLICKER, fire)
                 .light(14, 6)
                 .shake(0.35f, 12);
+    };
+
+    /**
+     * A Flak Cannon pellet blowing up where it stopped (0.6.0 explosive buckshot): a small hot flash, a puff of dark smoke and
+     * a few sparks thrown off the surface (normal); small, since a shot sets off up to twelve of them.
+     */
+    public static final VfxPreset FLAK_PELLET_BLAST = v -> {
+        int fire = v.params().color();
+        v.burst(BastionParticles.BLAST_SMOKE.get(), 2, UP, 80, 0.04f, 2.6f, 35, Curve.BILLOW, 0xD0262628)
+                .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 3.5f, 3, Curve.PULSE, 0xFFFFF2D0)
+                .burst(BastionParticles.FIREBALL.get(), 2, UP, 180, 0.06f, 2.2f, 9, Curve.BILLOW, fire)
+                .burst(BastionParticles.SPARK.get(), 5, v.params().normal(), 70, 0.3f, 0.6f, 7, Curve.LINEAR, fire);
+        // No dynamic light: twelve a shot would take half the 24-light budget (PLAN §9); the muzzle flash lights the shot.
     };
 
     /** Where the blast meets a surface: a dust ring sweeping out across the ground. */
@@ -332,6 +361,19 @@ public final class VfxPresets {
             .burst(BastionParticles.EMBER.get(), 2, v.params().normal(), 50, 0.06f, 0.5f, 16, Curve.FLICKER, v.params().color())
             .light(10, 3);
 
+    /** A Laser Scythe's later hit on a mob it already burnt this sweep (it burns every tick the beam is on it): a few sparks. */
+    public static final VfxPreset LASER_GRAZE = v -> v
+            .burst(BastionParticles.SPARK.get(), 3, v.params().normal(), 70, 0.25f, 0.5f, 7, Curve.LINEAR, v.params().color());
+
+    /** Each tick a Laser Scythe's beam rakes a block: the burn mark only (a line of them along its path). */
+    public static final VfxPreset LASER_SCORCH = v -> v.decal(0.28f, 140);
+
+    /** Every other tick of that: a lighter LASER_END (sparks, debris, a splash; its light and mark come apart). */
+    public static final VfxPreset LASER_SWEEP_END = v -> v
+            .burst(BastionParticles.SPARK.get(), 6, v.params().normal(), 75, 0.32f, 0.7f, 11, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.DEBRIS.get(), 2, v.params().normal(), 60, 0.2f, 0.5f, 30, Curve.LINEAR, v.params().blockColor())
+            .ring(BastionParticles.IMPACT_SPLASH.get(), v.origin(), v.params().normal(), 0, 2f, 7, Curve.EASE_OUT, v.params().color());
+
     /** Where the beam stops on a block: sparks, debris, a splash and a burn that glows red and cools. */
     public static final VfxPreset LASER_END = v -> v
             .burst(BastionParticles.SPARK.get(), 14, v.params().normal(), 75, 0.32f, 0.7f, 11, Curve.LINEAR, v.params().color())
@@ -354,12 +396,12 @@ public final class VfxPresets {
      * start spread along their paths, so the pulses join into one stream.
      */
     public static final VfxPreset FLAME_STREAM = v -> {
-        float s = v.params().scale();
+        float s = v.params().scale(), w = v.params().width(); // length follows the range, spread the cone
         int fire = v.params().color();
-        v.jet(BastionParticles.BLAST_SMOKE.get(), 1, v.direction(), 16, 0.45f * s, 4.5f, 40, Curve.EASE_OUT, 0x80303236, 10f)
-                .jet(BastionParticles.FLAME_JET.get(), 5, v.direction(), 6, 0.85f * s, 9f, 22, Curve.FLARE, fire, 2f)
+        v.jet(BastionParticles.BLAST_SMOKE.get(), 1, v.direction(), 16 * w, 0.45f * s, 4.5f, 40, Curve.EASE_OUT, 0x80303236, 10f)
+                .jet(BastionParticles.FLAME_JET.get(), 5, v.direction(), 6 * w, 0.85f * s, 9f, 22, Curve.FLARE, fire, 2f)
                 .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 2f, 2, Curve.PULSE, 0xFFFFD28A)
-                .burst(BastionParticles.EMBER.get(), 1, v.direction(), 18, 0.5f * s, 0.45f, 18, Curve.FLICKER, fire)
+                .burst(BastionParticles.EMBER.get(), 1, v.direction(), 18 * w, 0.5f * s, 0.45f, 18, Curve.FLICKER, fire)
                 .light(14, 3);
     };
 
@@ -377,7 +419,9 @@ public final class VfxPresets {
     /** Every tick on a burning target, at a random point on its body: a licking flame and a fast tongue. */
     public static final VfxPreset BURNING = v -> v
             .burst(BastionParticles.FLAME_JET.get(), 1, UP, 20, 0.05f, 3.4f, 12, Curve.BILLOW, v.params().color())
-            .burst(BastionParticles.FLAME.get(), 1, UP, 15, 0.09f, 1.5f, 6, Curve.LINEAR, 0xFFFFB050);
+            // the hot inner flame: Bastion orange's own yellow, any other fire (the Blue Inferno's) half way to white
+            .burst(BastionParticles.FLAME.get(), 1, UP, 15, 0.09f, 1.5f, 6, Curve.LINEAR,
+                    (v.params().color() & 0xFFFFFF) == 0xFF7A1E ? 0xFFFFB050 : lighten(v.params().color(), 0.5f));
 
     /** The nozzle's blue pilot light while armed but not firing. */
     public static final VfxPreset PILOT_LIGHT = v -> v
@@ -713,6 +757,7 @@ public final class VfxPresets {
         ALL.put("gun_muzzle", GUN_MUZZLE);
         ALL.put("gun_impact", GUN_IMPACT);
         ALL.put("gun_lock_impact", GUN_LOCK_IMPACT);
+        ALL.put("execute_impact", EXECUTE_IMPACT);
         ALL.put("mg_muzzle", MG_MUZZLE);
         ALL.put("mg_impact", MG_IMPACT);
         ALL.put("sg_muzzle", SG_MUZZLE);
@@ -734,6 +779,9 @@ public final class VfxPresets {
         ALL.put("laser_muzzle", LASER_MUZZLE);
         ALL.put("laser_impact", LASER_IMPACT);
         ALL.put("laser_end", LASER_END);
+        ALL.put("laser_graze", LASER_GRAZE);
+        ALL.put("laser_scorch", LASER_SCORCH);
+        ALL.put("laser_sweep_end", LASER_SWEEP_END);
         ALL.put("rail_muzzle", RAIL_MUZZLE);
         ALL.put("rail_ring", RAIL_RING);
         ALL.put("rail_impact", RAIL_IMPACT);
@@ -777,6 +825,7 @@ public final class VfxPresets {
         ALL.put("plasma_cannon_muzzle", PLASMA_CANNON_MUZZLE);
         ALL.put("plasma_burst", PLASMA_BURST);
         ALL.put("plasma_scorch_big", PLASMA_SCORCH_BIG);
+        ALL.put("flak_pellet_blast", FLAK_PELLET_BLAST);
     }
 
     private VfxPresets() {

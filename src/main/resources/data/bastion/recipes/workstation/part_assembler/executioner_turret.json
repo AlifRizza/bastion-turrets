@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:gun_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:executioner_barrel",
+      "count": 1
+    },
+    {
+      "item": "bastion:executioner_scope",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:executioner_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

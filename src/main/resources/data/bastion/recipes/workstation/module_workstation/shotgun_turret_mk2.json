@@ -1,0 +1,20 @@
+{
+  "type": "bastion:workstation",
+  "station": "module_workstation",
+  "category": "bastion:augment_core_mk2",
+  "ingredients": [
+    {
+      "item": "bastion:shotgun_turret",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk2",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:shotgun_turret_mk2"
+  },
+  "time": 100,
+  "energy": 4000
+}

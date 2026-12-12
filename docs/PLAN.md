@@ -233,7 +233,7 @@ Diterapkan sebagai multiplier/additive ke `StatSheet`. Stat final = `WeaponData`
 Satu modifier yang sama tidak bisa dipasang dua kali.
 
 **Tier modul Mk1/Mk2/Mk3 (permintaan user 2026-10-08 13:35, desain disetujui 13:39):**
-- Semua 10 modul upgrade (8 di tabel + Choke Module + Autoloader) punya Mk1, Mk2, Mk3. Weapon module tidak bertier. Nama "Mk" (bukan "Tier") supaya tidak tertukar dengan tier base T1–T3.
+- Semua 10 modul upgrade (8 di tabel + Choke Module + Autoloader) punya Mk1, Mk2, Mk3. Weapon module tidak bertier (sampai 0.6.0: sebagian turret kini punya Mk2/Mk3, lihat "Upgrade turret Mk2/Mk3" di bagian 8). Nama "Mk" (bukan "Tier") supaya tidak tertukar dengan tier base T1–T3.
 - **Item terpisah per tier**: Mk1 = id lama (`range_module`, world lama aman), Mk2 = `<id>_mk2`, Mk3 = `<id>_mk3`. Nama Mk1 tetap ("Range Module"), Mk2/Mk3 diberi akhiran ("Range Module Mk2"); tooltip baris pertama "Mk N".
 - **Kekuatan**: setiap angka efek Mk1 dikali **1,5 (Mk2)** dan **2 (Mk3)**, termasuk efek negatif (Overclock HP −15% → −22,5% → −30%). Pengecualian **Penetrator**: tembus +1 / +2 / +3. Daftar `weapons` (Choke, Autoloader) sama untuk semua tier.
 - **Data**: satu JSON per item di `data/bastion/turret_modifiers/` (`range_module_mk2.json`, ...), dibuat oleh `tools/gen_modifier_tiers.py` dari JSON Mk1 (angka bisa diubah per tier lewat datapack).
@@ -512,7 +512,7 @@ disetujui; ini urutannya saja.
 |---|---|
 | 0.5.0 | Fortress Turret Base, Javelin Missile, Brood Cannon, Hive Carrier, riset + Turret Codex, sound asli (sudah dibangun) |
 | 0.6.0 | Upgrade turret saja (Mk2/Mk3, Augment Core) |
-| 0.7.0 | Turret hybrid (Fusion Core) |
+| 0.7.0 | Turret hybrid (Fusion Core); hapus baris tooltip "Formerly: …" dari naming overhaul 0.6.0 (`tooltip.bastion.formerly.*`, WeaponModuleItem) |
 | 0.8.0 | Turret utility / buff dan debuff: misalnya memperlambat musuh, menyembuhkan turret kita, menghancurkan proyektil musuh |
 | 0.9.x | Bug fix, improvement, balancing, turret dan module tambahan |
 | 1.0.0 | Full release, beserta dukungan add-on (turret pack, lihat bagian 7 "Dukungan addon") dan wikinya |
@@ -1793,6 +1793,16 @@ emas ditambah di 0.7.0); Mk2/Mk3 turret tampil di bagian Upgrades halaman turret
 **Di luar cakupan**: riset per pemain atau per tim, riset dengan waktu/eksperimen, zoom dan kotak cari di Codex, tag
 (`#forge:...`) di biaya config, plugin EMI/REI native, Mk2/Mk3 turret dan hybrid (0.7.0), Patchouli.
 
+### Upgrade turret Mk2/Mk3: jalur Machine Gun dan Shotgun (brainstorm user 2026-11-21 18:12–18:45) — **rilis 0.6.0**
+
+**Status**: spec disetujui user 2026-11-21 18:45. Spec lengkap: `docs/superpowers/specs/2026-11-21-turret-upgrades-mg-shotgun-design.md`.
+Ringkas: Mk2 = turret yang sama, damage naik, base tetap, model Mk1 + bone `mk2_*`; Mk3 = turret baru dengan peran baru di
+Large Base 2x2. Machine Gun → Machine Gun Mk2 → **Autocannon** (berat, damage besar, fire rate turun); Shotgun → Shotgun Mk2
+→ **Flak Cannon** (explosive buckshot: 12 pelet yang masing-masing meledak kecil, revisi user 21:39). Mk2 = module + Augment
+Core Mk2 di Module Workstation; Mk3 = module Mk2 + Augment Core Mk3 + 2 part Mk3 di Part Assembler; hanya lewat station
+(tidak klik kanan ke turret). Jackhammer tetap nama hybrid 0.7.0. Turret baru **Anti-Air** (Large Base, hanya mob terbang,
+empat laras; revisi user 21:31, disetujui 21:49). Turret lain menyusul di 0.6.x satu per satu.
+
 ---
 
 ## 9. Aturan Kerja untuk Claude Code
@@ -1818,7 +1828,7 @@ emas ditambah di 0.7.0); Mk2/Mk3 turret tampil di bagian Upgrades halaman turret
 | Total partikel bastion aktif | ≤ 1500 (sisanya dibuang paling tua) |
 | Dynamic light aktif | ≤ 24 |
 | Pencarian target | tiap 10 tick, bukan tiap tick |
-| Raycast per turret per tembakan | 1 (Shotgun: 8) |
+| Raycast per turret per tembakan | 1 (Shotgun: 8, Flak Cannon: 12; user 2026-11-21. Laser Scythe: 1 per tick selama sapuan 20 tick + 1 cek pandang per target di irisan sapuan; spec 2026-11-22) |
 | Casing aktif per turret | ≤ 12 |
 | Decal impact aktif (global) | ≤ 256 |
 | Packet `TurretStateSync` | hanya saat berubah, maks 1 per 2 tick per turret |

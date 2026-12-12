@@ -42,7 +42,7 @@ public final class LaserChargeRenderer {
             if (client.muzzles[0] == null || client.chargeStart < 0) continue;
             if (!(level.getBlockEntity(client.pos) instanceof TurretBaseBlockEntity turret) || turret.clientState() != TurretState.CHARGING) continue;
             WeaponData data = turret.inventory().weaponData();
-            boolean laser = data != null && data.type().equals(BastionWeaponTypes.LASER_RIFLE.getId());
+            boolean laser = data != null && BastionWeaponTypes.laser(data.type());
             boolean plasma = data != null && data.type().equals(BastionWeaponTypes.PLASMA_CANNON.getId());
             if (!laser && !plasma) continue;
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));

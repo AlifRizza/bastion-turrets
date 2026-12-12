@@ -7,6 +7,7 @@ import dev.bastion.client.vfx.VfxPresets;
 import dev.bastion.network.TurretFireEvent;
 import dev.bastion.registry.BastionSounds;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,8 +20,13 @@ public final class FlameEffects {
     private FlameEffects() {
     }
 
-    public static void pulse(ClientLevel level, TurretFireEvent event, ClientTurret client, Vec3 nozzle, Vec3 direction, float range, int color) {
-        VfxManager.play(VfxPresets.FLAME_STREAM, nozzle, direction, VfxParams.of().color(color).scale(range / 8f).seed(event.seed()));
+    /**
+     * One pulse of the stream: {@code range} blocks long and {@code cone} degrees either side (the Mk1's 8 and 16 drawn as
+     * is); a burst's first pulse plays {@code ignite}.
+     */
+    public static void pulse(ClientLevel level, TurretFireEvent event, ClientTurret client, Vec3 nozzle, Vec3 direction, float range, float cone,
+                             int color, SoundEvent ignite) {
+        VfxManager.play(VfxPresets.FLAME_STREAM, nozzle, direction, VfxParams.of().color(color).scale(range / 8f).width(cone / 16f).seed(event.seed()));
         DynamicLightManager.add(nozzle.add(direction.scale(range * 0.4)), 13, 3);
         for (TurretFireEvent.Shot shot : event.shots()) {
             if (shot.hit() != TurretFireEvent.BLOCK) continue;
@@ -29,7 +35,7 @@ public final class FlameEffects {
             VfxManager.play(VfxPresets.FLAME_SCORCH, shot.end(), shot.normal(), params); // renews and widens the mark already there
         }
         if (client.streak == 1) {
-            level.playLocalSound(nozzle.x, nozzle.y, nozzle.z, BastionSounds.FLAMETHROWER_IGNITE.get(), SoundSource.HOSTILE, 1f,
+            level.playLocalSound(nozzle.x, nozzle.y, nozzle.z, ignite, SoundSource.HOSTILE, 1f,
                     0.95f + level.random.nextFloat() * 0.1f, false);
         }
     }

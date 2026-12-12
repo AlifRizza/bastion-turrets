@@ -1,5 +1,6 @@
 package dev.bastion.projectile;
 
+import dev.bastion.compat.TargetDummyCompat;
 import dev.bastion.weapon.Hitscan;
 import net.minecraftforge.entity.PartEntity;
 import dev.bastion.registry.BastionEntities;
@@ -115,14 +116,18 @@ public class TurretArrowEntity extends Arrow {
      * The weapon's damage at any speed: vanilla deals ceil(speed * base damage), so the base is damage / speed (a hair under,
      * so the float speed cannot round 3 up to 4). The target's hurt cooldown is cleared, else the five arrows after the first
      * would bounce off. A multipart mob's part is a hit on its parent: vanilla's damage, knockback, glow and kill credit land there.
+     * Vanilla hurts the target, not Hitscan.damage, so the Target Dummy hooks are called here.
      */
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         if (hit.getEntity() instanceof PartEntity<?> part) hit = new EntityHitResult(part.getParent(), hit.getLocation());
-        hit.getEntity().invulnerableTime = 0;
+        Entity target = hit.getEntity();
+        target.invulnerableTime = 0;
         setCritArrow(false);
         setBaseDamage((damage - 0.01) / Math.max(getDeltaMovement().length(), 1e-3));
+        TargetDummyCompat.beforeTurretHurt(target);
         super.onHitEntity(hit);
+        TargetDummyCompat.afterTurretHurt(target);
     }
 
     @Override

@@ -54,6 +54,11 @@ public final class ClientTurret {
     public final Vec3[] muzzles = new Vec3[12];
     @Nullable
     public Vec3 eject, sensor;
+    /** World positions of eject_0..2 (the Skyguard's three pods' casing ports; eject is eject_0). */
+    public final Vec3[] ejects = new Vec3[3];
+    /** Skyguard: where the server's pods point (PodSync), null until the first sync of this weapon. */
+    @Nullable
+    public float[] podYawTarget, podPitchTarget;
     /** Ticks aimed at the same target (drives the lock-on reticle). */
     public int lockTicks;
     private int lockTarget = -1;
@@ -61,6 +66,8 @@ public final class ClientTurret {
     public float spinTarget;
     public int streak;
     public long lastShotTick = -100;
+    /** The muzzle the last shot left (the smoke after a burst rises from it: the Skyguard's pods fire on their own). */
+    public int lastMuzzle;
     /** Game tick the current CHARGING started (Sniper laser sight), -1 when not charging. */
     public long chargeStart = -1;
     private TurretState lastState = TurretState.DISABLED;
@@ -70,6 +77,23 @@ public final class ClientTurret {
     private float lastSpin;
     private boolean spinningDown;
     private final List<Delayed> delayed = new ArrayList<>();
+
+    /** Skyguard: each pod halfway to the server's aim every tick (PodSync comes at most every 2 ticks while they turn). */
+    private void easePods(WeaponAnimatable weapon) {
+        if (weapon.podYaw == null) {
+            weapon.podYaw = podYawTarget.clone();
+            weapon.prevPodYaw = podYawTarget.clone();
+            weapon.podPitch = podPitchTarget.clone();
+            weapon.prevPodPitch = podPitchTarget.clone();
+            return;
+        }
+        for (int i = 0; i < weapon.podYaw.length; i++) {
+            weapon.prevPodYaw[i] = weapon.podYaw[i];
+            weapon.prevPodPitch[i] = weapon.podPitch[i];
+            weapon.podYaw[i] = Mth.wrapDegrees(weapon.podYaw[i] + Mth.wrapDegrees(podYawTarget[i] - weapon.podYaw[i]) * 0.5f);
+            weapon.podPitch[i] += (podPitchTarget[i] - weapon.podPitch[i]) * 0.5f;
+        }
+    }
 
     private ClientTurret(BlockPos pos) {
         this.pos = pos;
@@ -95,6 +119,7 @@ public final class ClientTurret {
         if (item == null) {
             weapon = null;
         } else if (weapon == null || weapon.item() != item) {
+            if (weapon != null) podYawTarget = podPitchTarget = null; // replaced: the new one's pods start at rest (the server syncs them)
             weapon = new WeaponAnimatable(item, seen);
             weapon.setPose(() -> switch (turret.clientState()) {
                 case ACQUIRING, AIMING, CHARGING, FIRING, COOLDOWN -> WeaponAnimatable.Pose.AIM;
@@ -157,6 +182,7 @@ public final class ClientTurret {
 
         WeaponData data = turret.inventory().weaponData();
         if (weapon != null) {
+            if (podYawTarget != null) easePods(weapon);
             weapon.prevSpinAngle = weapon.spinAngle;
             weapon.spinSpeed += (spinTarget * MAX_SPIN_SPEED - weapon.spinSpeed) * 0.2f;
             weapon.spinAngle += weapon.spinSpeed;
@@ -224,12 +250,17 @@ public final class ClientTurret {
             chargeStart = level.getGameTime();
             ResourceLocation type = data == null ? null : data.type();
             var sound = BastionWeaponTypes.TESLA.getId().equals(type) ? BastionSounds.TESLA_CHARGE
+                    : BastionWeaponTypes.LASER_SCYTHE.getId().equals(type) ? BastionSounds.LASER_SCYTHE_CHARGE
                     : BastionWeaponTypes.LASER_RIFLE.getId().equals(type) ? BastionSounds.LASER_CHARGE
                     : BastionWeaponTypes.RAILGUN.getId().equals(type) ? BastionSounds.RAILGUN_CHARGE
                     : BastionWeaponTypes.REPULSOR.getId().equals(type) ? BastionSounds.REPULSOR_CHARGE
                     : BastionWeaponTypes.REPULSOR_DOME.getId().equals(type) ? BastionSounds.DOME_CHARGE
                     : BastionWeaponTypes.PLASMA_CANNON.getId().equals(type) ? BastionSounds.PLASMA_CANNON_CHARGE : BastionSounds.SNIPER_CHARGE;
-            level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, 1f, false);
+            // The laser charges are cut to their default charge (Laser Rifle 50 ticks, Laser Scythe 40): another charge_ticks
+            // (config) plays them faster or slower so they still end on the shot.
+            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.LASER_SCYTHE_CHARGE ? 40 : 0;
+            float speed = made > 0 && data != null ? Mth.clamp(made / Math.max(1f, data.params().getOrDefault("charge_ticks", made)), 0.5f, 2f) : 1f;
+            level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
         } else if (state != TurretState.CHARGING) {
             chargeStart = -1;
         }
@@ -247,7 +278,7 @@ public final class ClientTurret {
             } else if (state == TurretState.IDLE) {
                 TeslaEffects.idle(level, this, color);
             }
-        } else if (data.type().equals(BastionWeaponTypes.LASER_RIFLE.getId())) {
+        } else if (BastionWeaponTypes.laser(data.type())) {
             // Focus rings spin up with the charge and wind down after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
             float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : 0;
@@ -307,7 +338,7 @@ public final class ClientTurret {
             boolean working = near && state != TurretState.NO_AMMO && state != TurretState.DISABLED && turret.inventory().findAmmoSlot() >= 0;
             weapon.build = working && progress > 0 ? Math.min(progress, 1) : 0;
             if (weapon.build > 0 && weapon.build < 0.85f && level.getGameTime() % 4 == 0) HiveEffects.weld(level, this, turret, weapon.parked);
-        } else if (data.type().equals(BastionWeaponTypes.FLAMETHROWER.getId()) && !flaming(level)
+        } else if (BastionWeaponTypes.flame(data.type()) && !flaming(level)
                 && state != TurretState.DISABLED && state != TurretState.NO_AMMO) {
             FlameEffects.pilot(level, this);
         }
@@ -327,27 +358,32 @@ public final class ClientTurret {
                     () -> weapon == null ? 0 : (lastState == TurretState.DISABLED ? 0 : 0.18), () -> 1.0);
             sounds.play(hum);
         }
-        if (data != null && data.type().equals(BastionWeaponTypes.FLAMETHROWER.getId()) && flaming(level)
+        if (data != null && BastionWeaponTypes.flame(data.type()) && flaming(level)
                 && (flameLoop == null || flameLoop.finished())) {
-            flameLoop = new TurretLoopSound(BastionSounds.FLAMETHROWER_LOOP.get(), this, () -> flaming(level) ? 0.9 : 0, () -> 1.0);
+            boolean blue = BastionWeaponTypes.BLUE_INFERNO.getId().equals(data.type());
+            flameLoop = new TurretLoopSound((blue ? BastionSounds.BLUE_INFERNO_LOOP : BastionSounds.FLAMETHROWER_LOOP).get(), this,
+                    () -> flaming(level) ? 0.9 : 0, () -> 1.0);
             sounds.play(flameLoop);
         }
-        boolean machineGun = data != null && data.type().equals(BastionWeaponTypes.MACHINE_GUN.getId());
+        // The Autocannon (0.6.0) is a Machine Gun with heavy barrels: the same whir, pitched down.
+        boolean autocannon = data != null && data.type().equals(BastionWeaponTypes.AUTOCANNON.getId());
+        boolean machineGun = autocannon || data != null && data.type().equals(BastionWeaponTypes.MACHINE_GUN.getId());
+        float whir = autocannon ? 0.7f : 1f;
         // Machine Gun (user 10-11): the barrels' whir underneath, the shots (TurretFireEffects) on top. The whir: its
         // spin-up as the barrels start (the server's spin leaves 0), a loop that fades in over the last quarter of the
         // spin-up and out as they slow, its spin-down once they slow (once per slowdown, from a third of full spin).
         if (machineGun && spinTarget > 0.7f && (spinLoop == null || spinLoop.finished())) {
             spinLoop = new TurretLoopSound(BastionSounds.MACHINE_GUN_SPIN_LOOP.get(), this,
-                    () -> weapon == null ? 0 : Mth.clamp((weapon.spinSpeed / MAX_SPIN_SPEED - 0.75f) / 0.25f, 0f, 1f) * 0.9, () -> 1.0);
+                    () -> weapon == null ? 0 : Mth.clamp((weapon.spinSpeed / MAX_SPIN_SPEED - 0.75f) / 0.25f, 0f, 1f) * 0.9, () -> whir);
             sounds.play(spinLoop);
         }
         if (machineGun) {
             Vec3 at = muzzles[0] != null ? muzzles[0] : Vec3.atCenterOf(pos);
             if (spinTarget > 0.05f && lastSpin <= 0.05f) {
-                level.playLocalSound(at.x, at.y, at.z, BastionSounds.MACHINE_GUN_SPIN_UP.get(), SoundSource.HOSTILE, 0.9f, 1f, false);
+                level.playLocalSound(at.x, at.y, at.z, BastionSounds.MACHINE_GUN_SPIN_UP.get(), SoundSource.HOSTILE, 0.9f, whir, false);
             }
             if (spinTarget < lastSpin && lastSpin > 0.33f && !spinningDown) {
-                level.playLocalSound(at.x, at.y, at.z, BastionSounds.MACHINE_GUN_SPIN_DOWN.get(), SoundSource.HOSTILE, 0.9f, 1f, false);
+                level.playLocalSound(at.x, at.y, at.z, BastionSounds.MACHINE_GUN_SPIN_DOWN.get(), SoundSource.HOSTILE, 0.9f, whir, false);
                 spinningDown = true;
             }
             if (spinTarget > lastSpin) spinningDown = false;
@@ -357,8 +393,9 @@ public final class ClientTurret {
 
     /** A wisp of smoke rises from the barrel half a second after a burst ends (PLAN 7.2, 7.3). */
     private void smokeAfterBursts(ClientLevel level) {
-        if (streak >= 3 && level.getGameTime() - lastShotTick == 10 && muzzles[0] != null) {
-            VfxManager.play(VfxPresets.SMOKE_WISP, muzzles[0], new Vec3(0, 1, 0), VfxParams.of().seed(level.getGameTime()));
+        Vec3 barrel = muzzles[Math.floorMod(lastMuzzle, muzzles.length)] != null ? muzzles[Math.floorMod(lastMuzzle, muzzles.length)] : muzzles[0];
+        if (streak >= 3 && level.getGameTime() - lastShotTick == 10 && barrel != null) {
+            VfxManager.play(VfxPresets.SMOKE_WISP, barrel, new Vec3(0, 1, 0), VfxParams.of().seed(level.getGameTime()));
             streak = 0;
         }
     }

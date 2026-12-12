@@ -36,6 +36,6 @@ public final class ShotReport {
     /** As above for bullets flying {@code speed} blocks per tick (Bullets). */
     public static void send(FireContext context, WeaponType type, int muzzle, float speed, List<TurretFireEvent.Shot> shots) {
         BastionNetwork.sendNear(context.level(), context.turret().getBlockPos(), new TurretFireEvent(context.turret().getBlockPos(),
-                BastionWeaponTypes.REGISTRY.get().getKey(type), muzzle, context.seed(), context.precisionLock(), speed, shots));
+                BastionWeaponTypes.REGISTRY.get().getKey(type), muzzle, context.seed(), context.precisionLock(), type.executeShot(context), speed, shots));
     }
 }

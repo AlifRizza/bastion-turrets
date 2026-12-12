@@ -1,5 +1,6 @@
 package dev.bastion.unit;
 
+import dev.bastion.compat.TargetDummyCompat;
 import dev.bastion.config.BastionConfig;
 import dev.bastion.damage.BastionExplosion;
 import dev.bastion.network.BastionNetwork;
@@ -241,6 +242,15 @@ public class BroodSpiderEntity extends PathfinderMob implements TurretUnit, GeoE
     public boolean affects(Entity entity) {
         return entity instanceof LivingEntity living && living.isAlive() && !(entity instanceof TurretUnit) && !(entity instanceof TurretHitboxEntity)
                 && filter.test(living, owner);
+    }
+
+    /** Its bite is vanilla mob melee, not Hitscan.damage: the Target Dummy hooks are called here (its numbers and DPS). */
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        TargetDummyCompat.beforeTurretHurt(target);
+        boolean hit = super.doHurtTarget(target);
+        TargetDummyCompat.afterTurretHurt(target);
+        return hit;
     }
 
     /** What it hunts: a valid target on the ground (it cannot catch flyers). */

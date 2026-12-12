@@ -16,12 +16,12 @@ CONTEXTS = {  # rotation (deg), longest side in blocks
     "thirdperson_righthand": ([75, 180, 0], 0.6), "thirdperson_lefthand": ([75, 180, 0], 0.6),
     "firstperson_righthand": ([0, 170, 0], 0.7), "firstperson_lefthand": ([0, 190, 0], 0.7),
 }
-MODELS = {"turret_base": "turret_base", "gun_turret": "gun_turret", "machine_gun_turret": "machine_gun_turret",
-          "shotgun_turret": "shotgun_turret", "sniper_turret": "sniper_turret",
+MODELS = {"turret_base": "turret_base", "gun_turret": "gun_turret", "gun_turret_mk2": "gun_turret", "executioner_turret": "executioner_turret", "machine_gun_turret": "machine_gun_turret",
+          "machine_gun_turret_mk2": "machine_gun_turret", "autocannon_turret": "autocannon_turret", "shotgun_turret": "shotgun_turret", "shotgun_turret_mk2": "shotgun_turret", "flak_cannon_turret": "flak_cannon_turret", "anti_air_turret": "anti_air_turret", "anti_air_turret_mk2": "anti_air_turret", "skyguard_turret": "skyguard_turret", "sniper_turret": "sniper_turret",
           "rocket_launcher_turret": "rocket_launcher_turret", "large_turret_base": "large_turret_base",
           "fortress_turret_base": "fortress_turret_base",
-          "missile_launcher_turret": "missile_launcher_turret", "flamethrower_turret": "flamethrower_turret",
-          "tesla_turret": "tesla_turret", "laser_rifle_turret": "laser_rifle_turret", "railgun_turret": "railgun_turret", "mortar_turret": "mortar_turret",
+          "missile_launcher_turret": "missile_launcher_turret", "flamethrower_turret": "flamethrower_turret", "flamethrower_turret_mk2": "flamethrower_turret", "blue_inferno_turret": "blue_inferno_turret",
+          "tesla_turret": "tesla_turret", "laser_rifle_turret": "laser_rifle_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "laser_scythe_turret": "laser_scythe_turret", "railgun_turret": "railgun_turret", "mortar_turret": "mortar_turret",
           "repulsor_turret": "repulsor_turret", "repulsor_dome_turret": "repulsor_dome_turret",
           "ion_rifle_turret": "ion_rifle_turret", "plasma_repeater_turret": "plasma_repeater_turret", "plasma_cannon_turret": "plasma_cannon_turret", "javelin_turret": "javelin_turret", "brood_cannon_turret": "brood_cannon_turret", "hive_carrier_turret": "hive_carrier_turret",
           "part_workstation": "part_workstation", "part_assembler": "part_assembler",
@@ -36,12 +36,27 @@ SIZE_FACTOR = {"turret_base": 0.68, "makeshift_turret_base": 0.68, "large_turret
                "satellite_uplink_t1": 0.8, "satellite_uplink_t2": 0.8, "satellite_uplink_t3": 0.8}  # a block-sized model reads right a bit smaller, like vanilla's 0.625 blocks
 
 
-# Held weapons drawn at their rest elevation (WeaponModel.HELD_PITCH, degrees up): pitch_pivot and below tilt about its pivot.
-HELD_PITCH = {"arrow_launcher": 40}
+def held_pitch():
+    """Held weapons drawn at their rest elevation (WeaponModel.heldPitch, degrees up): the weapon JSON's rest_pitch inside
+    its limits, for a weapon that sets one; pitch_pivot and below tilt about its pivot. Keyed by geo (an item named the
+    weapon id or the id + "_turret")."""
+    out = {}
+    for p in sorted((ASSETS.parent.parent / "data/bastion/turret_weapons").glob("*.json")):
+        d = json.loads(p.read_text())
+        if d.get("rest_pitch", 0) == 0:
+            continue
+        rest = min(max(d["rest_pitch"], d.get("min_pitch", -30)), d.get("max_pitch", 60))
+        item = next(i for i in (p.stem + "_turret", p.stem, p.stem.replace("_mk2", "_turret_mk2")) if i in MODELS)
+        out[MODELS[item]] = rest
+    return out
 
 
-def bounds(geo, only=None, rotated=False):
-    """Model bounds in blocks; {rotated}: turn each cube's corners by its rotation (rings of rotated segments, parts)."""
+HELD_PITCH = held_pitch()
+
+
+def bounds(geo, only=None, rotated=False, mk2=False):
+    """Model bounds in blocks; {rotated}: turn each cube's corners by its rotation (rings of rotated segments, parts);
+    the mk2_* bones count only for a Mk2 item (they are hidden on the Mk1 that shares the model)."""
     lo, hi = [1e9] * 3, [-1e9] * 3
     bones = json.loads((ASSETS / f"geo/{geo}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
     parent = {b["name"]: b.get("parent") for b in bones}
@@ -49,10 +64,10 @@ def bounds(geo, only=None, rotated=False):
 
     def tilted(name):
         while name and name != "pitch_pivot": name = parent[name]
-        return name == "pitch_pivot" and geo in HELD_PITCH
+        return name == "pitch_pivot" and geo in HELD_PITCH and only is None  # part items draw their bones level
 
     for bone in bones:
-        if only is not None and bone["name"] not in only:
+        if only is not None and bone["name"] not in only or bone["name"].startswith("mk2_") and not mk2:
             continue
         for c in bone.get("cubes", []):
             o, sz = c["origin"], c["size"]
@@ -82,8 +97,8 @@ def rotate(v, deg):
     return x, y, z
 
 
-def display(geo, factor=1.0, only=None):
-    lo, hi = bounds(geo, only, rotated=only is not None)
+def display(geo, factor=1.0, only=None, mk2=False):
+    lo, hi = bounds(geo, only, rotated=only is not None, mk2=mk2)
     centre = [(a + b) / 2 for a, b in zip(lo, hi)]
     centre[1] += GECKO_OFFSET - 0.5  # relative to the item centre
     longest = max(b - a for a, b in zip(lo, hi))
@@ -100,7 +115,7 @@ if __name__ == "__main__":
     for item, geo in MODELS.items():
         path = ASSETS / f"models/item/{item}.json"
         model = json.loads(path.read_text()) if path.exists() else {"parent": "builtin/entity", "gui_light": "side"}  # a new model
-        model["display"] = display(geo, SIZE_FACTOR.get(item, 1.0))
+        model["display"] = display(geo, SIZE_FACTOR.get(item, 1.0), mk2=item.endswith("_mk2"))
         path.write_text(json.dumps(model, indent=2) + "\n")
         print(item, model["display"]["gui"])
     for item, part in PARTS.items():

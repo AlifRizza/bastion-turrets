@@ -60,6 +60,24 @@ public abstract class WeaponType {
     public void tick(TurretBaseBlockEntity turret, WeaponState state, StatSheet stats, boolean engaged) {
     }
 
+    /** True when this shot is fired at a target its hits execute: clients draw the shot red (Executioner). */
+    public boolean executeShot(FireContext context) {
+        return false;
+    }
+
+    /** The numbers its ability line (lang tooltip.bastion.weapon.<item>.ability) fills in, from its data (config changes them). */
+    public Object[] abilityArgs(WeaponData data) {
+        return new Object[0];
+    }
+
+    /**
+     * True while the weapon holds its own aim mid-action (Laser Scythe: a sweep): the turret neither aims nor fires, its
+     * state shows FIRING, and the weapon turns the barrel itself (TurretBaseBlockEntity#holdAim) from tick().
+     */
+    public boolean busy(WeaponState state) {
+        return false;
+    }
+
     /**
      * True when the time between shots is the reload itself (Rocket Launcher: the next rocket is loaded after the last
      * left), so reload_speed modules shorten the fire interval too.

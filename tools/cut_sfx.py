@@ -167,6 +167,208 @@ def sheet(name, marks=(), width=2000):
     print("wrote", out.relative_to(ROOT))
 
 
+# --- 0.6.0 hybrid kitbash (CLAUDE.md "Hybrid SFX Design & Sample Kitbashing Workflow") -----------------------------
+# Real takes from sfx/ for the body of each shot, earshot renders in sfx/earshot/ for what the takes lack: the bank's
+# synthesized sub hits (cut_hit/punch, cut_hit/kick: `earshot sfx render`), new takes of the catalogue's learned
+# public-domain recordings (explosion/small pops, shield/block clank: `earshot make --sound ... --seed N`). Nothing is
+# played as it was: every layer is cut, pitched, filtered and stacked into a new sound.
+
+def highpass(x, hz):
+    """x rolled off below hz (12 dB per octave, no phase shift): thins a layer so it does not muddy the low end."""
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    r = (f / hz) ** 2
+    return np.fft.irfft(np.fft.rfft(x) * r / (1 + r), len(x))
+
+
+def stack(seconds, *layers):
+    """layers mixed into seconds of silence: each (signal, at_s, gain_db); the sum's peak is left to level()/limit()."""
+    out = np.zeros(int(seconds * RATE))
+    for sig, at, gain in layers:
+        a = int(at * RATE)
+        n = min(len(sig), len(out) - a)
+        out[a:a + n] += sig[:n] * 10 ** (gain / 20)
+    return out
+
+
+def peaked(x):
+    return x / max(np.max(np.abs(x)), 1e-12)
+
+
+def finish(x, fade_out, ring=None):
+    """A one-shot ready to write: rung down exponentially from its peak with a time constant of ring seconds (so a shot
+    cut short to fit a fast fire rate does not stop at -20 dB), no DC (the sub layers carry some), 4 ms / fade_out
+    fades, peaks limited, 2 ms of silence each side (Vorbis rings before a transient at sample 0: earshot sfx check)."""
+    if ring:
+        k = int(np.argmax(np.abs(x)))
+        t = np.maximum(np.arange(len(x)) - k, 0) / RATE
+        x = x * np.exp(-t / ring)
+    x = highpass(x - np.mean(x), 20)
+    pad = np.zeros(int(0.002 * RATE))
+    return np.concatenate([pad, limit(cut(x, 0, fade_in=0.004, fade_out=fade_out)), pad])
+
+
+def hybrid_060():
+    # Autocannon (8.5 shots a second, user 21:06): the Machine Gun made heavier (user 23:00: "adjustment dari suara machine
+    # gun"). Each shot plays the MG barrage's roar from one of three points near its start,
+    # 5.7 semitones down so the rotary roar is deeper and longer (0.47 s: the next shots' roar overlaps it, they chain
+    # into one heavy barrage); under every shot the bank's sub punch, so each round still lands as a thud in the roar,
+    # and the catalogue clank's first 50 ms (high-passed, quiet) for the breech.
+    # One gain per take (review 2026-11-22): the roars keep the take's own loudness against each other (no level per
+    # shot), the sub and the clank sit under each roar's peak (fixed under the first roar, they swamped the quietest one:
+    # earshot read it as a snare), and one trim sets the whole set: the loudest shot's loudest 50 ms near -11.5 dBFS,
+    # 1-2 dB over the Machine Gun's (was -9: at 8.5 a second it read louder, not only heavier). Cut points 0.700, 0.715,
+    # 0.725 s: earshot's "heavy autocannon" z +3.0..+3.5 there, falling to +1.4..+2.2 past 0.745 (the MG's own 0.755 read as a snare).
+    mg = scaled(load("machine_gun_fire.wav"), 0.715, 0.865, -15.0)
+    roars = [pitch(cut(mg, t0, 1.05, fade_in=0.002, fade_out=0.06), 0.72) for t0 in (0.700, 0.715, 0.725)]
+    sub = peaked(load("earshot/sub_punch.wav"))
+    clank = peaked(highpass(pitch(cut(load("earshot/clank.wav"), 0.0, 0.05, fade_in=0.001, fade_out=0.02), 0.8), 600))
+    for i, roar in enumerate(roars):
+        top = np.max(np.abs(roar))
+        shot = finish(stack(0.5, (roar, 0, 0), (sub * top, 0, -4), (clank * top, 0.02, -15)), 0.08)
+        write(f"autocannon/fire_{i}.ogg", shot * 10 ** (0.8 / 20))
+    # Far away: the MG's distant shots (its trail take, one gain), the same 5.7 semitones down and a little darker; the
+    # louder about 4.5 dB under the loudest near shot, as the other far tails.
+    trail = scaled(load("machine_gun_fire_trail.wav"), 0.365, 0.528, -15.0)
+    for i, (t0, t1) in enumerate(((0.365, 0.442), (0.442, 0.528))):
+        far = muffle(pitch(cut(trail, t0, t1 + 0.12, fade_in=0.002, fade_out=0.05), 0.72), 2400)
+        write(f"autocannon/fire_tail_{i}.ogg", finish(far, 0.06, ring=0.05) * 10 ** (-2.4 / 20))
+
+    # Flak Cannon (explosive buckshot, user 21:39): one big shotgun boom 3.4 semitones down with the mortar's hollow
+    # thoomp and the bank's sub kick under it, then the pellets blowing up: 10 pops (the first 90 ms of the catalogue's
+    # small explosions, pitched up 1.35-1.9x so they read small, high-passed) scattered 70-330 ms after the shot, 15 dB
+    # and more under the boom (at 9 dB the crackle took the peak and the shot read as a whoosh), each quieter than the last. Three takes with their own crackle (not just a pitch shift).
+    boom = peaked(pitch(cut(load("shotgun_fire.wav"), 0.315, 1.25, fade_in=0.002, fade_out=0.3), 0.82))
+    thoomp = peaked(cut(load("mortar_generated.wav"), 0.487, 1.05, fade_in=0.002, fade_out=0.25))
+    kick = peaked(load("earshot/sub_kick.wav"))
+    pops = [peaked(cut(load(f"earshot/pop_{i}.wav"), 0.0, 0.09, fade_in=0.001, fade_out=0.03)) for i in range(3)]
+    for v in range(3):
+        rng = np.random.default_rng(60 + v)
+        crackle = []
+        for k, at in enumerate(np.sort(rng.uniform(0.07, 0.33, 10))):
+            p = highpass(pitch(pops[rng.integers(3)], rng.uniform(1.35, 1.9)), 900)
+            crackle.append((peaked(p), at, -15.0 - 0.6 * k + rng.uniform(-1.5, 1.5)))
+        flak = stack(0.95, (boom, 0, 0), (thoomp, 0, -6), (kick, 0, -4), *crackle)
+        write(f"flak/fire_{v}.ogg", level(finish(flak, 0.25), -17.5))
+
+    # Anti-Air (3.5 a second from four barrels, user 21:31), rebuilt 23:45 from the user's own take: the audio of a video
+    # the user generated of this turret firing ("udah pas suara tembakannya"; sfx/anti_air_turret_video.wav). One gain for
+    # the take (its first shot's opening 50 ms at -8 dB; near shots written 0.6 dB under finish()'s ceiling, which the sharp first shot overshoots in
+    # Vorbis: the loudest 50 ms of a shot at about -10.7 dBFS, as the Gun's). Its shots come 0.13 to 0.25 s
+    # apart, so each is cut just before the next one starts (the first three, the most isolated: z +3.6..+3.75 for "an
+    # anti-aircraft autocannon firing"), cleaned below 30 Hz, and given what the take's dry shots lack once cut: an outdoor
+    # tail (outdoor(), the shot's reflections off open ground, 9 dB under it), so it does not stop dead between shots.
+    video = scaled(load("anti_air_turret_video.wav"), 3.712, 3.762, -8.0)
+    for i, (t0, t1) in enumerate(((3.711, 3.948), (3.952, 4.154), (4.163, 4.340))):
+        shot = highpass(cut(video, t0, t1, fade_in=0.001, fade_out=0.03), 30)
+        out = finish(stack(0.75, (shot, 0, 0), (outdoor(shot, 0.7, 0.16, 3000, seed=i), 0.012, -9)), 0.15)
+        write(f"anti_air/fire_{i}.ogg", out * 10 ** (-0.6 / 20))
+    # Far away: two later shots of the take, darkened (2.4 kHz), each followed by the take's own roll across the field
+    # (the decay after the drone it shot down bursts at 7.6 s, from 7.66 s, past that burst's onset, 8 dB under the
+    # shot): the outdoor() tail read as a hum, a copied echo as synthetic (earshot p_real 0.25); this one reads as a
+    # distant cannon (z +3.8) and most real (p_real 0.6). 5 dB down: the loudest 50 ms about 4 dB under a near shot,
+    # as the Autocannon's and the Machine Gun's far tails.
+    for i, (t0, b0) in enumerate(((6.619, 7.66), (6.823, 7.72))):
+        shot = peaked(muffle(highpass(cut(video, t0, t0 + 0.14, fade_in=0.002, fade_out=0.04), 40), 2400))
+        roll = peaked(muffle(highpass(cut(video, b0, b0 + 1.64, fade_in=0.02, fade_out=0.5), 40), 2000))
+        write(f"anti_air/fire_tail_{i}.ogg", finish(stack(1.6, (shot, 0, 0), (roll, 0.03, -8)), 0.4) * 10 ** (-5.0 / 20))
+
+    # Blue Inferno (0.6.0 batch 2, Mk3 of the Flamethrower, spec 2026-11-22): the Flamethrower's own take, one gain for
+    # all of it (no level per cut; one trim). Ignite: its two bursts, 2.8 semitones down, 0.6 s each, not overlapping
+    # (earshot "a flamethrower roaring" z +3.2 / +3.6, p_real 0.55 / 0.69; a darkened body layer or the bank's sub kick
+    # under them read as synthetic, z +2.5..+2.9). Loop: the steady-roar texture 2.5 semitones down with the take itself
+    # darkened to 350 Hz 2 dB under it (a heavier roar: z +3.1 against the Mk1 loop's +2.5), looped seamlessly.
+    flame = scaled(load("flamethrower_generated.wav"), 1.2, 3.6, -16.0)
+    for i, t0 in enumerate((0.29, 6.09)):
+        burst = pitch(cut(flame, t0, t0 + 0.6, fade_in=0.002, fade_out=0.3), 0.85)
+        write(f"blue_inferno/ignite_{i}.ogg", finish(burst, 0.3) * 10 ** (6.5 / 20))
+    roar = pitch(texture(flame, ((1.2, 3.6), (6.4, 8.65)), 6.25), 0.865)
+    roar = roar + muffle(roar, 350) * 10 ** (-2 / 20)
+    roar = loop(roar, 0.25)
+    roar = highpass(roar - np.mean(roar), 20)  # no DC from the dark layer; the FFT filter is circular, so the seam holds
+    write("blue_inferno/loop.ogg", level(roar, -15.5, peak_cap=-3.0))
+
+    # Laser Scythe (0.6.0 batch 2, Mk3 of the Laser Rifle, spec 2026-11-22): the Laser Rifle's take (one gain), each of its
+    # two shots rebuilt as a sweep 2 semitones down: the discharge's first quarter second, then its pulsing body held on
+    # for the beam's one-second sweep (a never-repeating texture of it), then its own ring-out; the charge stays laser.charge.
+    laser = scaled(load("laser_rifle_generated.wav"), 3.05, 3.95, -14.5)
+    for i, (t0, body, ring) in enumerate(((3.025, (3.12, 3.85), (3.9, 4.95)), (7.937, (8.03, 8.75), (8.8, 10.0)))):
+        attack = cut(laser, t0, t0 + 0.28, fade_in=0.002, fade_out=0.06)
+        hold = cut(texture(laser, (body,), 1.15, grain=0.25, seed=11 + i), 0, fade_in=0.06, fade_out=0.12)  # 0.2: a comb ring (earshot)
+        tail = cut(laser, ring[0], ring[1], fade_in=0.08, fade_out=0.4)
+        sweep = stack(2.35, (attack, 0, 0), (hold, 0.2, -1), (tail, 1.25, 0))
+        write(f"laser_scythe/sweep_{i}.ogg", finish(pitch(sweep, 0.89), 0.4))
+    # Its charge: the Laser Rifle's second charge, 2 semitones down like the sweep, cut so it lasts the Scythe's 40 ticks
+    # and ends on the shot (the Rifle's 2.5 s ran half a second into the sweep; ClientTurret speeds it for other charges).
+    write("laser_scythe/charge.ogg", finish(pitch(cut(laser, 7.94 - 2.0 * 0.89, 7.94, fade_in=0.05, fade_out=0.02), 0.89), 0.02) * 10 ** (4 / 20))
+    executioner_sfx()
+    skyguard_sfx()
+
+
+def executioner_sfx():
+    """Executioner (0.6.0 batch 3, Mk3 of the Gun Turret, spec 2026-11-22): the Gun's own take, one gain for all of it.
+    Its shot: the whole Gun shot 3 semitones down (bigger, slower), the bank's sub punch under its peak for weight and the
+    take's reflections off open ground (outdoor()) 10 dB under it; three takes 2.6-3.4 semitones down, each its own
+    reflections; the loudest 50 ms as the Gun's (-10.7 dBFS). Far away: the Gun's distant tail the same 3 semitones down,
+    darker, about 4 dB under a near shot as the other 0.6.0 far tails. An execute hit (x3 on a wounded
+    target, heard on the target): the Railgun impact take's crack (its 4th impact, first 0.32 s) 2 semitones up so it
+    reads small and close, over the bank's sub kick: a short heavy thud, not an explosion."""
+    gun = scaled(load("gun_fire.wav"), 0.06, 0.11, -9.0)
+    sub = peaked(load("earshot/sub_punch.wav"))
+    for i, factor in enumerate((0.84, 0.82, 0.86)):
+        shot = cut(pitch(highpass(gun, 30), factor), 0.0, fade_in=0.001, fade_out=0.08)  # high-pass first: the FFT filter wraps the attack into the end
+        top = np.max(np.abs(shot))
+        peak_at = int(np.argmax(np.abs(shot))) / RATE
+        out = stack(1.1, (shot, 0, 0), (sub * top, max(0.0, peak_at - 0.057), -5), (outdoor(shot, 0.9, 0.18, 2800, seed=20 + i), 0.01, -10))
+        write(f"executioner/fire_{i}.ogg", finish(out, 0.2))
+    tail = scaled(load("rifle_gun_tail.wav"), 0.0, 0.05, -9.0)
+    for i, factor in enumerate((0.84, 0.81)):
+        far = muffle(pitch(cut(tail, 0.0, 1.0, fade_in=0.002, fade_out=0.15), factor), 2400)
+        write(f"executioner/fire_tail_{i}.ogg", finish(far, 0.15) * 10 ** (-3.0 / 20))
+    crack = peaked(pitch(cut(load("railgun_impact_generated.wav"), 7.597, 7.917, fade_in=0.001, fade_out=0.12), 1.12))
+    kick = peaked(load("earshot/sub_kick.wav"))
+    hit = stack(0.6, (crack, 0, 0), (kick, 0.004, -9))  # the kick at -3 read less like an impact (z +3.72 vs +3.89)
+    write("executioner/execute.ogg", level(finish(hit, 0.15, ring=0.16), -17.5) * 10 ** (-1.0 / 20))  # loudest 50 ms near the Railgun impact's
+
+
+def skyguard_sfx():
+    """Skyguard (0.6.0 batch 4, Mk3 of the Anti-Air, spec 2026-12-12): the Anti-Air's own take (the user's video audio,
+    sfx/anti_air_turret_video.wav), one gain for all of it, the same as the Anti-Air's. A near shot: one of the Anti-Air's
+    three cut shots 2 semitones down (a heavier cannon on a bigger mount), the bank's sub punch under its peak for the
+    weight, and the take's reflections off open ground (outdoor()) under it so it rolls out instead of stopping dead
+    between a pod's shots (2.5 a second each, up to three pods). Far away: the Anti-Air's two far shots with the take's
+    own roll after them, the shots 2 semitones down (the roll as it is). Three pods firing together play one shot (TurretFireEffects), so a
+    near shot is no louder than the Anti-Air's."""
+    video = scaled(load("anti_air_turret_video.wav"), 3.712, 3.762, -8.0)
+    sub = peaked(load("earshot/sub_punch.wav"))
+    down = 2 ** (-2 / 12)
+    for i, (t0, t1) in enumerate(((3.711, 3.948), (3.952, 4.154), (4.163, 4.340))):
+        shot = cut(pitch(highpass(cut(video, t0, t1, fade_in=0.001, fade_out=0.03), 30), down), 0.0, fade_in=0.001, fade_out=0.04)
+        top = np.max(np.abs(shot))
+        peak_at = int(np.argmax(np.abs(shot))) / RATE
+        out = stack(0.95, (shot, 0, 0), (sub * top, max(0.0, peak_at - 0.057), -6), (outdoor(shot, 0.8, 0.18, 2800, seed=30 + i), 0.012, -9))
+        write(f"skyguard/fire_{i}.ogg", finish(out, 0.2) * 10 ** (-2.2 / 20))  # the take's trim: no shot over -1.4 dBTP
+    for i, (t0, b0) in enumerate(((6.619, 7.66), (6.823, 7.72))):
+        shot = peaked(muffle(highpass(cut(video, t0, t0 + 0.14, fade_in=0.002, fade_out=0.04), 40), 2400))
+        roll = peaked(muffle(highpass(cut(video, b0, b0 + 1.64, fade_in=0.02, fade_out=0.5), 40), 2000))
+        # Only the shot goes down: the roll pitched with it read as a rising whip (earshot sfx check) and less real.
+        write(f"skyguard/fire_tail_{i}.ogg", finish(stack(1.7, (pitch(shot, down), 0, 0), (roll, 0.035, -8)), 0.4) * 10 ** (-5.0 / 20))
+
+
+def outdoor(x, seconds, decay, hz, seed):
+    """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
+    rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    ir = muffle(np.random.default_rng(seed).standard_normal(len(t)) * np.exp(-t / decay), hz)
+    n = len(x) + len(ir)
+    y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)
+    return y * np.sqrt(np.sum(x ** 2) / max(np.sum(y ** 2), 1e-12))
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "hybrid":
+    hybrid_060()
+    sys.exit()
+
+
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--sheet":
     sheet(sys.argv[2], [float(m) for m in sys.argv[3:]])
     sys.exit()
@@ -444,3 +646,5 @@ if __name__ == "__main__":
         write(f"hive/drone_shot_{i}.ogg", limit(cut(shots, t0, t0 + 0.085, fade_in=0.002, fade_out=0.015)))
     for i, (name, t0) in enumerate((("hive_drone_kamikaze_1.wav", 0.01), ("hive_drone_kamikaze_2.wav", 0.03))):
         write(f"hive/drone_kamikaze_{i}.ogg", take(name, t0, 1.85, -14.5, fade_out=0.5))
+
+    hybrid_060()

@@ -26,9 +26,16 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> GUN_FIRE = register("gun.fire");
     public static final RegistryObject<SoundEvent> GUN_FIRE_TAIL = register("gun.fire_tail");
     public static final RegistryObject<SoundEvent> GUN_LOCK = register("gun.lock");
+    /** Executioner (0.6.0): its shot (near / far) and the heavy thud of an execute hit. */
+    public static final RegistryObject<SoundEvent> EXECUTIONER_FIRE = register("executioner.fire");
+    public static final RegistryObject<SoundEvent> EXECUTIONER_FIRE_TAIL = register("executioner.fire_tail");
+    public static final RegistryObject<SoundEvent> EXECUTIONER_EXECUTE = register("executioner.execute");
 
     public static final RegistryObject<SoundEvent> MACHINE_GUN_FIRE = register("machine_gun.fire");
     public static final RegistryObject<SoundEvent> MACHINE_GUN_FIRE_TAIL = register("machine_gun.fire_tail");
+    /** Autocannon (0.6.0); until the user's own takes arrive, sounds.json plays the Machine Gun's lower and louder. */
+    public static final RegistryObject<SoundEvent> AUTOCANNON_FIRE = register("autocannon.fire");
+    public static final RegistryObject<SoundEvent> AUTOCANNON_FIRE_TAIL = register("autocannon.fire_tail");
     public static final RegistryObject<SoundEvent> MACHINE_GUN_SPIN_UP = register("machine_gun.spin_up");
     public static final RegistryObject<SoundEvent> MACHINE_GUN_SPIN_DOWN = register("machine_gun.spin_down");
     public static final RegistryObject<SoundEvent> MACHINE_GUN_SPIN_LOOP = register("machine_gun.spin_loop");
@@ -81,9 +88,13 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> LASER_CHARGE = register("laser.charge");
     public static final RegistryObject<SoundEvent> LASER_FIRE = register("laser.fire");
     public static final RegistryObject<SoundEvent> LASER_FIRE_TAIL = register("laser.fire_tail");
+    public static final RegistryObject<SoundEvent> LASER_SCYTHE_SWEEP = register("laser_scythe.sweep");
+    public static final RegistryObject<SoundEvent> LASER_SCYTHE_CHARGE = register("laser_scythe.charge");
 
     public static final RegistryObject<SoundEvent> FLAMETHROWER_IGNITE = register("flamethrower.ignite");
     public static final RegistryObject<SoundEvent> FLAMETHROWER_LOOP = register("flamethrower.loop");
+    public static final RegistryObject<SoundEvent> BLUE_INFERNO_IGNITE = register("blue_inferno.ignite");
+    public static final RegistryObject<SoundEvent> BLUE_INFERNO_LOOP = register("blue_inferno.loop");
     public static final RegistryObject<SoundEvent> BURNING = register("flamethrower.burning");
 
     public static final RegistryObject<SoundEvent> WORKSTATION_LOOP = register("workstation.loop");
@@ -95,6 +106,13 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> SHOTGUN_FIRE_TAIL = register("shotgun.fire_tail");
     public static final RegistryObject<SoundEvent> SHOTGUN_PUMP = register("shotgun.pump");
     public static final RegistryObject<SoundEvent> SHOTGUN_SHELL = register("shotgun.shell");
+    /** Flak Cannon (0.6.0); until the user's own takes arrive, sounds.json plays the Shotgun's shot, lower. */
+    public static final RegistryObject<SoundEvent> FLAK_FIRE = register("flak.fire");
+    /** Anti-Air Turret (0.6.0); until the user's own takes arrive, sounds.json plays the Gun's shot, lower. */
+    public static final RegistryObject<SoundEvent> ANTI_AIR_FIRE = register("anti_air.fire");
+    public static final RegistryObject<SoundEvent> ANTI_AIR_FIRE_TAIL = register("anti_air.fire_tail");
+    public static final RegistryObject<SoundEvent> SKYGUARD_FIRE = register("skyguard.fire");
+    public static final RegistryObject<SoundEvent> SKYGUARD_FIRE_TAIL = register("skyguard.fire_tail");
 
     // Early game (PLAN "Turret early game"): no hum, no hit sounds (user decision).
     public static final RegistryObject<SoundEvent> COBBLESTONE_FIRE = register("cobblestone.fire");

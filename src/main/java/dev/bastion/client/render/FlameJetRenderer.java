@@ -23,7 +23,8 @@ import java.util.List;
  * The Flamethrower's jet: while a turret fires, a continuous tongue of fire leaves the nozzle (muzzle_0) along the
  * barrel (from muzzle_1), widening and wavering as it goes, its fire texture streaming outward. It keeps the first
  * blocks of the stream solid where particles alone leave gaps; FLAME_STREAM particles give the volume further out.
- * Three layers: an orange body and a yellow inner flame (alpha-blended, so they hold up in daylight) and a hot core.
+ * Three layers: an orange body and a yellow inner flame (alpha-blended, so they hold up in daylight) and a hot core (the
+ * Blue Inferno: blue, pale blue, near white: palette()). Length follows the range, width the cone.
  */
 public final class FlameJetRenderer {
     private static final ResourceLocation TEXTURE = Bastion.id("textures/vfx/flame_jet.png");
@@ -41,24 +42,25 @@ public final class FlameJetRenderer {
             if (client.muzzles[0] == null || client.muzzles[1] == null) continue;
             if (!(level.getBlockEntity(client.pos) instanceof TurretBaseBlockEntity turret)) continue;
             WeaponData data = turret.inventory().weaponData();
-            if (data == null || !data.type().equals(BastionWeaponTypes.FLAMETHROWER.getId())) continue;
+            if (data == null || !BastionWeaponTypes.flame(data.type())) continue;
             // Full while pulses keep coming (every 2 ticks), grows over the first pulses, dies out quickly after the last.
             float on = Mth.clamp(1 - (time - client.lastShotTick - 2) / 3f, 0, 1) * Math.min(1f, client.streak / 3f);
             if (on <= 0) continue;
             Vec3 nozzle = client.muzzles[0], dir = nozzle.subtract(client.muzzles[1]);
             if (dir.lengthSqr() < 1e-6) continue;
-            jets.add(new Jet(nozzle, dir.normalize(), data.range() * REACH * on, on, client.pos.asLong()));
+            float width = data.params().getOrDefault("cone_angle", 16f) / 16f; // a wider cone (Mk2, Mk3) widens the jet
+            jets.add(new Jet(nozzle, dir.normalize(), data.range() * REACH * on, width, on, client.pos.asLong(), palette(data.shotColor() & 0xFFFFFF)));
         }
         if (jets.isEmpty()) return;
         Matrix4f pose = poseStack.last().pose();
         Vec3 cam = camera.getPosition();
         VertexConsumer fire = buffers.getBuffer(BastionRenderTypes.translucentGlow(TEXTURE));
         for (Jet jet : jets) {
-            layer(fire, pose, cam, jet, time, jet.length, 0.3f, 1.8f, 0xFF7A1E, 0.8f, 0.30f, 0);
-            layer(fire, pose, cam, jet, time, jet.length * 0.8f, 0.2f, 1.05f, 0xFFC266, 0.85f, 0.42f, 0.37f);
+            layer(fire, pose, cam, jet, time, jet.length, 0.3f, 1.8f, jet.palette[0], 0.8f, 0.30f, 0);
+            layer(fire, pose, cam, jet, time, jet.length * 0.8f, 0.2f, 1.05f, jet.palette[1], 0.85f, 0.42f, 0.37f);
         }
         VertexConsumer core = buffers.getBuffer(BastionRenderTypes.additiveGlow(TEXTURE));
-        for (Jet jet : jets) layer(core, pose, cam, jet, time, jet.length * 0.55f, 0.13f, 0.5f, 0xFFF2C8, 0.7f, 0.55f, 0.71f);
+        for (Jet jet : jets) layer(core, pose, cam, jet, time, jet.length * 0.55f, 0.13f, 0.5f, jet.palette[2], 0.7f, 0.55f, 0.71f);
     }
 
     /**
@@ -79,7 +81,7 @@ public final class FlameJetRenderer {
             points[i] = jet.nozzle.add(jet.dir.scale(length * f))
                     .add(u.scale(wob * Mth.sin(time * 0.9f + f * 7 + wobbleSeed)))
                     .add(w.scale(wob * Mth.sin(time * 1.1f + f * 5 + wobbleSeed * 2)));
-            widths[i] = Mth.lerp((float) Math.sqrt(f), w0, w1) * (0.9f + 0.1f * Mth.sin(time * 2.3f + f * 11 + phase));
+            widths[i] = Mth.lerp((float) Math.sqrt(f), w0, w1) * jet.width * (0.9f + 0.1f * Mth.sin(time * 2.3f + f * 11 + phase));
         }
         for (int i = 0; i < SEGMENTS; i++) {
             float f0 = (float) i / SEGMENTS, f1 = (float) (i + 1) / SEGMENTS;
@@ -110,6 +112,20 @@ public final class FlameJetRenderer {
                 .uv(u, v).uv2(LightTexture.FULL_BRIGHT).endVertex();
     }
 
-    private record Jet(Vec3 nozzle, Vec3 dir, float length, float on, long seed) {
+    /**
+     * The jet's body, inner flame and core (RGB): Bastion fire orange keeps its own yellow and cream; another fire (the
+     * Blue Inferno's blue) runs from its colour to 45% and 80% white.
+     */
+    private static int[] palette(int rgb) {
+        if (rgb == 0xFF7A1E) return new int[]{0xFF7A1E, 0xFFC266, 0xFFF2C8};
+        return new int[]{rgb, toWhite(rgb, 0.45f), toWhite(rgb, 0.8f)};
+    }
+
+    private static int toWhite(int rgb, float t) {
+        int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
+        return Math.round(r + (255 - r) * t) << 16 | Math.round(g + (255 - g) * t) << 8 | Math.round(b + (255 - b) * t);
+    }
+
+    private record Jet(Vec3 nozzle, Vec3 dir, float length, float width, float on, long seed, int[] palette) {
     }
 }

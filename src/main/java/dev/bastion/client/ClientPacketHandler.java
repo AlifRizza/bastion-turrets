@@ -78,7 +78,14 @@ public final class ClientPacketHandler {
     }
 
     public static void burn(BurnSync message) {
-        BurnEffects.set(message.entityId(), message.ticks());
+        BurnEffects.set(message.entityId(), message.ticks(), message.color());
+    }
+
+    /** The Skyguard's pod aim: ClientTurret eases its pods to it, WeaponModel turns them. */
+    public static void pods(dev.bastion.network.PodSync message) {
+        ClientTurret client = ClientTurret.of(message.pos());
+        client.podYawTarget = message.yaw();
+        client.podPitchTarget = message.pitch();
     }
 
     public static void rack(RackSync message) {
@@ -98,6 +105,12 @@ public final class ClientPacketHandler {
         Vec3 at = event.pos();
         if (event.kind() == TurretImpactEvent.FIRE_PATCH) {
             MortarEffects.firePatch(level, at, event.source(), Math.round(event.scale() * 20));
+            return;
+        }
+        if (event.kind() == TurretImpactEvent.EXECUTE) { // an Executioner hit at x3: red burst and a heavy thud on the target
+            VfxManager.play(VfxPresets.EXECUTE_IMPACT, at, new Vec3(0, 1, 0), VfxParams.of().color(VfxPresets.EXECUTE_RED).seed(at.hashCode()));
+            level.playLocalSound(at.x, at.y, at.z, BastionSounds.EXECUTIONER_EXECUTE.get(), SoundSource.HOSTILE, 1.2f,
+                    0.95f + level.random.nextFloat() * 0.1f, false);
             return;
         }
         if (event.kind() == TurretImpactEvent.DRONE_SHOT || event.kind() == TurretImpactEvent.DRONE_KAMIKAZE) {

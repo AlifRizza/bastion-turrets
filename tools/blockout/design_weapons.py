@@ -1,6 +1,7 @@
 """Weapon modules v2 (~1 block): shared yoke + per-weapon receiver and barrels. PLAN 6.2 bone names.
 Origin = top of the base's turntable (weapon_mount), +Y = mount axis, barrels point north (-Z). Units px."""
 import math
+import os
 import sys
 from kit import Kit, GEO, TAN22
 
@@ -50,6 +51,17 @@ def gun(path):
     k.bone("bore", "barrel_0", pivot=(0, P, -25.2), cubes=[k.box("bore", -0.8, P - 0.8, -25.25, 0.8, P + 0.8, -25.15)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -25.4))
     k.bone("eject_0", "body", pivot=(4.9, P + 0.5, 0.5))
+    # Mk2 (0.6.0 batch 3): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays,
+    # inside the yoke arms (|x| < 4.9), each face at least 0.1 px off the Mk1's. Cheek plates either side of the shroud on
+    # the receiver's front, a second magazine on top beside the scope (a taller silhouette; 0.2 px short of the right vent,
+    # which opens in the clips), a second sleeve on the barrel ahead of the collar, and hazard bands round the receiver's
+    # back and the magazine.
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2cheek", -4.0, 4.0, -6.6, -2.4, 10.0, -6.1), k.box("mk2cheek", 2.4, 4.0, -6.6, 4.0, 10.0, -6.1)])
+    k.bone("mk2_mag", "body", pivot=(0, P, 0), cubes=[k.box("mk2mag", 0.6, 11.7, -3.6, 3.2, 13.6, 1.0)])
+    k.bone("mk2_shroud", "barrel_0", pivot=(0, P, -20.0), cubes=[k.box("mk2sleeve", -1.6, P - 1.6, -22.6, 1.6, P + 1.6, -18.4)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -3.5, 4.1, 6.4, 3.5, 9.9, 7.4),
+                                                       k.box("mk2band2", 0.5, 12.3, -1.6, 3.3, 13.0, -0.6)])
     k.write("gun_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 
@@ -90,6 +102,16 @@ def machine_gun(path):
         a = math.radians(60 * (i + 1) - 30)
         k.bone(f"muzzle_{i}", "barrel_cluster", pivot=(round(1.9 * math.cos(a), 4), round(P + 1.9 * math.sin(a), 4), -24.2))
     k.bone("eject_0", "body", pivot=(4.9, P - 1.0, 0.5))
+    # Mk2 (0.6.0): bones named mk2_* show only on the Mk2 module (WeaponModel). Added last so the Mk1's UV layout stays.
+    # Kept inside the yoke arms (|x| < 4.9): cheek plates either side of the barrel collar on the receiver's front, a
+    # plate on the receiver beside the scope, a second ammo box stacked on the first (a taller silhouette), and a
+    # hazard-striped rank band round each box.
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2cheek", -4.4, 3.4, -5.5, -3.5, 10.6, -5.0), k.box("mk2cheek", 3.5, 3.4, -5.5, 4.4, 10.6, -5.0),
+        k.box("mk2top", -1.0, 11.8, -4.2, 3.6, 12.6, -0.8)])
+    k.bone("mk2_ammo", "body", pivot=(0, P, 0), cubes=[k.box("mk2box", -3.0, 15.6, 0.4, 3.4, 17.8, 5.0)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2band", -3.1, 11.9, 3.5, 3.5, 14.9, 4.7), k.box("mk2band2", -3.1, 16.2, 0.3, 3.5, 17.0, 5.1)])
     k.write("machine_gun_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 
@@ -124,6 +146,14 @@ def shotgun(path):
         k.box("pumpgrip", -3.1, P - 2.2, -11.8, 3.1, P - 1.0, -11.0)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P + 0.4, -21.6))
     k.bone("eject_0", "body", pivot=(4.95, P - 0.6, 1.0))
+    # Mk2 (0.6.0), shown only on the Mk2 module: a heat shield over the barrels, a shell carrier on the stock's left side,
+    # a rank band round the stock's end (all inside the yoke arms). Added last so the Mk1's UV layout stays.
+    k.bone("mk2_heatshield", "barrel_0", pivot=(0, P + 0.4, -5.0), cubes=[
+        k.box("mk2shield", -3.0, P + 2.0, -18.0, 3.0, P + 2.4, -7.0),
+        k.box("mk2skirt", -3.0, P + 0.4, -18.0, -2.8, P + 2.0, -7.0), k.box("mk2skirt", 2.8, P + 0.4, -18.0, 3.0, P + 2.0, -7.0)])
+    k.bone("mk2_shells", "body", pivot=(0, P, 0), cubes=[k.box("mk2carrier", -3.5, 4.8, 6.1, -3.0, 8.6, 7.1)] + [
+        k.box("mk2shell", -3.9, y, 6.2, -3.5, y + 0.6, 7.0) for y in (5.0, 5.9, 6.8, 7.7)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -3.1, 4.3, 7.3, 3.1, 9.1, 7.9)])
     k.write("shotgun_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 
@@ -311,6 +341,16 @@ def flamethrower(path):
     k.bone("glow_lens", "sensor", pivot=(-2.6, 11.5, -4.7), cubes=[k.box("lens", -3.2, 11.0, -4.7, -2.0, 12.0, -4.6)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -20.0))
     k.bone("muzzle_1", "barrel_0", pivot=(0, P, -16.0))
+    # Mk2 (0.6.0 batch 2): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout
+    # stays, inside the yoke arms (|x| < 4.9), each face at least 0.1 px off the Mk1's. A heat shield over the finned
+    # tube, cheek plates either side of the tube on the receiver's front, a third canister on top of the two tanks, and a
+    # hazard band round it. Cheeks at z -5.5, not -5.6: pitched to 90 their front would lie on the yoke plate's
+    # underside (y 1.4), as the Machine Gun's did.
+    k.bone("mk2_heatshield", "barrel_0", pivot=(0, P, -10.0), cubes=[k.box("mk2shield", -2.2, P + 2.6, -15.4, 2.2, P + 3.1, -6.4)])
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2cheek", -3.9, 3.8, -5.5, -2.2, 9.8, -5.1), k.box("mk2cheek", 2.2, 3.8, -5.5, 3.9, 9.8, -5.1)])
+    k.bone("mk2_tank", "body", pivot=(0, P, 0), cubes=[k.box("mk2can", -1.2, 14.9, -1.0, 1.2, 16.5, 5.0)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -1.3, 15.0, 2.0, 1.3, 16.6, 2.6)])
     k.write("flamethrower_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 
@@ -346,6 +386,13 @@ def laser_rifle(path):
     k.bone("emitter", "barrel_0", pivot=(0, P, -24.0), cubes=[k.box("emhousing", -1.5, P - 1.5, -26.0, 1.5, P + 1.5, -24.0)] + prongs)
     k.bone("glow_emitter", "emitter", pivot=(0, P, -26.4), cubes=[k.box("crystal", -0.7, P - 0.7, -26.8, 0.7, P + 0.7, -26.0)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -27.6))
+    # Mk2 (0.6.0 batch 2): mk2_* bones show only on the Mk2 module; added last, inside the yoke arms, faces 0.1 px off
+    # the Mk1's. Heat-sink fins on the capacitor, an armoured sleeve between the shroud and the first focus ring, and a
+    # hazard band round the stock.
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2fin", -2.0, 12.4, z, 2.0, 13.6, z + 0.4) for z in (-3.2, -1.6, 0.0, 1.6)])
+    k.bone("mk2_shroud", "barrel_0", pivot=(0, P, -13.0), cubes=[k.box("mk2sleeve", -1.5, P - 1.5, -13.8, 1.5, P + 1.5, -12.1)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -2.5, 4.5, 7.2, 2.5, 9.1, 7.8)])
     k.write("laser_rifle_turret", path, bounds=(4, 2.5), offset=(0, 0.5, 0))
 
 
@@ -1255,10 +1302,375 @@ def arrow_launcher(path):
     k.write("arrow_launcher", path, bounds=(3.5, 2.5), offset=(0, 0.5, 0))
 
 
+LS_P = 13.0  # Laser Scythe axle height above the Large Base mount -> pivot_height 0.8125
+
+
+def laser_scythe(path):
+    """Laser Scythe (0.6.0, Mk3 of the Laser Rifle) for the Large Turret Base: a long beam lance on a wide gimbal. A pedestal
+    and two arms hold the axle; a capacitor receiver with cooling fins on its flanks and a glowing capacitor bank on top
+    carries a long barrel through four big focusing rings (focus_rings: the client spins them up while it charges, as on
+    the Laser Rifle) to a large lens between four prongs (emitter), where the light gathers (muzzle_0). The barrel clears
+    the base's edge from -30 to 90 degrees."""
+    k = Kit(256)
+    P = LS_P
+    k.bone("root")
+    cubes = k.octagon("turn", 12, 0, 1.6) + k.chamfer("pedestal", 9, 2.5, 1.6, 5.0)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 8.0, side * 10.6))
+        r0, r1 = sorted((side * 10.6, side * 11.4))
+        cubes += [k.box("arm", x0, 5.0, -4.0, x1, P + 2.0, 4.0), k.box("armcap", x0, P + 2.0, -3.0, x1, P + 3.4, 3.0),
+                  k.box("armrib", r0, 5.6, -2.0, r1, P - 1.0, 2.0)]
+    k.bone("yaw_pivot", "root", cubes=cubes)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -8.0, 8.0, 3.0))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("rcv", -5.5, P - 4.5, -8.0, 5.5, P + 4.5, 5.0), k.box("rcvtop", -4.5, P + 4.5, -7.0, 4.5, P + 5.2, 4.0)])
+    fins = [k.box("fin", sx0, P - 3.2, z, sx1, P + 3.2, z + 0.6) for z in (-6.0, -3.0, 0.0, 3.0)
+            for sx0, sx1 in ((-7.4, -5.6), (5.6, 7.4))]
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=fins + [k.box("capbank", -3.5, P + 5.3, -6.0, 3.5, P + 7.0, 3.0)])
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("capglow", -2.8, P + 7.0, -5.2, 2.8, P + 7.1, 2.2),
+        k.box("gstrip", -5.6, P + 3.6, -7.4, -5.5, P + 4.2, 4.4), k.box("gstrip", 5.5, P + 3.6, -7.4, 5.6, P + 4.2, 4.4)])
+    k.bone("vent_l", "body", pivot=(-5.55, P - 2.0, 2.0), cubes=[k.box("vent", -5.6, P - 3.6, 0.8, -5.5, P - 0.4, 4.4)])
+    k.bone("vent_r", "body", pivot=(5.55, P - 2.0, 2.0), cubes=[k.box("vent", 5.5, P - 3.6, 0.8, 5.6, P - 0.4, 4.4)])
+    k.bone("sensor", "body", pivot=(-4.0, P + 5.2, -6.0), cubes=[k.box("scope", -5.2, P + 5.2, -7.6, -3.8, P + 6.6, -4.4)])
+    k.bone("glow_lens", "sensor", pivot=(-4.5, P + 5.9, -7.65), cubes=[k.box("lens", -5.0, P + 5.5, -7.7, -4.0, P + 6.3, -7.6)])
+    k.bone("barrel_0", "body", pivot=(0, P, -8.0), cubes=k.rod_z("lbarrel", 0, P, -36.0, -8.0, 3.2) + [
+        k.box("shroud", -2.4, P - 2.4, -14.0, 2.4, P + 2.4, -8.0)])
+    rings, glow = [], []
+    for z in (-18.0, -22.5, -27.0, -31.5):
+        rings += [k.box("ring", -3.4, P - 3.4, z - 1.0, 3.4, P + 3.4, z), k.box("ringfin", -4.0, P - 0.5, z - 0.9, 4.0, P + 0.5, z - 0.1)]
+        glow.append(k.box("focusglow", -2.7, P - 2.7, z, 2.7, P + 2.7, z + 0.6))
+    k.bone("focus_rings", "barrel_0", pivot=(0, P, -24.75), cubes=rings)
+    k.bone("glow_focus", "focus_rings", pivot=(0, P, -24.75), cubes=glow)
+    prongs = [k.box("prong", sx * 2.1 - 0.35, P + sy * 2.1 - 0.35, -40.2, sx * 2.1 + 0.35, P + sy * 2.1 + 0.35, -38.0)
+              for sx in (-1, 1) for sy in (-1, 1)]
+    k.bone("emitter", "barrel_0", pivot=(0, P, -36.0), cubes=[k.box("emhousing", -2.6, P - 2.6, -38.0, 2.6, P + 2.6, -36.0)] + prongs)
+    k.bone("glow_emitter", "emitter", pivot=(0, P, -38.6), cubes=[k.box("crystal", -1.4, P - 1.4, -39.6, 1.4, P + 1.4, -38.0)])
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, -41.0))
+    k.write("laser_scythe_turret", path, bounds=(5.5, 3.5), offset=(0, 1, 0))
+
+
+BI_P = 13.0  # Blue Inferno axle height above the Large Base mount -> pivot_height 0.8125
+
+
+EX_P = 13.0  # Executioner axle height above the Large Base mount -> pivot_height 0.8125
+
+
+def executioner(path):
+    """Executioner (0.6.0, Mk3 of the Gun Turret) for the Large Turret Base: a heavy marksman cannon on a yoke. A pedestal
+    and two tall arms hold the axle; a long armoured receiver with side plates and glow strips carries one long thick
+    barrel with two glowing cooling rings (glow_barrel), a collar and a big two-fin muzzle brake with a dark bore; a long
+    scope sits on top (sensor, its lens glow_lens) as the Gun's, the casing port on the right (eject_0). Bone names are the
+    Gun's, so its clips and parts read the same. The receiver ends 6 px behind the axle and its chin 9 px ahead, so the gun
+    clears the pedestal (top 5 px) from -15 to 90 degrees."""
+    k = Kit(256)
+    P = EX_P
+    k.bone("root")
+    cubes = k.octagon("turn", 12, 0, 1.6) + k.chamfer("pedestal", 9, 2.5, 1.6, 5.0)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 7.0, side * 9.6))
+        r0, r1 = sorted((side * 9.6, side * 10.4))
+        cubes += [k.box("arm", x0, 5.0, -4.0, x1, P + 2.0, 4.0), k.box("armcap", x0, P + 2.0, -3.0, x1, P + 3.4, 3.0),
+                  k.box("armrib", r0, 5.6, -2.0, r1, P - 1.0, 2.0)]
+    k.bone("yaw_pivot", "root", cubes=cubes)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -10.0, 10.0, 3.0))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("rcv", -5.0, P - 4.5, -9.0, 5.0, P + 4.5, 6.0), k.box("rcvtop", -4.0, P + 4.5, -8.0, 4.0, P + 5.5, 5.0)])
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=[
+        k.box("sideplate", -6.0, P - 3.5, -8.0, -5.0, P + 3.8, 4.5), k.box("sideplate", 5.0, P - 3.5, -8.0, 6.0, P + 3.8, 4.5),
+        k.box("chin", -3.5, P - 5.5, -9.0, 3.5, P - 4.5, -2.0)])
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("gstrip", -6.1, P + 1.6, -7.0, -6.0, P + 2.4, 3.5), k.box("gstrip", 6.0, P + 1.6, -7.0, 6.1, P + 2.4, 3.5)])
+    k.bone("vent_l", "body", pivot=(-2.0, P + 5.5, 4.5), cubes=[k.box("vent", -3.6, P + 5.5, 0.5, -0.6, P + 6.1, 4.5)])
+    k.bone("vent_r", "body", pivot=(2.0, P + 5.5, 4.5), cubes=[k.box("vent", 0.6, P + 5.5, 0.5, 3.6, P + 6.1, 4.5)])
+    k.bone("sensor", "body", pivot=(0, P + 7.0, -3.0), cubes=[
+        k.box("scopemount", -1.0, P + 5.5, -4.0, 1.0, P + 6.5, 0.0), k.box("scope", -1.6, P + 6.5, -10.0, 1.6, P + 9.3, 2.0),
+        k.box("scopehood", -1.9, P + 6.2, -11.6, 1.9, P + 9.6, -10.0)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 7.9, -11.65), cubes=[k.box("lens", -1.2, P + 6.7, -11.7, 1.2, P + 9.1, -11.6)])
+    barrel = k.rod_z("xbarrel", 0, P, -38.0, -9.0, 4.4) + [
+        k.box("shroud", -3.3, P - 3.3, -16.0, 3.3, P + 3.3, -9.0),
+        k.box("collar", -2.8, P - 2.8, -30.0, 2.8, P + 2.8, -28.6)]
+    k.bone("barrel_0", "body", pivot=(0, P, -9.0), cubes=barrel)
+    k.bone("glow_barrel", "barrel_0", pivot=(0, P, -19.0), cubes=[
+        k.box("gring", -2.6, P - 2.6, -18.6, 2.6, P + 2.6, -17.8), k.box("gring", -2.6, P - 2.6, -22.2, 2.6, P + 2.6, -21.4)])
+    k.bone("muzzle_brake", "barrel_0", pivot=(0, P, -38.0), cubes=[
+        k.box("brake", -3.1, P - 2.6, -42.0, 3.1, P + 2.6, -37.8),
+        k.box("brakefin", -3.8, P - 0.7, -41.6, 3.8, P + 0.7, -40.6), k.box("brakefin", -3.8, P - 0.7, -39.4, 3.8, P + 0.7, -38.4)])
+    k.bone("bore", "barrel_0", pivot=(0, P, -42.0), cubes=[k.box("bore", -1.5, P - 1.5, -42.05, 1.5, P + 1.5, -41.95)])
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, -42.2))
+    k.bone("eject_0", "body", pivot=(6.0, P + 0.5, 0.0))
+    k.write("executioner_turret", path, bounds=(5.5, 3.5), offset=(0, 1, 0))
+
+
+def blue_inferno(path):
+    """Blue Inferno (0.6.0, Mk3 of the Flamethrower) for the Large Turret Base: the Flamethrower grown up. A pedestal and two
+    arms hold the axle; a short receiver with heat plates on its flanks carries two big fuel tanks on its back (blue
+    bands), a feed pipe into the breech, a finned flame tube under a heat shield, and a wide nozzle with a glowing guide
+    either side of its mouth and an igniter under it. muzzle_0 = the nozzle mouth, muzzle_1 = down the bore (the jet's
+    axis, FlameJetRenderer). The receiver stays short behind the axle so the tanks clear the pedestal from -20 to 60.
+    Straps run over the tanks' tops and the glow strips sit above the axle line: in the deploy animation (body scaled 0.9,
+    tanks raised, barrel drawn back 3 px) no face then lies on another."""
+    k = Kit(256)
+    P = BI_P
+    k.bone("root")
+    cubes = k.octagon("turn", 12, 0, 1.6) + k.chamfer("pedestal", 9, 2.5, 1.6, 5.0)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 8.0, side * 10.6))
+        r0, r1 = sorted((side * 10.6, side * 11.4))
+        cubes += [k.box("arm", x0, 5.0, -4.0, x1, P + 2.0, 4.0), k.box("armcap", x0, P + 2.0, -3.0, x1, P + 3.4, 3.0),
+                  k.box("armrib", r0, 5.6, -2.0, r1, P - 1.0, 2.0)]
+    k.bone("yaw_pivot", "root", cubes=cubes)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -8.0, 8.0, 3.0))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("rcv", -6.0, P - 4.5, -6.0, 6.0, P + 4.5, 5.0), k.box("rcvtop", -5.0, P + 4.5, -5.0, 5.0, P + 5.2, 4.0)])
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=[
+        k.box("heatplate", -7.0, P - 3.6, -5.0, -6.1, P + 3.6, 4.0), k.box("heatplate", 6.1, P - 3.6, -5.0, 7.0, P + 3.6, 4.0),
+        k.box("strap", -5.6, P + 5.3, -0.2, 5.6, P + 10.8, 0.8), k.box("strap", -5.6, P + 5.3, 5.2, 5.6, P + 10.8, 6.2)])
+    tanks = []
+    for x in (-2.8, 2.8):
+        tanks += k.rod_z("tank", x, P + 7.8, -2.4, 8.4, 5.0)
+        tanks += [k.box("tankcap", x - 1.6, P + 6.2, 8.4, x + 1.6, P + 9.4, 9.4), k.box("valve", x - 0.6, P + 10.4, -1.8, x + 0.6, P + 11.4, -0.6)]
+    k.bone("tanks", "body", pivot=(0, P + 7.8, 3.0), cubes=tanks)
+    k.bone("glow_tanks", "tanks", pivot=(0, P + 7.8, 3.0), cubes=[c for x in (-2.8, 2.8) for c in k.rod_z("tankband", x, P + 7.8, 2.6, 3.4, 5.2)])
+    k.bone("feed", "body", pivot=(0, P + 5.0, -5.4), cubes=[k.box("pipe", -0.9, P + 5.2, -5.8, 0.9, P + 7.4, -3.8),
+                                                         k.box("pipe2", -0.9, P + 4.4, -7.6, 0.9, P + 6.0, -5.8)])
+    tube = k.rod_z("ftube", 0, P, -24.0, -6.0, 5.0)
+    tube += [k.box("fin", -3.4, P - 3.4, z - 0.6, 3.4, P + 3.4, z) for z in (-10.0, -13.0, -16.0, -19.0)]
+    k.bone("barrel_0", "body", pivot=(0, P, -6.0), cubes=tube)
+    k.bone("heatshield", "barrel_0", pivot=(0, P + 3.8, -15.0), cubes=[k.box("hshield", -3.2, P + 3.5, -22.0, 3.2, P + 4.1, -8.0)])
+    k.bone("glow_barrel", "barrel_0", pivot=(0, P, -22.6), cubes=[k.box("gring", -2.9, P - 2.9, -22.9, 2.9, P + 2.9, -22.3)])
+    k.bone("nozzle", "barrel_0", pivot=(0, P, -24.0), cubes=[
+        k.box("nzl", -3.6, P - 2.4, -28.0, 3.6, P + 2.4, -24.0), k.box("nzllip", -4.2, P - 3.0, -29.2, 4.2, P + 3.0, -28.0)])
+    k.bone("bore", "nozzle", pivot=(0, P, -29.2), cubes=[k.box("bore", -3.0, P - 1.8, -29.25, 3.0, P + 1.8, -29.15)])
+    k.bone("glow_guides", "nozzle", pivot=(0, P, -28.6), cubes=[
+        k.box("guide", -4.6, P - 2.2, -29.0, -4.3, P + 2.2, -25.0), k.box("guide", 4.3, P - 2.2, -29.0, 4.6, P + 2.2, -25.0)])
+    k.bone("igniter", "barrel_0", pivot=(0, P - 3.4, -20.0), cubes=[k.box("ign", -0.5, P - 3.9, -29.0, 0.5, P - 3.1, -20.5)])
+    k.bone("glow_igniter", "igniter", pivot=(0, P - 3.5, -29.4), cubes=[k.box("igntip", -0.65, P - 4.05, -29.6, 0.65, P - 2.95, -29.0)])
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("gstrip", -7.1, P + 1.9, -4.4, -7.0, P + 2.5, 3.4), k.box("gstrip", 7.0, P + 1.9, -4.4, 7.1, P + 2.5, 3.4)])
+    k.bone("vent_l", "body", pivot=(-6.05, P - 2.0, 2.2), cubes=[k.box("vent", -6.1, P - 3.4, 0.8, -6.0, P - 0.6, 3.6)])
+    k.bone("vent_r", "body", pivot=(6.05, P - 2.0, 2.2), cubes=[k.box("vent", 6.0, P - 3.4, 0.8, 6.1, P - 0.6, 3.6)])
+    k.bone("sensor", "body", pivot=(-4.0, P + 5.2, -4.0), cubes=[k.box("scope", -5.4, P + 5.2, -5.8, -2.6, P + 7.0, -2.4)])
+    k.bone("glow_lens", "sensor", pivot=(-4.0, P + 6.1, -5.85), cubes=[k.box("lens", -4.9, P + 5.6, -5.9, -3.1, P + 6.6, -5.8)])
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, -29.6))
+    k.bone("muzzle_1", "barrel_0", pivot=(0, P, -24.0))
+    k.write("blue_inferno_turret", path, bounds=(5, 3.5), offset=(0, 1, 0))
+
+
+AC_P = 13.0  # Autocannon axle height above the Large Base mount -> pivot_height 0.8125
+
+
+def autocannon(path):
+    """Autocannon (0.6.0, Mk3 of the Machine Gun) for the Large Turret Base: a heavy rotary cannon on a yoke. A pedestal and
+    two tall arms hold the axle; the receiver carries a front shield round the barrels, a big ammo drum on its back with a
+    belt down into the breech, and a scope; three thick barrels turn in a cluster (barrel_cluster: the client spins it as
+    on the Machine Gun) between a hub and two clamps, with dark bores. muzzle_0..2 = the barrel tips (fired in turn),
+    eject_0 = the casing port on the right. The receiver stays short behind the axle so the gun clears the pedestal from
+    -15 to 60 degrees."""
+    k = Kit(256)
+    P = AC_P
+    k.bone("root")
+    cubes = k.octagon("turn", 12, 0, 1.6) + k.chamfer("pedestal", 9, 2.5, 1.6, 5.0)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 8.0, side * 10.6))
+        r0, r1 = sorted((side * 10.6, side * 11.4))
+        cubes += [k.box("arm", x0, 5.0, -4.0, x1, P + 2.0, 4.0), k.box("armcap", x0, P + 2.0, -3.0, x1, P + 3.4, 3.0),
+                  k.box("armrib", r0, 5.6, -2.0, r1, P - 1.0, 2.0)]
+    k.bone("yaw_pivot", "root", cubes=cubes)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -11.0, 11.0, 3.0))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("rcv", -6.5, P - 5.0, -7.0, 6.5, P + 5.0, 5.0), k.box("rcvtop", -5.5, P + 5.0, -6.0, 5.5, P + 6.0, 4.5)])
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=[  # the front shield, open round the barrel cluster
+        k.box("shieldside", -7.6, P - 5.5, -8.6, -4.6, P + 5.8, -7.0), k.box("shieldside", 4.6, P - 5.5, -8.6, 7.6, P + 5.8, -7.0),
+        k.box("shieldtop", -4.6, P + 4.2, -8.6, 4.6, P + 5.8, -7.0), k.box("shieldlow", -4.6, P - 5.5, -8.6, 4.6, P - 4.2, -7.0)])
+    k.bone("drum", "body", pivot=(0, P + 7.5, 1.0), cubes=k.rod_x("drum", P + 7.5, 1.0, -6.0, 2.0, 7.0)
+           + k.rod_x("drumcap", P + 7.5, 1.0, -6.6, -6.0, 6.0) + k.rod_x("drumcap", P + 7.5, 1.0, 2.0, 2.6, 6.0)
+           + [k.box("belt", 2.6, P + 5.0, 0.0, 4.0, P + 9.0, 2.0)])
+    glow = [k.box("gstrip", -6.6, P + 1.5, -5.5, -6.5, P + 2.1, 3.5), k.box("gstrip", 6.5, P + 1.5, -5.5, 6.6, P + 2.1, 3.5)]
+    glow += k.rod_x("drumglow", P + 7.5, 1.0, -2.2, -1.8, 7.2)
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=glow)
+    k.bone("vent_l", "body", pivot=(-6.6, P - 2.0, 2.2), cubes=[k.box("vent", -6.65, P - 3.5, 0.5, -6.5, P - 0.5, 4.0)])
+    k.bone("vent_r", "body", pivot=(6.6, P - 2.0, 2.2), cubes=[k.box("vent", 6.5, P - 3.5, 0.5, 6.65, P - 0.5, 4.0)])
+    k.bone("sensor", "body", pivot=(4.5, P + 6.0, -4.0), cubes=[k.box("scope", 3.2, P + 6.0, -6.0, 5.8, P + 8.2, -2.0)])
+    k.bone("glow_lens", "sensor", pivot=(4.5, P + 7.1, -6.0), cubes=[k.box("lens", 3.7, P + 6.5, -6.1, 5.3, P + 7.7, -5.95)])
+    tips = []
+    for i in range(3):
+        a = math.radians(90 + 120 * i)
+        tips.append((round(2.5 * math.cos(a), 4), round(P + 2.5 * math.sin(a), 4)))
+    cluster = (octagon_z(k, "hub", 4.0, P, -11.0, -8.0) + octagon_z(k, "clamp", 4.2, P, -21.0, -20.0)
+               + octagon_z(k, "front", 4.0, P, -31.5, -30.5) + k.rod_z("spindle", 0, P, -31.0, -11.0, 1.6))
+    for cx, cy in tips:
+        cluster += k.rod_z("acbarrel", cx, cy, -34.0, -11.0, 2.4) + k.rod_z("actip", cx, cy, -35.0, -34.0, 2.8)
+    k.bone("barrel_cluster", "body", pivot=(0, P, -8.0), cubes=cluster)
+    k.bone("bores", "barrel_cluster", pivot=(0, P, -35.0), cubes=[c for cx, cy in tips for c in k.rod_z("acbore", cx, cy, -35.1, -35.0, 1.4)])
+    k.bone("glow_barrels", "barrel_cluster", pivot=(0, P, -20.5), cubes=octagon_z(k, "gring", 4.35, P, -20.8, -20.2)
+           + octagon_z(k, "gring2", 4.15, P, -31.3, -30.7))
+    for i, (cx, cy) in enumerate(tips):
+        k.bone(f"muzzle_{i}", "barrel_cluster", pivot=(cx, cy, -35.2))
+    k.bone("eject_0", "body", pivot=(6.6, P - 1.0, 0.0))
+    k.write("autocannon_turret", path, bounds=(5, 3.5), offset=(0, 1, 0))
+
+
+FK_P = 12.0  # Flak Cannon axle height above the Large Base mount -> pivot_height 0.75
+
+
+def flak_cannon(path):
+    """Flak Cannon (0.6.0, Mk3 of the Shotgun; explosive buckshot, user 2026-11-21 21:39) for the Large Turret Base: a short,
+    fat one-barrel cannon, nothing like the four-barrel Anti-Air. Two heavy trunnion cheeks hold the axle; a squat breech
+    behind a low shield, a wide barrel with a heat jacket and a big ported muzzle brake, a revolver drum standing on the
+    breech with its red shell ends showing (magazine / shells: the fire clip turns it), a scope on the right. muzzle_0 =
+    the brake's face, eject_0 = the casing port on the right. Short behind the axle so it clears the pedestal over -10..60."""
+    k = Kit(256)
+    P = FK_P
+    k.bone("root")
+    cubes = k.octagon("turn", 12, 0, 1.6) + k.chamfer("pedestal", 9, 2.5, 1.6, 4.0)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 6.6, side * 9.4))
+        cubes += [k.box("cheek", x0, 4.0, -4.0, x1, P + 2.5, 4.0), k.box("cheekcap", x0, P + 2.5, -3.0, x1, P + 3.6, 3.0)]
+    k.bone("yaw_pivot", "root", cubes=cubes)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -9.6, 9.6, 3.2))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[k.box("breech", -6.0, P - 4.5, -4.0, 6.0, P + 4.5, 6.0)])
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=[  # the low shield, open round the barrel
+        k.box("fkshield", -6.4, P - 4.8, -5.4, -3.8, P + 4.8, -4.0), k.box("fkshield", 3.8, P - 4.8, -5.4, 6.4, P + 4.8, -4.0),
+        k.box("fkshieldtop", -3.8, P + 3.6, -5.4, 3.8, P + 4.8, -4.0), k.box("fkshieldlow", -3.8, P - 4.8, -5.4, 3.8, P - 3.6, -4.0)])
+    k.bone("magazine", "body", pivot=(0, P + 6.0, 1.5), cubes=k.octagon("drum", 3.4, P + 4.5, P + 7.5, 0, 1.5)
+           + k.octagon("drumcap", 2.6, P + 7.5, P + 7.9, 0, 1.5))
+    shells = []
+    for n in range(6):
+        a = math.radians(60 * n + 30)
+        cx, cz = 2.2 * math.cos(a), 1.5 + 2.2 * math.sin(a)
+        shells.append(k.box("shellend", cx - 0.45, P + 7.5, cz - 0.45, cx + 0.45, P + 7.75, cz + 0.45))
+    k.bone("shells", "magazine", pivot=(0, P + 7.6, 1.5), cubes=shells)
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("gstrip", -6.15, P + 1.0, -2.0, -6.0, P + 1.6, 4.0), k.box("gstrip", 6.0, P + 1.0, -2.0, 6.15, P + 1.6, 4.0)])
+    k.bone("vent_l", "body", pivot=(-6.1, P - 2.2, 2.5), cubes=[k.box("vent", -6.15, P - 3.5, 1.0, -6.0, P - 1.0, 4.0)])
+    k.bone("vent_r", "body", pivot=(6.1, P - 2.2, 2.5), cubes=[k.box("vent", 6.0, P - 3.5, 1.0, 6.15, P - 1.0, 4.0)])
+    k.bone("sensor", "body", pivot=(4.6, P + 4.5, -2.0), cubes=[k.box("scope", 3.8, P + 4.5, -3.5, 5.6, P + 6.3, -0.5)])
+    k.bone("glow_lens", "sensor", pivot=(4.7, P + 5.4, -3.5), cubes=[k.box("lens", 4.1, P + 4.9, -3.6, 5.3, P + 5.9, -3.45)])
+    brake = octagon_z(k, "brake", 3.4, P, -28.0, -24.0)
+    # The barrel's ends sit inside the jacket and the brake (no shared end planes: an octagon is several boxes).
+    k.bone("barrel_0", "body", pivot=(0, P, -4.0), cubes=octagon_z(k, "fkbarrel", 2.4, P, -23.6, -4.4)
+           + octagon_z(k, "jacket", 3.0, P, -12.0, -4.0) + brake)
+    k.bone("ports", "barrel_0", pivot=(0, P, -26.0), cubes=[  # the brake's side ports, dark
+        k.box("port", x0, P - 0.9, -27.4, x1, P + 0.9, -24.6) for x0, x1 in ((-3.5, -3.35), (3.35, 3.5))])
+    k.bone("glow_barrel", "barrel_0", pivot=(0, P, -8.2), cubes=octagon_z(k, "fkgring", 3.15, P, -8.4, -8.0))
+    k.bone("bore", "barrel_0", pivot=(0, P, -28.0), cubes=octagon_z(k, "fkbore", 1.8, P, -28.1, -28.0))
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, -28.2))
+    k.bone("eject_0", "body", pivot=(6.2, P - 1.0, 2.0))
+    k.write("flak_cannon_turret", path, bounds=(4, 3), offset=(0, 1, 0))
+
+AA_P = 12.0  # Anti-Air pod axle height above the Large Base mount -> pivot_height 0.75
+
+
+def anti_air(path):
+    """Anti-Air Turret (0.6.0, user 2026-11-21 with a reference picture) for the Large Turret Base: a round stepped turntable,
+    an armoured box hull (sloped front, top panel, a big round mantlet front-left, an ammo box at the right rear, a sensor
+    box and an antenna on top) that only turns, and two side pods that elevate (pitch_pivot), each with two barrels (the
+    upper one longer) ending in ported brakes. muzzle_0..3 = left upper, right upper, left lower, right lower (fired in that
+    order); eject_0 = the right pod's port. Only the pods pitch, so the hull never meets the pedestal, up to 90 deg."""
+    k = Kit(256)
+    P = AA_P
+    k.bone("root")
+    k.bone("yaw_pivot", "root", cubes=k.octagon("turn", 12, 0, 1.6) + k.octagon("ring", 9.5, 1.6, 3.2) + k.octagon("ring2", 7.5, 3.2, 4.6))
+    k.bone("body", "yaw_pivot", pivot=(0, P, 0), cubes=[
+        k.box("hull", -7.2, 4.6, -6.0, 7.2, P + 4.0, 8.0), k.box("hulltop", -6.2, P + 4.0, -4.5, 6.2, P + 5.2, 7.0),
+        k.box("glacis", -6.6, 6.0, -7.4, 6.6, P + 2.8, -6.0), k.box("ammobox", 3.0, 8.0, 8.0, 6.8, 14.0, 11.0)])
+    k.bone("body_frame", "body", pivot=(-2.6, P + 0.2, -8.4), cubes=k.rod_z("mantlet", -2.6, P + 0.2, -9.4, -7.4, 7.6))
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("gstrip", -7.3, P + 1.6, -4.5, -7.2, P + 2.2, 6.5), k.box("gstrip", 7.2, P + 1.6, -4.5, 7.3, P + 2.2, 6.5)])
+    k.bone("sensor", "body", pivot=(0, P + 6.2, -0.5), cubes=[
+        k.box("sensorbox", -2.0, P + 5.2, -2.5, 2.0, P + 7.2, 1.5), k.box("antenna", 3.6, P + 5.2, 5.0, 3.9, P + 11.0, 5.3)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 6.2, -2.5), cubes=[k.box("lens", -1.2, P + 5.7, -2.6, 1.2, P + 6.7, -2.45)])
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    for side, name in ((-1, "l"), (1, "r")):
+        x0, x1 = sorted((side * 7.8, side * 12.8))
+        cx = side * 10.3
+        k.bone(f"pod_{name}", "pitch_pivot", pivot=(cx, P, 0), cubes=[k.box("pod", x0, P - 3.8, -5.5, x1, P + 3.8, 5.5)])
+        k.bone(f"barrels_{name}", f"pod_{name}", pivot=(cx, P, -5.0), cubes=k.rod_z("aabarrelup", cx, P + 1.7, -30.0, -5.5, 2.6)
+               + k.rod_z("aabarrellow", cx, P - 1.7, -26.0, -5.5, 2.6) + k.rod_z("aabrakeup", cx, P + 1.7, -33.0, -30.0, 3.4)
+               + k.rod_z("aabrakelow", cx, P - 1.7, -29.0, -26.0, 3.4))
+        k.bone(f"bores_{name}", f"barrels_{name}", pivot=(cx, P, -33.0), cubes=k.rod_z("aaboreup", cx, P + 1.7, -33.1, -33.0, 1.6)
+               + k.rod_z("aaborelow", cx, P - 1.7, -29.1, -29.0, 1.6))
+        k.bone(f"glow_pod_{name}", f"pod_{name}", pivot=(cx, P, 0), cubes=[
+            k.box("podglow", 12.8 if side > 0 else -12.9, P + 0.6, -3.5, 12.9 if side > 0 else -12.8, P + 1.0, 3.5)])
+    for i, (cx, cy, tip) in enumerate(((-10.3, P + 1.7, -33.2), (10.3, P + 1.7, -33.2), (-10.3, P - 1.7, -29.2), (10.3, P - 1.7, -29.2))):
+        k.bone(f"muzzle_{i}", "barrels_l" if cx < 0 else "barrels_r", pivot=(cx, cy, tip))
+    k.bone("eject_0", "pod_r", pivot=(12.9, P - 1.0, 0.0))
+    # Mk2 (0.6.0 batch 4): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays,
+    # faces 0.1 px off the Mk1's. An armour plate on top of each pod (it elevates with the pod) and a hazard band round the
+    # hull's rear, clear of the glow strips and the ammo box.
+    for side, name in ((-1, "l"), (1, "r")):
+        x0, x1 = sorted((side * 8.2, side * 12.4))
+        k.bone(f"mk2_armor_{name}", f"pod_{name}", pivot=(side * 10.3, P, 0), cubes=[k.box("mk2plate", x0, P + 3.9, -4.5, x1, P + 4.6, 3.5)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -7.3, 5.0, 6.8, 7.3, P + 3.6, 7.6)])
+    k.write("anti_air_turret", path, bounds=(5, 3.5), offset=(0, 1, 0))
+
+
+SG_R = float(os.environ.get("SG_R", 17.0))  # pod axis distance from the middle (model px): pods out of each other's barrel reach
+SG_PODS = [(round(-SG_R * math.sqrt(3) / 2, 2), round(-SG_R / 2, 2)), (round(SG_R * math.sqrt(3) / 2, 2), round(-SG_R / 2, 2)), (0.0, SG_R)]  # SkyguardWeapon.POD_PX
+SG_PIVOT = float(os.environ.get("SG_PIVOT", 22.0))  # pod elevation axle height; SkyguardWeapon.POD_PX y
+SG_BARREL = float(os.environ.get("SG_BARREL", 18.5))  # brake mouth distance from the elevation axle; SkyguardWeapon.POD_MUZZLE
+SG_RADAR = float(os.environ.get("SG_RADAR", 11.0))  # radar head centre -> skyguard.json pivot_height
+
+
+def skyguard(path):
+    """Skyguard (0.6.0, Mk3 of the Anti-Air, user 2026-12-12 "A", remodelled 2026-12-12 "3 ubah model") for the Fortress
+    Turret Base: an octagonal deck with a glowing rim, a low core whose radar head turns to the target (yaw_pivot; the
+    phased-array panel tilts with pitch_pivot, its idle sweep on "array"), and three cannon pods on tall posts at the deck's
+    corners (front-left, front-right, rear). The pods stand out of each other's barrel reach and above the radar, so each
+    turns all the way round (pod_yaw_i, at rest facing outward) and elevates (pod_pitch_i, at rest 35 deg up); its two
+    barrels (barrels_i, which recoil) end in brakes. muzzle_2i / muzzle_2i+1 = pod i's left / right barrel mouth, fired in
+    turn; eject_i = pod i's drum port."""
+    k = Kit(256)
+    o, r, B = SG_PIVOT - 10.2, SG_RADAR - 28.0, SG_BARREL  # o: pod parts up from the first layout; r: radar parts down
+    k.bone("root")
+    k.bone("deck", "root", cubes=k.octagon("deckplate", 20, 0, 1.6) + k.octagon("skirt", 18.5, -2.5, 0))
+    k.bone("glow_deck", "deck", cubes=k.ring8("gdeck", 19.0, 1.6, 1.9, 0.4, width=5))
+    k.bone("core", "root", cubes=k.chamfer("core", 4.6, 1.6, 1.6, 7) + [
+        k.box("mast", -1.4, 7, -1.4, 1.4, 27 + r, 1.4), k.box("mastring", -2.4, 7, -2.4, 2.4, 8, 2.4)])
+    k.bone("yaw_pivot", "root", pivot=(0, SG_RADAR, 0), cubes=[k.box("radarhead", -2.6, 27 + r, -2.6, 2.6, 30 + r, 2.6)])
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, SG_RADAR, -1))
+    tilt = dict(rot=[-25, 0, 0], pivot=[0, 28 + r, -1])
+    k.bone("array", "pitch_pivot", pivot=(0, SG_RADAR, -1), cubes=[
+        k.box("array", -5.5, 28 + r, -1.6, 5.5, 35 + r, -0.6, **tilt), k.box("arrayback", -4.5, 29 + r, -0.6, 4.5, 34 + r, 0.6, **tilt)])
+    k.bone("glow_radar", "array", pivot=(0, 31 + r, -2), cubes=[
+        k.box("glens", -3.8, 30.5 + r, -1.8, 3.8, 31.3 + r, -1.6, **tilt), k.box("glens", -3.8, 32.5 + r, -1.8, 3.8, 33.3 + r, -1.6, **tilt)])
+    for i, (cx, cz) in enumerate(SG_PODS):
+        rest = round(math.degrees(math.atan2(-cx, -cz)), 1)  # facing outward
+        k.bone(f"pedestal_{i}", "root", cubes=k.octagon("pedestal", 5.6, 1.6, 3.4, cx=cx, cz=cz)
+               + k.octagon("post", 3.4, 3.4, 4.4 + o, cx=cx, cz=cz)
+               + k.octagon("collar", 4.2, 8.0, 9.6, cx=cx, cz=cz))
+        k.bone(f"pod_yaw_{i}", "root", pivot=(cx, 4.4 + o, cz), rotation=[0, rest, 0], cubes=k.octagon("podring", 5.0, 4.4 + o, 5.8 + o, cx=cx, cz=cz) + [
+            k.box("cheek", cx - 5.8, 5.8 + o, cz - 2.4, cx - 4.6, 12.6 + o, cz + 2.4), k.box("cheek", cx + 4.6, 5.8 + o, cz - 2.4, cx + 5.8, 12.6 + o, cz + 2.4)])
+        k.bone(f"pod_pitch_{i}", f"pod_yaw_{i}", pivot=(cx, SG_PIVOT, cz), rotation=[-35, 0, 0], cubes=[
+            k.box("pod", cx - 4.5, 6.4 + o, cz - 5.5, cx + 4.5, 14.0 + o, cz + 5.5), k.box("podtop", cx - 3.6, 14.0 + o, cz - 4.2, cx + 3.6, 15.0 + o, cz + 3.8),
+            k.box("drum", cx + 4.6, 7.2 + o, cz - 1.2, cx + 6.8, 12.8 + o, cz + 4.8)])
+        k.bone(f"hazard_{i}", f"pod_pitch_{i}", pivot=(cx, SG_PIVOT, cz), cubes=[k.box("hazard", cx - 4.55, 6.4 + o, cz - 4.0, cx + 4.55, 14.0 + o, cz - 3.3)])
+        k.bone(f"glow_pod_{i}", f"pod_pitch_{i}", pivot=(cx, SG_PIVOT, cz), cubes=[k.box("glensp", cx - 2.6, 12.4 + o, cz - 5.6, cx + 2.6, 13.2 + o, cz - 5.5)])
+        k.bone(f"barrels_{i}", f"pod_pitch_{i}", pivot=(cx, SG_PIVOT, cz - 5.5), cubes=
+               k.rod_z("shroud", cx, 9.6 + o, cz - 10.0, cz - 5.5, 5.4)
+               + k.rod_z("barrel", cx - 2.0, 11.0 + o, cz - B + 3, cz - 5.5, 2.2) + k.rod_z("barrel", cx + 2.0, 11.0 + o, cz - B + 3, cz - 5.5, 2.2)
+               + k.rod_z("brake", cx - 2.0, 11.0 + o, cz - B, cz - B + 3, 3.2) + k.rod_z("brake", cx + 2.0, 11.0 + o, cz - B, cz - B + 3, 3.2))
+        k.bone(f"bores_{i}", f"barrels_{i}", pivot=(cx, 11.0 + o, cz - B), cubes=
+               k.rod_z("sgbore", cx - 2.0, 11.0 + o, cz - B - 0.1, cz - B, 1.4) + k.rod_z("sgbore", cx + 2.0, 11.0 + o, cz - B - 0.1, cz - B, 1.4))
+        for b, side in enumerate((-1, 1)):
+            k.bone(f"muzzle_{2 * i + b}", f"barrels_{i}", pivot=(cx + side * 2.0, 11.0 + o, cz - B - 0.2))
+        k.bone(f"eject_{i}", f"pod_pitch_{i}", pivot=(cx + 6.9, 10.0 + o, cz + 1.8))
+    k.write("skyguard_turret", path, bounds=(6, 4), offset=(0, 1, 0))
+
 out = sys.argv[1] if len(sys.argv) > 1 else GEO
 gun(f"{out}/gun_turret.geo.json")
 machine_gun(f"{out}/machine_gun_turret.geo.json")
+autocannon(f"{out}/autocannon_turret.geo.json")
 shotgun(f"{out}/shotgun_turret.geo.json")
+flak_cannon(f"{out}/flak_cannon_turret.geo.json")
+anti_air(f"{out}/anti_air_turret.geo.json")
+skyguard(f"{out}/skyguard_turret.geo.json")
 sniper(f"{out}/sniper_turret.geo.json")
 rocket_launcher(f"{out}/rocket_launcher_turret.geo.json")
 rocket(f"{out}/entity/turret_rocket.geo.json")

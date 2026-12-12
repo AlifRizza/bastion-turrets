@@ -1,0 +1,27 @@
+{
+  "type": "bastion:executioner",
+  "ammo": "bastion:ammo/kinetic",
+  "energy_color": "#4FD8FF",
+  "bullet_color": "#FFB347",
+  "range": 40,
+  "fire_interval": 12,
+  "damage": 14,
+  "spread": 0.3,
+  "ammo_per_shot": 1,
+  "turn_speed": 7,
+  "aim_tolerance": 1.2,
+  "aim_lock_ticks": 3,
+  "min_pitch": -15,
+  "max_pitch": 90,
+  "pivot_height": 0.8125,
+  "muzzle_length": 2.6375,
+  "params": {
+    "precision_lock_ticks": 20,
+    "precision_lock_multiplier": 1.5,
+    "headshot_multiplier": 1.5,
+    "bullet_speed": 8,
+    "lead_accuracy": 0.9,
+    "execute_threshold": 0.3,
+    "execute_multiplier": 3
+  }
+}

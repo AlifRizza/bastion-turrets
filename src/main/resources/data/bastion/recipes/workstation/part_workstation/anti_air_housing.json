@@ -1,0 +1,24 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_workstation",
+  "category": "bastion:anti_air_turret",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:anti_air_housing"
+  },
+  "time": 160,
+  "energy": 6000
+}

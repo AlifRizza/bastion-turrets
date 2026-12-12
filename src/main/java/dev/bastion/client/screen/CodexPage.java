@@ -133,6 +133,8 @@ final class CodexPage {
         if (node.icon() instanceof WeaponModuleItem module) cursor = weapon(g, font, module, cursor, mouseX, mouseY, top, lastBottom);
         for (Component text : description(node, player)) cursor = line(g, font, text, cursor, MUTED);
         cursor = icons(g, font, Component.translatable("gui.bastion.codex.unlocks"), node.unlockItems(), cursor, mouseX, mouseY, top, lastBottom);
+        List<Item> upgrades = BastionItems.upgrades(node.icon()); // Mk2 and Mk3 of this turret (0.6.0), on its own page
+        if (!upgrades.isEmpty()) cursor = icons(g, font, Component.translatable("gui.bastion.codex.upgrades"), upgrades, cursor, mouseX, mouseY, top, lastBottom);
         List<Item> needs = new ArrayList<>();
         for (String id : node.parents()) if (!state.researched(id)) needs.add(ResearchTree.get(id).icon());
         for (String id : node.requires()) if (!state.researched(id)) needs.add(ResearchTree.get(id).icon());
@@ -208,7 +210,7 @@ final class CodexPage {
     private static List<Component> description(ResearchNode node, Player player) {
         if (node.named()) return List.of(Component.translatable("research.bastion." + node.id() + ".desc"));
         if (node.icon() instanceof WeaponModuleItem module) {
-            return List.of(Component.translatable("tooltip.bastion.weapon." + module.modelName() + ".ability"));
+            return List.of(module.ability());
         }
         // The item's own lines only: no name, no mod name, no other mod's tooltip events (nor our "not researched" line).
         List<Component> lines = new ArrayList<>();
