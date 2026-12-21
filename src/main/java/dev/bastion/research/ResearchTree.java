@@ -84,8 +84,8 @@ public final class ResearchTree {
         workshop(n, "overwatch_link", 3, 4, "control_hub", Tier.R3, "overwatch_link");
         // Turret upgrades (0.6.0): a core opens itself and the upgrades it makes; each still needs the module it upgrades.
         workshop(n, "augment_core_mk2", 2, 1, "workstations", Tier.R2, "augment_core_mk2", "gun_turret_mk2", "machine_gun_turret_mk2", "shotgun_turret_mk2",
-                "flamethrower_turret_mk2", "laser_rifle_turret_mk2", "anti_air_turret_mk2");
-        workshop(n, "augment_core_mk3", 2, 2, "augment_core_mk2", Tier.R3, "augment_core_mk3", "executioner_turret", "executioner_barrel", "executioner_scope", "autocannon_turret", "autocannon_barrels",
+                "flamethrower_turret_mk2", "laser_rifle_turret_mk2", "anti_air_turret_mk2", "tesla_turret_mk2");
+        workshop(n, "augment_core_mk3", 2, 2, "augment_core_mk2", Tier.R3, "augment_core_mk3", "thunderhead_turret", "thunderhead_spire", "thunderhead_uplink", "executioner_turret", "executioner_barrel", "executioner_scope", "autocannon_turret", "autocannon_barrels",
                 "autocannon_drum", "flak_cannon_turret", "flak_barrels", "flak_magazine", "blue_inferno_turret", "blue_inferno_tanks",
                 "blue_inferno_nozzle", "laser_scythe_turret", "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_turret", "skyguard_pods",
                 "skyguard_radar");

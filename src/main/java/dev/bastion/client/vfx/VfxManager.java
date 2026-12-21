@@ -3,6 +3,8 @@ package dev.bastion.client.vfx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.bastion.Bastion;
 import dev.bastion.client.BurnEffects;
+import dev.bastion.client.StunEffects;
+import dev.bastion.client.ThunderEffects;
 import dev.bastion.client.ClientTurret;
 import dev.bastion.client.ControlHubEffects;
 import dev.bastion.client.HiveEffects;
@@ -104,6 +106,8 @@ public final class VfxManager {
         MortarEffects.tick(mc.level);
         RepulsorEffects.tick();
         BurnEffects.tick(mc.level);
+        StunEffects.tick(mc.level);
+        ThunderEffects.tick(mc.level);
         DecalRenderer.tick(mc.level);
         CasingRenderer.tick(mc.level);
         DynamicLightManager.tick();
@@ -124,6 +128,7 @@ public final class VfxManager {
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
         BeamRenderer.render(poseStack, buffers, camera, partialTick);
+        ThunderEffects.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) LaserChargeRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) RailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) MortarEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
@@ -152,6 +157,8 @@ public final class VfxManager {
         MortarEffects.clear();
         RepulsorEffects.clear();
         BurnEffects.clear();
+        StunEffects.clear();
+        ThunderEffects.clear();
         DecalRenderer.clear();
         CasingRenderer.clear();
         DynamicLightManager.clear();

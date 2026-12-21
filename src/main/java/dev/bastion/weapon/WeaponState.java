@@ -72,4 +72,9 @@ public final class WeaponState {
     public int podsSyncTimer, podsRetarget;
     /** Ticks each pod has been on its aim (aim_lock_ticks before it fires). */
     public final int[] podLock = new int[3];
+
+    // Thunderhead: strikes left in the cycle under way, ticks until the next, and the Overwatch spot they fall on (null:
+    // each picks a valid target).
+    public int strikesLeft, strikeTimer;
+    public net.minecraft.world.phys.Vec3 manualStrike;
 }

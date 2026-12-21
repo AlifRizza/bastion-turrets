@@ -17,6 +17,7 @@
     "charge_ticks": 12,
     "bolts": 5,
     "bolts_per_target": 2,
+    "stun_ticks": 0,
     "energy_per_shot": 3000,
     "energy_capacity": 60000,
     "max_input": 1000

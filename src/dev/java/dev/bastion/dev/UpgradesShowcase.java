@@ -34,7 +34,8 @@ import java.util.List;
  * Dev-only look at the turret upgrades (-Pshowcase=upgrades in a scratch world, 0.6.0): Gun, Gun Mk2, Executioner (its husk
  * at 20% health under Resistance V, so its hits execute the whole scene: red bursts), Machine Gun, Machine Gun Mk2,
  * Autocannon, Shotgun, Shotgun Mk2, Flak Cannon, the Anti-Air Turret and Anti-Air Mk2 (their target: a phantom 7 blocks
- * up), the Skyguard on a Fortress (three phantoms, one in each pod's sector: east, west and south), Flamethrower,
+ * up), the Skyguard on a Fortress (three phantoms, one in each pod's sector: east, west and south), the Tesla Coil, Tesla
+ * Coil Mk2 and the Thunderhead Obelisk on a Fortress (a bunch of husks 12 north, a straggler, a phantom over the bunch), Flamethrower,
  * Flamethrower Mk2, Blue Inferno, Laser Rifle, Laser Rifle Mk2 and Laser Scythe in one row at T3, switched off: each shot
  * close and from 24 blocks with a narrow field of view (run/screenshots/showcase_upgrades_near_NN.png, _far_NN.png); then
  * all switched on with creative ammo and a sturdy husk north of each (12 blocks, nearer for a flamethrower: 2 inside its
@@ -54,6 +55,7 @@ public final class UpgradesShowcase {
                 BastionItems.MACHINE_GUN_TURRET.get(), BastionItems.MACHINE_GUN_TURRET_MK2.get(), BastionItems.AUTOCANNON_TURRET.get(),
                 BastionItems.SHOTGUN_TURRET.get(), BastionItems.SHOTGUN_TURRET_MK2.get(), BastionItems.FLAK_CANNON_TURRET.get(),
                 BastionItems.ANTI_AIR_TURRET.get(), BastionItems.ANTI_AIR_TURRET_MK2.get(), BastionItems.SKYGUARD_TURRET.get(),
+                BastionItems.TESLA_TURRET.get(), BastionItems.TESLA_TURRET_MK2.get(), BastionItems.THUNDERHEAD_TURRET.get(),
                 BastionItems.FLAMETHROWER_TURRET.get(), BastionItems.FLAMETHROWER_TURRET_MK2.get(),
                 BastionItems.BLUE_INFERNO_TURRET.get(), BastionItems.LASER_RIFLE_TURRET.get(), BastionItems.LASER_RIFLE_TURRET_MK2.get(),
                 BastionItems.LASER_SCYTHE_TURRET.get());
@@ -211,6 +213,26 @@ public final class UpgradesShowcase {
                     phantom.setHealth(1000);
                     phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 100000));
                     // the Anti-Airs next to it shoot these too (nearer than their own): Resistance V keeps all three up
+                    phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4));
+                }
+                continue;
+            }
+            if (weapons().get(i) == BastionItems.THUNDERHEAD_TURRET.get()) { // a bunch of husks and a straggler, a phantom over one of the bunch
+                BlockPos at = BlockPos.containing(centre(i)).north(12);
+                for (int[] o : new int[][]{{0, 0}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}, {7, 3}}) {
+                    net.minecraft.world.entity.Mob husk = EntityType.HUSK.spawn(level, at.offset(o[0], 0, o[1]), MobSpawnType.COMMAND);
+                    if (husk == null) continue;
+                    husk.setNoAi(true);
+                    husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+                    husk.setHealth(1000);
+                    husk.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4));
+                }
+                net.minecraft.world.entity.Mob phantom = EntityType.PHANTOM.spawn(level, at.above(6), MobSpawnType.COMMAND);
+                if (phantom != null) {
+                    phantom.setNoAi(true);
+                    phantom.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+                    phantom.setHealth(1000);
+                    phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 100000));
                     phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4));
                 }
                 continue;

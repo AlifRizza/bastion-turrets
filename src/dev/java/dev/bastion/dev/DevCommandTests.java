@@ -17,6 +17,7 @@ import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -94,6 +95,11 @@ public class DevCommandTests {
             if (!player.getInventory().getItem(i).isEmpty()) given.add(player.getInventory().getItem(i).copy());
         }
         player.getInventory().clearContent(); // the fake player is shared with later tests
+        // More modules than the 36 inventory slots: the rest drop at the player's feet.
+        for (ItemEntity dropped : helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3))) {
+            given.add(dropped.getItem().copy());
+            dropped.discard();
+        }
         List<WeaponModuleItem> modules = BastionItems.REGISTER.getEntries().stream().map(RegistryObject::get)
                 .filter(item -> item instanceof WeaponModuleItem).map(item -> (WeaponModuleItem) item).toList();
         helper.assertTrue(!modules.isEmpty() && given.size() == modules.size(), given.size() + " stacks given for " + modules.size() + " weapon modules");

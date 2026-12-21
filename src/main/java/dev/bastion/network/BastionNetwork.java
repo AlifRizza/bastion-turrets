@@ -27,7 +27,7 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class BastionNetwork {
-    private static final String PROTOCOL = "15"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync
+    private static final String PROTOCOL = "16"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync
     /** Every S->C turret packet only reaches players this close (PLAN 4.8). */
     public static final double BROADCAST_RADIUS = 96;
 
@@ -72,6 +72,8 @@ public final class BastionNetwork {
                 .encoder(ResearchSync::encode).decoder(ResearchSync::decode).consumerMainThread(ResearchSync::handle).add();
         CHANNEL.messageBuilder(ResearchRequest.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ResearchRequest::encode).decoder(ResearchRequest::decode).consumerMainThread(ResearchRequest::handle).add();
+        CHANNEL.messageBuilder(StunSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(StunSync::encode).decoder(StunSync::decode).consumerMainThread(StunSync::handle).add();
     }
 
     /** Queues a turret message (one of TurretEvents' kinds) for players within BROADCAST_RADIUS of {@code pos}. */

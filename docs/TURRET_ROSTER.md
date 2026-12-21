@@ -1,4 +1,4 @@
-# Daftar turret (2026-12-12, 0.6.0)
+# Daftar turret (2026-12-13, 0.6.1)
 
 Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata singkat + Mk, Mk3 = [codename] [tipe], tanpa kata "Turret"; sama di en_us dan id_id. ID item tidak berubah; di 0.6.x tooltip menulis "Formerly: <nama lama>".
 
@@ -22,7 +22,7 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 16 | Plasma Repeater | Plasma Repeater Turret | `plasma_repeater_turret` | 1x1 | bola plasma beruntun 5 dmg, 4 per dtk, 24 blok | splash 3 dmg radius 1,2; panas |
 | 17 | Hellfire Mortar | Mortar Turret | `mortar_turret` | Large 2x2 | peluru melengkung tinggi 20 dmg radius 1,5, tiap 3 dtk, 40 blok, hanya target darat, tanpa lead | petak api 3x3 selama 5 dtk yang membakar siapa pun di dalamnya (3 dmg/dtk, 3 dtk) |
 | 18 | Railgun | Railgun Turret | `railgun_turret` | Large 2x2 | charge 3 dtk, slug 60 dmg, 80 blok, pakai Rail Slug + FE, selalu memilih target terbesar | abaikan armor, ×2 ke boss, gelombang kejut melempar target dalam 4 blok |
-| 19 | Tesla Coil | Tesla Coil Turret | `tesla_turret` | Large 2x2 | charge 0,6 dtk, 5 petir 10 dmg ke target acak dalam 16 blok (maks 2 per target), tidak berputar, pakai FE | – |
+| 19 | Tesla Coil Mk1 | Tesla Coil Turret | `tesla_turret` | Large 2x2 | charge 0,6 dtk, 5 petir 10 dmg ke target acak dalam 16 blok (maks 2 per target), tidak berputar, pakai FE | – |
 | 20 | Plasma Cannon | Plasma Cannon Turret | `plasma_cannon_turret` | Large 2x2 | charge 1 dtk, bola plasma besar yang lambat, 18 dmg | ledakan 14 dmg radius 4 (separuh di tepi), tanpa knockback, tanpa merusak blok |
 | 21 | Hydra Missile Pod | Missile Launcher Turret | `missile_launcher_turret` | Large 2x2 | 12 rudal pelacak dari 2 pod, 7 dmg + splash 6 radius 2,2, 48 blok; mode tunggal atau salvo 12 yang dibagi ke semua target | homing; knockback |
 | 22 | Repulsor Dome | – | `repulsor_dome_turret` | Large 2x2 | kubah dorong ke segala arah, 9 blok, tanpa damage, pakai FE, maks 64 target | knockback 6 blok di tepi, makin dekat makin kuat; tembus tembok |
@@ -40,17 +40,19 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 34 | Executioner Rifle *(Mk3 Sentry)* | Executioner | `executioner_turret` | Large 2x2 | satu peluru akurat, 14 dmg tiap 0,6 dtk, 40 blok, peluru 8 blok/tick | Execute: target dengan darah di bawah 30% kena ×3 per hit (termasuk boss), ditumpuk dengan Precision Lock dan headshot (maks 94,5) |
 | 35 | Interceptor Mk2 | Anti-Air Turret Mk2 | `anti_air_turret_mk2` | Large 2x2 | seperti Interceptor Mk1, 16 dmg | hanya mob terbang (dummy hanya bila ≥ 10 blok di atas) |
 | 36 | Aegis Skyguard *(Mk3 Interceptor)* | Skyguard | `skyguard_turret` | Fortress 3x3 | 3 pod yang membidik dan menembak sendiri-sendiri, tiap pod 16 dmg tiap 0,4 dtk dari 2 laras bergantian, 48 blok, peluru 7 blok/tick; sampai 3 target terbang sekaligus, pod sisa ikut menembak target yang sama (satu target: maks 120 dmg/dtk) | tiap pod berputar penuh (laras lewat di atas radar); hanya mob terbang (dummy hanya bila ≥ 10 blok di atas) |
+| 37 | Tesla Coil Mk2 | – | `tesla_turret_mk2` | Large 2x2 | seperti Tesla Coil Mk1, 8 petir 10 dmg dalam 20 blok (maks 3 per target), 4.800 FE | Static Shock: tiap petir yang kena men-stun 0,3 dtk (boss kebal; kebal 1 dtk setelah stun) |
+| 38 | Thunderhead Obelisk *(Mk3 Tesla Coil)* | – | `thunderhead_turret` | Fortress 3x3 | charge 2 dtk, sinyal ion ke langit, lalu 5 petir dari langit berjeda 0,2 dtk ke target darat acak di bawah langit terbuka dalam 32 blok (bisa menumpuk), 24 dmg + ledakan radius 3 (12 di tepi), tiap 6 dtk, 15.000 FE; tidak berputar | stun 0,3 dtk; musuh terbang di jalur petir menerima sambarannya (tanpa field); sambaran di tanah meninggalkan Static Field 5 dtk radius 5: 2 dmg + stun 0,3 dtk tiap 0,5 dtk, hanya target sah; field yang bertumpuk menumpuk damage penuh |
 
 Angka = nilai bawaan JSON (`data/bastion/turret_weapons/*.json`); server bisa mengubahnya lewat `config/bastion-turrets.toml`.
 
-## Jumlah per base (36)
+## Jumlah per base (38)
 
 | Base | Jumlah | Turret |
 |---|---|---|
 | Makeshift | 4 | #1–4 |
 | 1x1 | 15 | #5–16, #29, #31, #33 |
-| Large 2x2 | 13 | #17–25, #30, #32, #34, #35 |
-| Fortress 3x3 | 4 | #26–28, #36 |
+| Large 2x2 | 14 | #17–25, #30, #32, #34, #35, #37 |
+| Fortress 3x3 | 5 | #26–28, #36, #38 |
 
 ## Jalur upgrade (Mk1 → Mk2 → Mk3)
 
@@ -64,3 +66,4 @@ Mk2 dibuat di Module Workstation dari Mk1; Mk3 dirakit di Part Assembler dari Mk
 | Incinerator Mk1 (#12) | Incinerator Mk2 (#29) | Blue Inferno (#30, Large) |
 | Beam Lance Mk1 (#13) | Beam Lance Mk2 (#31) | Laser Scythe (#32, Large) |
 | Interceptor Mk1 (#25, Large) | Interceptor Mk2 (#35, Large) | Aegis Skyguard (#36, Fortress) |
+| Tesla Coil Mk1 (#19, Large) | Tesla Coil Mk2 (#37, Large) | Thunderhead Obelisk (#38, Fortress) |

@@ -60,6 +60,9 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> TESLA_ZAP = register("tesla.zap");
     public static final RegistryObject<SoundEvent> TESLA_ZAP_TAIL = register("tesla.zap_tail");
     public static final RegistryObject<SoundEvent> TESLA_CRACKLE = register("tesla.crackle");
+    public static final RegistryObject<SoundEvent> THUNDERHEAD_CHARGE = register("thunderhead.charge");
+    public static final RegistryObject<SoundEvent> THUNDERHEAD_STRIKE = register("thunderhead.strike");
+    public static final RegistryObject<SoundEvent> THUNDERHEAD_STRIKE_TAIL = register("thunderhead.strike_tail");
     public static final RegistryObject<SoundEvent> RAILGUN_CHARGE = register("railgun.charge");
     public static final RegistryObject<SoundEvent> RAILGUN_FIRE = register("railgun.fire");
     public static final RegistryObject<SoundEvent> RAILGUN_FIRE_TAIL = register("railgun.fire_tail");

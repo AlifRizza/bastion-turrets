@@ -369,13 +369,17 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         // A salvo under way was aimed by whoever steered: the next controller or the filter does not finish it.
         weaponState.salvoActive = false;
         weaponState.salvoTargets = new int[0];
+        // A Thunderhead cycle under way picked its strikes by the filter: under a controller's rule they would fall on villagers.
+        weaponState.strikesLeft = 0;
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    /** Under control with a weapon that turns: the controller aims and fires it. Watch-only weapons (turn_speed 0) stay automatic. */
+    /** Under control with a weapon the controller can aim (WeaponType#steerable): they aim and fire it. Watch-only weapons (the Tesla Coil) stay automatic. */
     public boolean steering() {
         WeaponData data = inventory.weaponData();
-        return manual != null && data != null && data.aim().turnSpeed() > 0;
+        if (manual == null || data == null) return false;
+        WeaponType type = BastionWeaponTypes.REGISTRY.get().getValue(data.type());
+        return type != null && type.steerable(data);
     }
 
     /** Whom a shot fired now may hurt (see {@link #hits}). */

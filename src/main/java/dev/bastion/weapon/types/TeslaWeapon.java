@@ -3,6 +3,7 @@ package dev.bastion.weapon.types;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.network.TurretFireEvent;
 import dev.bastion.turret.TurretBaseBlockEntity;
+import dev.bastion.turret.TurretStun;
 import dev.bastion.turret.targeting.LineOfSight;
 import dev.bastion.turret.targeting.TargetSelector;
 import dev.bastion.weapon.FireContext;
@@ -25,7 +26,8 @@ import java.util.List;
  * Tesla Coil (Large Turret Base): runs on Forge Energy instead of ammo (energy_per_shot from the base's capacitor, see
  * TurretBaseBlockEntity). It charges for charge_ticks, then throws `bolts` lightning bolts at random valid targets in
  * range, at most bolts_per_target per target (a lone target takes that many). The coil never turns: it only needs a
- * clear line from its terminal (the pivot, pivot_height above the base) to the target.
+ * clear line from its terminal (the pivot, pivot_height above the base) to the target. A bolt that hurts stuns for
+ * stun_ticks (TurretStun; the Mk2's Static Shock, 0 on the Mk1).
  */
 public class TeslaWeapon extends WeaponType {
     /** Most targets a discharge picks from. */
@@ -72,15 +74,23 @@ public class TeslaWeapon extends WeaponType {
         // Fewer targets than bolts: they take the rest, at most bolts_per_target each; the leftover bolts are not thrown.
         int bolts = Math.min(Math.round(context.stats().data().param("bolts")),
                 Math.round(context.stats().data().param("bolts_per_target")) * targets.size());
+        int stun = Math.round(context.stats().data().param("stun_ticks"));
         List<TurretFireEvent.Shot> shots = new ArrayList<>(bolts);
         for (int i = 0; i < bolts; i++) {
             LivingEntity target = targets.get(i % targets.size());
             Vec3 at = target.getBoundingBox().getCenter();
-            Hitscan.damage(target, shock, context.stats().damage());
+            if (Hitscan.damage(target, shock, context.stats().damage()) && stun > 0) TurretStun.stun(target, stun, context.stats().data().energyColor());
             // The client follows the bolt's target by id, so it stays on a moving mob.
             shots.add(new TurretFireEvent.Shot(at, terminal.subtract(at).normalize(), TurretFireEvent.ENTITY, target.getId()));
         }
         ShotReport.send(context, this, 0, shots);
+    }
+
+    /** Bolts a discharge, most on one target, seconds a bolt stuns for (0 on the Mk1). */
+    @Override
+    public Object[] abilityArgs(dev.bastion.weapon.WeaponData data) {
+        return new Object[]{dev.bastion.weapon.WeaponModuleItem.fmt(data.param("bolts")), dev.bastion.weapon.WeaponModuleItem.fmt(data.param("bolts_per_target")),
+                dev.bastion.weapon.WeaponModuleItem.fmt(data.param("stun_ticks") / 20f)};
     }
 
     private static int cost(TurretBaseBlockEntity turret) {

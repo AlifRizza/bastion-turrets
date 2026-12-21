@@ -255,7 +255,7 @@ public final class OverwatchClient {
                 && living.distanceToSqr(base.pivot(data)) <= stats.range() * stats.range() && type.sight(base, living, stats) != null) {
             hoverLock = living.getId();
         }
-        watchOnly = data.aim().turnSpeed() <= 0;
+        watchOnly = !type.steerable(data);
         ManualAim.Aim aim = watchOnly ? null : ManualAim.solve(base, type, stats, aimPoint);
         TurretState state = base.clientState(); // red too while it cannot shoot at all (review 2026-10-20)
         canFire = aim != null && (aim.onTarget() || data.aim().fixedPitch()) // the Missile Launcher never tilts: its missiles home in

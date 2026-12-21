@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:tesla_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:thunderhead_spire",
+      "count": 1
+    },
+    {
+      "item": "bastion:thunderhead_uplink",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:thunderhead_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

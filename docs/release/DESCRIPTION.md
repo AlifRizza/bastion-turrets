@@ -9,7 +9,7 @@ The muzzle flashes, beams, lightning arcs and explosions were all made for this 
 
 ## Weapons
 
-36 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
+38 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
 
 - **Sentry**: a precise rifle. Hold a target for a second and the next shot deals x1.5 (another x1.5 on a headshot).
 - **Gatling**: spins up into a stream of bullets. Builds heat, slows what it hits and overheats if you push it.
@@ -36,7 +36,7 @@ Many turrets got new names in 0.6.0. Your turrets stay as they are, and in 0.6 t
 
 Some turrets grow with you. An **Augment Core** turns a weapon module into its next Mk at a workstation:
 
-- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Incinerator, Beam Lance and Interceptor Mk2 take the module and an Augment Core Mk2 at the Module Workstation.
+- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Incinerator, Beam Lance, Interceptor and Tesla Coil Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment.
 - **Mk3**: a new turret with a new job, on a bigger base, assembled at the Part Assembler from the Mk2, an Augment Core Mk3 and two new parts.
   - **Executioner Rifle** (from the Sentry): the finisher. Every hit on a mob under 30% health deals triple damage, bosses too.
   - **Vulcan Autocannon** (from the Gatling): a heavy rotary cannon. Big rounds that punch through armour, slower fire, spins up and runs hot.
@@ -44,6 +44,7 @@ Some turrets grow with you. An **Augment Core** turns a weapon module into its n
   - **Blue Inferno** (from the Incinerator): blue fire that reaches farther, spreads wider and burns hotter.
   - **Laser Scythe** (from the Beam Lance): charges, then sweeps its beam across a wide front, through every mob in its path.
   - **Aegis Skyguard** (from the Interceptor, on the Fortress Turret Base): three cannon pods that each aim and fire on their own, at up to three flyers at once, or all together at one.
+  - **Thunderhead Obelisk** (from the Tesla Coil, on the Fortress Turret Base): calls five lightning strikes from the sky onto ground enemies under open sky, stacked on a bunched crowd or spread over a scattered one. Each strike leaves a Static Field that shocks and briefly stuns whatever is in it, and a flyer in a bolt's path takes the strike instead.
 
 And a new turret for the sky: the **Interceptor Mk1** (Large Turret Base) shoots flying mobs only, phantoms, ghasts and blazes in the air, from four barrels in turn.
 
@@ -72,7 +73,7 @@ The Makeshift Turret Base is the early one: a crate of wood, stone and iron made
 
 Build a 3x3x3 cube: a Hub Interface in the middle of one side at eye level, Hub Casings with at least one Hub Power Port, and a Satellite Uplink on top. Right-click an unfinished Interface and a hologram shows what is missing. Link Hub Connectors to the hub and put one in each turret you want on it: once the hub has FE, its screen shows those turrets within 1, 3x3 or 7x7 chunks (Satellite Uplink T1, T2, T3) on a map and a list, coloured by health, with their ammo and state. Click one to open its own screen from the hub: swap modules, top up ammo or change its targeting without walking over. Or select many and change their categories, priority, mob rules, trusted players or on/off all at once.
 
-**Overwatch Link**: take control of a turret from the Control Hub. Put this Hub Connector with a camera in a turret, select it on the hub's map and press Take control: you see from the turret (a raised view, or F5 for a sight over the barrel), aim with the mouse with no turn-speed limit and fire yourself, 1.5x farther than the turret reaches on its own, even when it is switched off. Hellfire Mortar and Broodmother Cannon shots show their arc and the Javelin marks the spot its missile will hit; Tesla Coils, Repulsor Domes and Hive Carriers can be watched.
+**Overwatch Link**: take control of a turret from the Control Hub. Put this Hub Connector with a camera in a turret, select it on the hub's map and press Take control: you see from the turret (a raised view, or F5 for a sight over the barrel), aim with the mouse with no turn-speed limit and fire yourself, 1.5x farther than the turret reaches on its own, even when it is switched off. Hellfire Mortar and Broodmother Cannon shots show their arc and the Javelin marks the spot its missile will hit; the Thunderhead Obelisk calls its strikes on the spot you aim at; Tesla Coils, Repulsor Domes and Hive Carriers can be watched.
 
 Under control, the Salvo Pod and Hydra Missile Pod fire one shot per click while a tube is loaded, and R switches between Single and Salvo. The Hydra Missile Pod locks the mob under your crosshair; in Salvo you click mobs to place 12 locks (one mob can take several) and the salvo leaves once all twelve tubes are loaded. The camera HUD shows HP, ammo, FE and loaded tubes as numbers.
 

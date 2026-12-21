@@ -141,31 +141,31 @@ public final class JavelinEffects {
     /** A ring of {@code radius} on the ground at {@code centre} and the chevron {@code head} blocks over it, bobbing. */
     private static void mark(PoseStack poseStack, MultiBufferSource buffers, Camera camera, Vec3 centre, double head, double radius, int colour, float time) {
         ring(buffers.getBuffer(BastionRenderTypes.translucentGlow(ORB)), poseStack.last().pose(), centre.add(0, 0.03, 0).subtract(camera.getPosition()),
-                radius, colour);
+                Math.max(0, radius - BAND), radius + BAND, 0, 1, colour, 0.95f);
         HologramRenderer.billboard(poseStack, buffers, camera, CHEVRON, centre.add(0, head + 0.12 * Mth.sin(time * 0.25f), 0),
                 0.9f, 0, colour, 0.95f, time);
     }
 
     /**
-     * A flat glowing band lying on the ground round {@code c} (camera-relative), alpha-blended so it shows on a bright
-     * floor by day; solid, where camera-facing strips broke into dashes.
+     * A flat glowing band lying on the ground round {@code c} (camera-relative) from {@code inner} to {@code outer} blocks,
+     * solid, where camera-facing strips broke into dashes. The orb sprite's middle column runs v0 (inner edge) to v1
+     * (outer): 0 to 1 is bright along the band's centre line and soft at its edges, 0 to 0.5 a fill brightening outwards.
+     * Also the Thunderhead's Static Field rings (ThunderEffects).
      */
-    private static void ring(VertexConsumer buffer, Matrix4f pose, Vec3 c, double radius, int colour) {
+    static void ring(VertexConsumer buffer, Matrix4f pose, Vec3 c, double inner, double outer, float v0, float v1, int colour, float alpha) {
         float r = (colour >> 16 & 255) / 255f, g = (colour >> 8 & 255) / 255f, b = (colour & 255) / 255f;
-        double inner = Math.max(0, radius - BAND), outer = radius + BAND;
         for (int i = 0; i < RING_SEGMENTS; i++) {
             double a0 = i * 2 * Math.PI / RING_SEGMENTS, a1 = (i + 1) * 2 * Math.PI / RING_SEGMENTS;
-            corner(buffer, pose, c, inner, a0, r, g, b, 0);
-            corner(buffer, pose, c, outer, a0, r, g, b, 1);
-            corner(buffer, pose, c, outer, a1, r, g, b, 1);
-            corner(buffer, pose, c, inner, a1, r, g, b, 0);
+            corner(buffer, pose, c, inner, a0, r, g, b, alpha, v0);
+            corner(buffer, pose, c, outer, a0, r, g, b, alpha, v1);
+            corner(buffer, pose, c, outer, a1, r, g, b, alpha, v1);
+            corner(buffer, pose, c, inner, a1, r, g, b, alpha, v0);
         }
     }
 
-    /** The orb sprite's middle column: bright along the band's centre line, soft at its edges. */
-    private static void corner(VertexConsumer buffer, Matrix4f pose, Vec3 c, double radius, double angle, float r, float g, float b, float v) {
+    private static void corner(VertexConsumer buffer, Matrix4f pose, Vec3 c, double radius, double angle, float r, float g, float b, float alpha, float v) {
         buffer.vertex(pose, (float) (c.x + Math.cos(angle) * radius), (float) c.y, (float) (c.z + Math.sin(angle) * radius))
-                .color(r, g, b, 0.95f).uv(0.5f, v).uv2(LightTexture.FULL_BRIGHT).endVertex();
+                .color(r, g, b, alpha).uv(0.5f, v).uv2(LightTexture.FULL_BRIGHT).endVertex();
     }
 
     public static void clear() {

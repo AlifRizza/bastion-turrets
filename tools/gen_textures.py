@@ -214,10 +214,13 @@ MODEL_MATERIALS = {
     "plasma_cannon_turret": {"yaw_pivot": "armor", "hull_plates": "hex", "rivets": "steel", "dome": "steel", "glow_strips": "emitter",
                              "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "body": "armor",
                              "barrel_0": "steel", "coils": "frame", "glow_coils": "emitter", "bore": "bore"},
+    "thunderhead_turret": {"deck": "hex", "glow_deck": "emitter", "obelisk": "armor", "coils": "copper", "glow_seams": "emitter",
+                           "pylons": "steel", "glow_pylons": "emitter", "halo_0": "frame", "halo_1": "frame", "halo_2": "frame",
+                           "glow_halo_0": "emitter", "glow_halo_1": "emitter", "glow_halo_2": "emitter", "crown": "steel", "glow_crown": "emitter"},
     "tesla_turret": {"yaw_pivot": "armor", "body": "hex", "body_frame": "frame", "glow_strips": "emitter", "column": "steel",
                      "coil": "frame", "glow_coil": "emitter", "crown": "armor", "glow_crown": "emitter", "terminal": "steel",
                      "glow_terminal": "emitter", "electrodes": "steel", "glow_electrodes": "emitter", "sensor": "steel",
-                     "glow_lens": "emitter"},
+                     "glow_lens": "emitter", "mk2_armor": "armor", "mk2_stripe": "hazard"},
     **{f"satellite_uplink_t{tier}": {"base": "hex", "mast": "steel", "collars": "frame", "servo": "armor", "glow_servo": "emitter",
                                      "head": "frame", "dish": "armor", "dish_rim": "frame", "feed": "steel", "glow_beacon": "emitter",
                                      **({"antenna": "steel"} if tier >= 2 else {}), **({"glow_beacons": "emitter"} if tier == 3 else {})}
@@ -256,6 +259,7 @@ MATERIAL_COLOURS = {"armor": GUNMETAL, "hex": GUNMETAL, "frame": DARKSTEEL, "ste
                     "bore": BORE, "emitter": GLOW_BASE, "status": STATUS_BASE,
                     "hazard": rgb("E8B23A"),  # Mk2 rank band (0.6.0): yellow and dark diagonal stripes
                     "shell": rgb("B8322A"),  # Flak Cannon drum: red shell ends (0.6.0)
+                    "copper": rgb("B8733A"),  # Thunderhead coil bands (0.6.1)
                     # rustic, for the early-game base and turrets: wood, stone, iron, rope, leather, springs
                     "wood": rgb("A0723F"), "wood_dark": rgb("5C3D24"), "stone": rgb("75716A"), "iron_band": rgb("4A4C50"),
                     "rivet": rgb("A3A6AA"), "rope": rgb("BFA073"), "leather": rgb("7A4A2A"), "spring": rgb("80868D"),
@@ -1782,6 +1786,8 @@ TEXTURES = {
     "item/blue_inferno_turret_e.png": lambda: paint_model("blue_inferno_turret")[1],
     "item/flamethrower_turret.png": lambda: paint_model("flamethrower_turret")[0],
     "item/flamethrower_turret_e.png": lambda: paint_model("flamethrower_turret")[1],
+    "item/thunderhead_turret.png": lambda: paint_model("thunderhead_turret")[0],
+    "item/thunderhead_turret_e.png": lambda: paint_model("thunderhead_turret")[1],
     "item/tesla_turret.png": lambda: paint_model("tesla_turret")[0],
     "item/tesla_turret_e.png": lambda: paint_model("tesla_turret")[1],
     "item/fuel_canister.png": fuel_canister,

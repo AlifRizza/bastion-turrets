@@ -7,6 +7,24 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
+**NOW (2026-12-13 15:40): 0.6.1 Tesla upgrades (spec `docs/superpowers/specs/2026-12-13-turret-upgrades-tesla-design.md`,
+user "setuju" 14:14; plan `docs/superpowers/plans/2026-12-13-turret-upgrades-tesla.md`, "native" 14:30), committed
+2026-12-22 (user "commit"), `mod_version` 0.6.1, not pushed or uploaded.** Ledger with rulings: `.superpowers/sdd/2026-12-13-turret-upgrades-tesla/progress.md`.
+Stun: `TurretStun` (own tracker like TurretBurn; speed modifier -100%, target and path dropped before AI every tick,
+direct blows cancelled, creeper swellDir -1 at tick end; bosses never; no stacking; `stunImmunityTicks` 20 after) +
+`StunSync` (PROTOCOL 16) + `StunEffects`. Tesla Coil Mk2 (`tesla_mk2`, type tesla, `stun_ticks` 6, 20 blocks, 8 bolts,
+3 a target, 4800 FE; geo `mk2_armor`/`mk2_stripe`); Mk1 renamed "Tesla Coil Mk1". Thunderhead Obelisk
+(`thunderhead_turret`, Fortress, `ThunderheadWeapon`): charge 40, `onFire` pays 15000 FE and queues 5 strikes
+(`WeaponState.strikesLeft`, `busy()`), `tick()` strikes every 4 ticks: random valid grounded target under open sky
+(`findAll`), `Hitscan.trace` down from 40 above: first flyer the turret may hit takes it (no field); 24 + linear blast r3
+to 12, stun; ground strikes start `StaticFields` (r 5, 100 ticks (user 2026-12-13 19:11, was 2.5 / 60), pulse 10: 2 dmg + stun, overlapping fields stack in
+full (user 19:45), rule snapshotted). Params `static_*` (`field_*` are the Ion Rifle's). Overwatch: new `WeaponType.steerable`
+(turn_speed 0 weapons stay watch-only except the Thunderhead). Client: `ThunderEffects` (charge arcs + signal, strike
+bolts, field discs), halos turn/lift in WeaponModel (focusAngle), sounds `thunderhead.charge/strike/strike_tail`
+(`cut_sfx.py thunderhead_sfx()`, QC in SOUND_SHEET, listen `build/sfx-sheets/061_thunderhead_schedule.wav`). Model from
+the blockout `build/design-refs/thunderhead_blockout.png` (user has not answered on it yet). Showcase not run (no
+auto-open client): user runs `-Pshowcase=upgrades`. Tests `TeslaUpgradeTests` (15), `ThunderheadTests` (21).
+
 **NOW (2026-12-12 23:15): 0.6.0 released to git.** `mod_version` 0.6.0; committed and pushed (user "commit push"), upload
 folder `build/upload/0.6.0/` (release + dev jar from that commit, changelog, paste-ready description with the live
 pictures, LANGKAH.md). Store description: Weapons table replaced by eight turrets and "many more" (user). The user

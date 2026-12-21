@@ -250,6 +250,7 @@ public final class ClientTurret {
             chargeStart = level.getGameTime();
             ResourceLocation type = data == null ? null : data.type();
             var sound = BastionWeaponTypes.TESLA.getId().equals(type) ? BastionSounds.TESLA_CHARGE
+                    : BastionWeaponTypes.THUNDERHEAD.getId().equals(type) ? BastionSounds.THUNDERHEAD_CHARGE
                     : BastionWeaponTypes.LASER_SCYTHE.getId().equals(type) ? BastionSounds.LASER_SCYTHE_CHARGE
                     : BastionWeaponTypes.LASER_RIFLE.getId().equals(type) ? BastionSounds.LASER_CHARGE
                     : BastionWeaponTypes.RAILGUN.getId().equals(type) ? BastionSounds.RAILGUN_CHARGE
@@ -278,6 +279,16 @@ public final class ClientTurret {
             } else if (state == TurretState.IDLE) {
                 TeslaEffects.idle(level, this, color);
             }
+        } else if (data.type().equals(BastionWeaponTypes.THUNDERHEAD.getId())) {
+            // The halos spin up and rise with the charge, keep turning through the strikes, then wind down.
+            int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
+            float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : 0;
+            weapon.focusSpeed = state == TurretState.CHARGING ? 0.04f + 0.4f * progress * progress
+                    : state == TurretState.FIRING ? weapon.focusSpeed : weapon.focusSpeed * 0.94f;
+            weapon.prevFocusAngle = weapon.focusAngle;
+            weapon.focusAngle += weapon.focusSpeed;
+            if (state == TurretState.CHARGING) ThunderEffects.charging(level, this, progress, color);
+            else if (state == TurretState.IDLE) ThunderEffects.idle(level, this, color);
         } else if (BastionWeaponTypes.laser(data.type())) {
             // Focus rings spin up with the charge and wind down after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));

@@ -354,6 +354,37 @@ def skyguard_sfx():
         write(f"skyguard/fire_tail_{i}.ogg", finish(stack(1.7, (pitch(shot, down), 0, 0), (roll, 0.035, -8)), 0.4) * 10 ** (-5.0 / 20))
 
 
+def thunderhead_sfx():
+    """Thunderhead Obelisk (0.6.1, Mk3 of the Tesla Coil, spec 2026-12-13). Strike: the Tesla take's sharpest crack (its
+    first 0.12 s at the Tesla's own gain, 3 semitones down: a bigger bolt) for the snap; under it a close thunder clap from
+    earshot's catalogue (thunder/crack, learned from public-domain recordings, seeds 1 and 2 in sfx/earshot/) from just
+    before its peak, high-passed at 60 Hz, 2.4 s of its roll; and the bank's sub punch for the blow. Five strikes come
+    0.2 s apart, so the rolls overlap into one long peal. Far: the catalogue's distant thunder, muffled. Charge (2 s =
+    charge_ticks 40): the catalogue's tension rise up to its peak, the Tesla charge's buzz stretched over it (texture),
+    swelling, and the Tesla's crackle at the end as the signal leaves."""
+    tesla = scaled(load("tesla_coil_generated.wav"), 3.31, 3.61, -14.0)
+    snap = peaked(pitch(cut(tesla, 3.302, 3.422, fade_in=0.001, fade_out=0.03), 2 ** (-3 / 12)))
+    sub = peaked(load("earshot/sub_punch.wav"))
+    for i, name in enumerate(("thunder_crack_1.wav", "thunder_crack_2.wav")):
+        clap = load("earshot/" + name)
+        pk = int(np.argmax(np.abs(clap))) / RATE
+        # High-passed before the cut: the filter works on the whole clip at once and rang at a cut's hard ends (a click).
+        body = peaked(cut(highpass(clap, 60), max(0.0, pk - 0.08), pk + 2.4, fade_in=0.004, fade_out=0.9))
+        out = stack(2.6, (snap, 0, -5), (body, 0.02, 0), (sub, 0.0, -7))
+        # -19: a cycle's five strikes overlap 0.2 s apart; summed they stay under 0 dBFS (061_thunderhead_schedule.wav).
+        write(f"thunderhead/strike_{i}.ogg", finish(level(out, -19.0), 0.9) * 10 ** (-4.0 / 20))
+    far = load("earshot/thunder_distant_1.wav")
+    pk = int(np.argmax(np.abs(far))) / RATE
+    write("thunderhead/strike_tail.ogg", finish(level(cut(muffle(highpass(far, 40), 2000), max(0.0, pk - 0.9), pk + 2.6, fade_in=0.2, fade_out=1.0), -22.0), 1.0))
+    rise = load("earshot/charge_riser.wav")
+    pk = int(np.argmax(np.abs(rise))) / RATE
+    riser = peaked(cut(rise, max(0.0, pk - 1.9), pk + 0.1, fade_in=0.15, fade_out=0.05))
+    buzz = texture(tesla, ((7.62, 8.15),), 2.0, grain=0.12, seed=21)
+    buzz = peaked(buzz) * np.linspace(0.15, 1.0, len(buzz)) ** 2
+    crackle = peaked(cut(tesla, 2.783, 3.083, fade_in=0.002, fade_out=0.1))
+    write("thunderhead/charge.ogg", finish(level(stack(2.15, (riser, 0, -3), (buzz, 0, -6), (crackle, 1.8, -9)), -19.0), 0.1))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -362,6 +393,11 @@ def outdoor(x, seconds, decay, hz, seed):
     n = len(x) + len(ir)
     y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)
     return y * np.sqrt(np.sum(x ** 2) / max(np.sum(y ** 2), 1e-12))
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "thunderhead":
+    thunderhead_sfx()
+    sys.exit()
 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "hybrid":
@@ -648,3 +684,4 @@ if __name__ == "__main__":
         write(f"hive/drone_kamikaze_{i}.ogg", take(name, t0, 1.85, -14.5, fade_out=0.5))
 
     hybrid_060()
+    thunderhead_sfx()

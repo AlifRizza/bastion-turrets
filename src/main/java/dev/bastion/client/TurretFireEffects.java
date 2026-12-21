@@ -91,6 +91,10 @@ public final class TurretFireEffects {
             TeslaEffects.discharge(level, event, muzzle, color);
             return;
         }
+        if (fx == WeaponFx.THUNDERHEAD) {
+            ThunderEffects.signal(level, event, muzzle, color);
+            return;
+        }
         if (fx == WeaponFx.JAVELIN) { // cold launch straight up; the missile itself flies as an entity (JavelinEffects)
             if (weapon != null) weapon.doors = 1; // a launch the doors were not yet open for kicks them open
             VfxManager.play(fx.muzzle(), muzzle, new Vec3(0, 1, 0), VfxParams.of().color(color).seed(event.seed()));

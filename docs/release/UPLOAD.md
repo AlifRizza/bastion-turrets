@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.0
+# Upload sheet: 0.6.1
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.0/bastion-1.20.1-0.6.0.jar` (built from its commit) |
-| Version number         | 0.6.0                                                     |
-| Version name           | Bastion Turrets 0.6.0                                     |
+| File                   | `build/upload/0.6.1/bastion-1.20.1-0.6.1.jar` (built from its commit) |
+| Version number         | 0.6.1                                                     |
+| Version name           | Bastion Turrets 0.6.1                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -64,6 +64,33 @@ then 1.0.0. Store text: `DESCRIPTION_UPDATE_0.5.0.md` (0.5.0 and 0.6.0 parts in 
 0.5.1 (2026-11-01): the camera-mod crash fix, uploaded. 0.5.2 (TurretHitEvent, part hitboxes) was never uploaded on its own
 and ships inside **0.6.0** (2026-12-12): turret upgrades Mk2/Mk3, the Interceptor, new turret names. Store text: the whole
 description is replaced (`DESCRIPTION.curseforge.html`, Weapons table gone, user 2026-12-12); `DESCRIPTION_UPDATE_0.6.0.md`.
+0.6.1 (2026-12-13, user brainstorm): Tesla Coil Mk2 and the Thunderhead Obelisk; committed 2026-12-22, not uploaded.
+Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 line, Thunderhead Mk3 line, Overwatch line).
+
+## Changelog: 0.6.1
+
+Committed 2026-12-22, not uploaded yet. Upload folder: `build/upload/0.6.1/`.
+Network protocol 16: 0.6.0 clients cannot join a 0.6.1 server.
+
+```
+New: Tesla Coil upgrades
+- Tesla Coil Mk2 (Augment Core Mk2 at the Module Workstation): reaches 20 blocks (was 16), throws 8 bolts (was 5), up to 3
+  on one target, same damage. Static Shock: a bolt that hits stuns its target for 0.3 s: it stops, cannot attack, and a
+  creeper's fuse falls back. Bosses are never stunned, and a mob cannot be stunned again for 1 s after a stun.
+- Thunderhead Obelisk (Mk3 of the Tesla Coil, Fortress Turret Base): charges, sends an ion signal into the sky, then calls
+  five lightning strikes from the sky onto random ground enemies within 32 blocks under open sky: a bunched crowd takes
+  them on one spot, a scattered one all over. Each strike deals 24, a small blast around it and a 0.3 s stun. A flyer in a
+  bolt's path takes the strike instead. Each ground strike leaves a Static Field for 5 s, a glowing ring 5 blocks round,
+  that hurts and stuns enemies in it. Its own lightning: no fire, nothing turned into anything. Needs open sky over its spire; runs on FE.
+- Overwatch: aim the Thunderhead at a spot and its strikes come down there.
+- Research: the Augment Cores open both; the Tesla Coil's Codex page lists them.
+
+Renamed
+- Tesla Coil -> Tesla Coil Mk1 (your coils and configs are unchanged).
+
+For server owners
+- New server config stunImmunityTicks (default 20).
+```
 
 ## Changelog: 0.6.0
 

@@ -436,6 +436,13 @@ def tesla(path):
     k.bone("muzzle_0", "terminal", pivot=(0, TESLA_TERMINAL, 0))
     for i, (x, z) in enumerate(((0, -7.9), (7.9, 0), (0, 7.9), (-7.9, 0))):
         k.bone(f"muzzle_{i + 1}", "crown", pivot=(x, 25.2, z))
+    # Mk2 (0.6.1): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. Two
+    # armour plates on each face of the housing, either side of its cap, and a hazard band round its foot under the caps.
+    plates = []
+    for along in (-4.0, 4.0):
+        plates += k.faces4("mk2plate", 8.0, 3.0, 7.6, 2.4, 0.6, along=along)
+    k.bone("mk2_armor", "body", pivot=(0, 1.6, 0), cubes=plates)
+    k.bone("mk2_stripe", "body", pivot=(0, 1.6, 0), cubes=k.faces4("mk2band", 8.0, 1.8, 2.5, 11.0, 0.3))
     k.write("tesla_turret", path, bounds=(3, 3), offset=(0, 1, 0))
 
 # Railgun: pitch axle height and where the channel runs; railgun.json pivot_height = RG_P / 16, muzzle_length = -RG_TIP / 16.
@@ -1663,6 +1670,52 @@ def skyguard(path):
         k.bone(f"eject_{i}", f"pod_pitch_{i}", pivot=(cx + 6.9, 10.0 + o, cz + 1.8))
     k.write("skyguard_turret", path, bounds=(6, 4), offset=(0, 1, 0))
 
+
+# Thunderhead Obelisk: the spire tip is where the ion signal leaves, ThunderheadWeapon.CROWN = THUNDERHEAD_TIP / 16 (and
+# pivot_height in thunderhead.json). Approved blockout: build/design-refs/thunderhead_blockout.py.
+THUNDERHEAD_TIP = 70.0
+
+
+def thunderhead(path):
+    """Thunderhead Obelisk (0.6.1, Mk3 of the Tesla Coil) for the Fortress Turret Base: a tall obelisk tapering in steps,
+    wound with copper coil bands and glowing seams, four capacitor pylons on the deck corners, three ion halos round the
+    upper shaft (WeaponModel turns them, every other one the other way, and lifts them as they speed up while it
+    charges), an emitter crown and spire on top. It never turns. muzzle_0 = the spire tip (the ion signal), muzzle_1..4 =
+    the pylon tips (charging arcs leap from them to the obelisk)."""
+    k = Kit(256)
+    k.bone("root")
+    k.bone("deck", "root", cubes=k.octagon("deckplate", 20, 0, 1.6) + k.octagon("skirt", 18.5, -2.5, 0))
+    k.bone("glow_deck", "deck", cubes=k.ring8("gdeck", 19.0, 1.6, 1.9, 0.4, width=5))
+    body = (k.chamfer("plinth", 10, 3, 1.6, 5) + k.chamfer("lower", 8, 2.5, 5, 22) + k.chamfer("mid", 6.5, 2, 22, 40)
+            + k.chamfer("upper", 5, 1.6, 40, 54) + k.chamfer("neck", 3.5, 1, 54, 58))
+    k.bone("obelisk", "root", cubes=body)
+    bands = []
+    for y in (8, 12, 16):
+        bands += k.ring8("coilband", 8.0, y, y + 1.6, 0.8)
+    for y in (26, 31, 36):
+        bands += k.ring8("coilbandm", 6.5, y, y + 1.4, 0.7)
+    k.bone("coils", "obelisk", cubes=bands)
+    k.bone("glow_seams", "obelisk", cubes=k.faces4("gseam", 6.5, 22.5, 39.5, 0.8, 0.1) + k.faces4("gseamu", 5.0, 40.5, 53.5, 0.8, 0.1))
+    pylons, tips, corners = [], [], ((-13.5, -13.5), (13.5, -13.5), (13.5, 13.5), (-13.5, 13.5))
+    for x, z in corners:
+        pylons += k.octagon("pylon", 2.2, 1.6, 14, cx=x, cz=z) + k.octagon("pylonring", 2.8, 6, 7.2, cx=x, cz=z)
+        pylons += [k.box("ball", x - 1.6, 14, z - 1.6, x + 1.6, 17, z + 1.6)]
+        tips.append(k.box("gtip", x - 0.8, 17, z - 0.8, x + 0.8, 17.6, z + 0.8))
+    k.bone("pylons", "root", cubes=pylons)
+    k.bone("glow_pylons", "pylons", cubes=tips)
+    for i, (y, r) in enumerate(((43, 9.0), (48, 8.0), (52.5, 7.0))):
+        k.bone(f"halo_{i}", "obelisk", pivot=(0, y, 0), cubes=k.ring8(f"halo{i}", r, y, y + 0.9, 0.9))
+        k.bone(f"glow_halo_{i}", f"halo_{i}", pivot=(0, y, 0), cubes=k.ring8(f"ghalo{i}", r - 0.9, y + 0.2, y + 0.7, 0.1))
+    crown = (k.octagon("crownhub", 4.2, 58, 61) + k.ring8("toroid", 4.2, 58.5, 61.5, 3.4) + k.octagon("spire", 1.6, 61, 66)
+             + k.octagon("spiretop", 0.9, 66, 69))
+    k.bone("crown", "obelisk", pivot=(0, 60, 0), cubes=crown)
+    k.bone("glow_crown", "crown", pivot=(0, 60, 0), cubes=k.ring8("gcrown", 7.6, 59.6, 60.4, 0.12)
+           + [k.box("gspire", -0.6, 69, -0.6, 0.6, THUNDERHEAD_TIP, 0.6)])
+    k.bone("muzzle_0", "crown", pivot=(0, THUNDERHEAD_TIP, 0))
+    for i, (x, z) in enumerate(corners):
+        k.bone(f"muzzle_{i + 1}", "pylons", pivot=(x, 17.6, z))
+    k.write("thunderhead_turret", path, bounds=(5, 5), offset=(0, 1, 0))
+
 out = sys.argv[1] if len(sys.argv) > 1 else GEO
 gun(f"{out}/gun_turret.geo.json")
 machine_gun(f"{out}/machine_gun_turret.geo.json")
@@ -1678,6 +1731,7 @@ missile_launcher(f"{out}/missile_launcher_turret.geo.json")
 missile(f"{out}/entity/turret_missile.geo.json")
 flamethrower(f"{out}/flamethrower_turret.geo.json")
 tesla(f"{out}/tesla_turret.geo.json")
+thunderhead(f"{out}/thunderhead_turret.geo.json")
 laser_rifle(f"{out}/laser_rifle_turret.geo.json")
 railgun(f"{out}/railgun_turret.geo.json")
 mortar(f"{out}/mortar_turret.geo.json")

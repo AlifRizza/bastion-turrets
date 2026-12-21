@@ -22,6 +22,7 @@ public final class BastionConfig {
     public static final ForgeConfigSpec.IntValue WORKSTATION_ENERGY_CAPACITY;
     public static final ForgeConfigSpec.IntValue WORKSTATION_MAX_INPUT;
     public static final ForgeConfigSpec.BooleanValue MORTAR_BLOCK_FIRE;
+    public static final ForgeConfigSpec.IntValue STUN_IMMUNITY_TICKS;
     public static final ForgeConfigSpec.IntValue FEED_HUB_ENERGY_CAPACITY;
     public static final ForgeConfigSpec.IntValue FEED_HUB_MAX_INPUT;
     public static final ForgeConfigSpec.IntValue FEED_HUB_ITEMS_PER_TICK;
@@ -75,6 +76,9 @@ public final class BastionConfig {
         MORTAR_BLOCK_FIRE = b
                 .comment("Whether Hellfire Mortar shells set burnable blocks in their fire patch on (vanilla) fire. The patch burns mobs and players either way.")
                 .define("mortarBlockFire", true);
+        STUN_IMMUNITY_TICKS = b
+                .comment("Ticks a mob cannot be stunned again after a Static Shock stun ends (Tesla Coil Mk2, Thunderhead Obelisk), so turrets cannot hold it forever.")
+                .defineInRange("stunImmunityTicks", 20, 0, 200);
         FEED_HUB_ENERGY_CAPACITY = b
                 .comment("FE each Feed Hub block stores; a merged structure holds this times its blocks.")
                 .defineInRange("feedHubEnergyCapacity", 50000, 0, Integer.MAX_VALUE);

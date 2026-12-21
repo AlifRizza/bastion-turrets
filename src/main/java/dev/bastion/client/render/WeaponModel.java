@@ -83,6 +83,15 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         for (CoreGeoBone bone : getAnimationProcessor().getRegisteredBones()) if (bone.getName().startsWith("mk2_")) bone.setHidden(!mk2);
         getBone("focus_rings").ifPresent(bone -> bone.setRotZ(focus)); // Laser Rifle
         getBone("dome_ring").ifPresent(bone -> bone.setRotY(focus)); // Repulsor Dome
+        // Thunderhead: its three ion halos turn (every other one the other way) and lift as they speed up (focusSpeed).
+        float lift = animatable instanceof WeaponAnimatable weapon ? Math.min(1f, weapon.focusSpeed / 0.44f) : 0;
+        for (int i = 0; i < 3; i++) {
+            float sign = i % 2 == 0 ? 1 : -1, rise = lift * (3 + i);
+            getBone("halo_" + i).ifPresent(bone -> {
+                bone.setRotY(sign * focus);
+                bone.setPosY(rise);
+            });
+        }
         getBone("yaw_pivot").ifPresent(bone -> bone.setRotY(yawRad));
         getBone("pitch_pivot").ifPresent(bone -> bone.setRotX(pitchRad));
         // Skyguard: each pod turns on its own (PodSync, the same angles as yaw_pivot / pitch_pivot); held, in the Codex and

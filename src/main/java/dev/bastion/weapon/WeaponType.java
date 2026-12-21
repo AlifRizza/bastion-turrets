@@ -121,6 +121,14 @@ public abstract class WeaponType {
         return point;
     }
 
+    /**
+     * Overwatch: whether a controller aims it. A weapon that never turns is watch-only (the Tesla Coil fires on its own while
+     * watched), unless it comes down on a spot from above (the Thunderhead).
+     */
+    public boolean steerable(WeaponData data) {
+        return data.aim().turnSpeed() > 0;
+    }
+
     /** Weapons that lob shells on an arc (Mortar): the Overwatch view draws their trajectory (Ballistics). */
     public boolean ballistic() {
         return false;

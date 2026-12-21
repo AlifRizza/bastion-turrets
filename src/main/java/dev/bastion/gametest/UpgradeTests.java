@@ -293,12 +293,12 @@ public class UpgradeTests {
         });
     }
 
-    /** The wire format of TurretImpactEvent changed in 0.6.0 (float normals), so a 0.5.x side must be refused at login. */
+    /** The wire format of TurretImpactEvent changed in 0.6.0 (float normals), so a 0.5.x side must be refused at login; 0.6.1 adds StunSync (16). */
     @GameTest(template = ARENA, batch = "networkProtocolFollowsTheImpactPacket")
     public static void networkProtocolFollowsTheImpactPacket(GameTestHelper helper) throws ReflectiveOperationException {
         java.lang.reflect.Field protocol = dev.bastion.network.BastionNetwork.class.getDeclaredField("PROTOCOL");
         protocol.setAccessible(true);
-        helper.assertTrue("15".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 15");
+        helper.assertTrue("16".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 16");
         helper.succeed();
     }
 

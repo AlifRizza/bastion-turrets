@@ -1,0 +1,33 @@
+{
+  "type": "bastion:thunderhead",
+  "ammo": "bastion:ammo/energy",
+  "energy_color": "#86A8FF",
+  "range": 32,
+  "fire_interval": 120,
+  "damage": 24,
+  "ammo_per_shot": 0,
+  "turn_speed": 0,
+  "aim_tolerance": 180,
+  "aim_lock_ticks": 0,
+  "min_pitch": 0,
+  "max_pitch": 0,
+  "pivot_height": 4.375,
+  "muzzle_length": 0,
+  "params": {
+    "charge_ticks": 40,
+    "strikes": 5,
+    "strike_interval": 4,
+    "strike_height": 40,
+    "stun_ticks": 6,
+    "blast_radius": 3,
+    "blast_edge_damage": 12,
+    "static_radius": 5,
+    "static_ticks": 100,
+    "static_pulse_ticks": 10,
+    "static_damage": 2,
+    "manual_scatter": 1.5,
+    "energy_per_shot": 15000,
+    "energy_capacity": 60000,
+    "max_input": 4000
+  }
+}

@@ -1046,3 +1046,56 @@ in each pod's sector).
 6. **Bahasa Indonesia**: the same English names (Sentry Mk1, not "Turret Senapan"); the Formerly line reads "Dulu: Turret
    Senapan"; descriptions stay Indonesian.
 7. **Codex, research tree, Jade, Control Hub, config comments**: the new names everywhere.
+
+
+## Turret upgrades Mk2/Mk3: Tesla Coil (0.6.1)
+
+Spec `docs/superpowers/specs/2026-12-13-turret-upgrades-tesla-design.md`. Scene: `-Pshowcase=upgrades` (21 slots now: the
+Tesla Coil Mk1, Mk2 and the Thunderhead Obelisk after the Aegis Skyguard; the Thunderhead on a Fortress with a bunch of five
+husks 12 blocks north, a straggler beside them and a phantom 6 blocks over the bunch).
+
+1. **Recipes (survival)**: with Augment Core Mk2 researched, Tesla Coil Mk1 + Augment Core Mk2 at the Module Workstation
+   gives Tesla Coil Mk2. With Mk3: Storm Spire (Part Workstation: iron blocks, copper blocks, lightning rods) and Ion Uplink
+   (iron block, amethyst shards, redstone block) + Tesla Coil Mk2 + Augment Core Mk3 at the Part Assembler gives the
+   Thunderhead Obelisk.
+2. **Names**: the Mk1 now reads "Tesla Coil Mk1" (tooltip still "Formerly: Tesla Coil Turret"); "Tesla Coil Mk2",
+   "Thunderhead Obelisk"; the same names in Indonesian.
+3. **Mk2 looks**: two armour plates on each face of the housing beside its cap and a yellow hazard band round its foot. A
+   Mk1 next to it shows none of these (placed, in hand, in the Codex).
+4. **Mk2 numbers**: reaches 20 blocks (a husk 18 blocks away is struck; the Mk1 leaves it), 8 bolts a discharge, at most 3
+   on one target (a lone husk takes 3), 10 damage each, 4,800 FE a discharge.
+5. **Static Shock (Mk2)**: a struck zombie stops dead for 0.3 s with blue sparks crawling over it and does not hit you;
+   a creeper about to blow stops its fuse. A boss (the Wither) takes the damage but is never stunned. Right after a stun the
+   mob cannot be stunned again for 1 s (`stunImmunityTicks` in the server config): a ring of Mk2s cannot hold it forever.
+6. **Thunderhead** (Fortress Turret Base only; a Large or small base refuses it): a tall obelisk with copper coil bands, four
+   pylons on the deck corners, three halos round its upper shaft, a spire on top. It never turns.
+7. **Charge and strikes**: with a husk in range under open sky: for 2 s arcs leap from the pylons to the obelisk, the halos
+   speed up and rise, a thin signal climbs from the spire into the sky (rising charge sound); then a wide signal flashes
+   up and five thick bolts come down from the sky 0.2 s apart, each with a ground flash, a ring and thunder (far away a
+   rumble). One every 6 s, 15,000 FE a cycle.
+8. **Bunched vs scattered**: one husk (or a tight bunch): all five strikes land on it. Husks spread out: the strikes fall
+   on several of them.
+9. **Ground only, open sky**: a phantom flying alone is never picked; a husk under a roof is never struck; with a block
+   over the spire the obelisk does not fire at all (as the Javelin's silo).
+10. **Flyer in the way**: a phantom right over a husk takes the strike (and its blast), the husk under it none, and no
+    field is left. A bat or a parrot over the husk is no shield and takes nothing.
+11. **Blast**: another hostile 2 blocks from the struck one takes between 12 and 24; a villager, a cow or your pet beside it
+    takes nothing and is not stunned. No fire on grass or planks, a struck creeper is not charged, no pig turns into anything.
+12. **Static Field**: each ground strike leaves a blue crackling disc (5 blocks round) for 5 s. Its edge is a bright ring of
+    light that spreads out from the strike, flickers, and fades in the last 0.5 s; a ripple runs from the centre to the
+    ring every 0.5 s, and the edge reads clearly by day on grass and sand and by night. Hostiles in it take 2 every
+    0.5 s; a pulse stuns them 0.3 s, then the 1 s immunity lets the next two pulses pass, so they freeze about every third
+    pulse and can crawl out in between. Fields on top of each other
+    stack in full: a mob under two fields takes 2 + 2 every 0.5 s, under five 10 (the stun does not stack).
+13. **Off / no FE / gone**: switch it off mid-cycle: the rest of the strikes are off, fields on the ground run out on their
+    own. Exactly 15,000 FE stored: one full cycle, then No Ammo.
+14. **Overwatch**: control the Thunderhead: aim at the ground and hold fire: its cycle comes down on the crosshair (within
+    1.5 blocks), fields too. A spot under a roof: nothing fires, no FE spent. The Tesla Coils can still only be watched.
+15. **Codex, JEI, config**: the Tesla Coil's Codex page lists its Upgrades (Mk2, Thunderhead Obelisk); JEI shows both
+    weapon pages and recipes; config sections `[tesla_mk2]` (with `stun_ticks`) and `[thunderhead]` (`strikes`,
+    `strike_interval`, `strike_height`, `static_radius`, `static_ticks`, `static_pulse_ticks`, `static_damage`,
+    `manual_scatter`, ...); a changed value shows in play.
+16. **Sounds**: listen first to `build/sfx-sheets/061_thunderhead_schedule.wav` (charge, five strikes 0.2 s apart, the
+    field's crackle). In game: the five strikes roll into one peal without clipping.
+17. **Multiplayer**: a 0.6.0 client cannot join a 0.6.1 server (network protocol 16).
+18. GameTests: `TeslaUpgradeTests` (15), `ThunderheadTests` (21).

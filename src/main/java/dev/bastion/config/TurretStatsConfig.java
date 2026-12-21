@@ -44,7 +44,7 @@ public final class TurretStatsConfig {
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
     public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher",
-            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "missile_launcher", "tesla", "railgun",
+            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
             "mortar", "repulsor_dome", "plasma_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
@@ -54,7 +54,7 @@ public final class TurretStatsConfig {
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
             Map.entry("repulsor", "Repulsor"), Map.entry("ion_rifle", "Ion Projector"),
             Map.entry("plasma_repeater", "Plasma Repeater"), Map.entry("missile_launcher", "Hydra Missile Pod"),
-            Map.entry("tesla", "Tesla Coil"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar"),
+            Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar"),
             Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
             Map.entry("cobblestone", "Cobble Slinger"), Map.entry("snowball", "Snow Repeater"), Map.entry("potato", "Spud Blaster"),
             Map.entry("arrow_launcher", "Volley Launcher"), Map.entry("javelin", "Javelin"), Map.entry("brood_cannon", "Broodmother Cannon"), Map.entry("hive_carrier", "Hive Carrier"));
@@ -98,6 +98,15 @@ public final class TurretStatsConfig {
             Map.entry("bolt_speed", new Key("Bolt speed in blocks per tick.", 0.01, 100)),
             Map.entry("bolts", new Key("Lightning bolts per discharge.", 1, 64)),
             Map.entry("bolts_per_target", new Key("Most bolts one target takes per discharge.", 1, 64)),
+            Map.entry("stun_ticks", new Key("Ticks a hit stuns for (bosses never; 0 = no stun).", 0, 200)),
+            Map.entry("strikes", new Key("Lightning strikes per cycle.", 1, 64)),
+            Map.entry("strike_interval", new Key("Ticks between the strikes of a cycle.", 1, 200)),
+            Map.entry("strike_height", new Key("Blocks above its target a strike comes down from (a flyer in that column takes it).", 1, 256)),
+            Map.entry("static_radius", new Key("Radius in blocks of the Static Field a ground strike leaves.", 0, 16)),
+            Map.entry("static_ticks", new Key("Ticks a Static Field lasts.", 1, 1200)),
+            Map.entry("static_pulse_ticks", new Key("Ticks between a Static Field's pulses (each hurts and stuns).", 1, 200)),
+            Map.entry("static_damage", new Key("Damage of each Static Field pulse.", 0, 1000)),
+            Map.entry("manual_scatter", new Key("Blocks the strikes scatter round the crosshair under Overwatch.", 0, 16)),
             Map.entry("boss_multiplier", new Key("Damage multiplier against bosses.", 0, 100)),
             Map.entry("bullet_speed", new Key("Bullet speed in blocks per tick.", 0.01, 100)),
             Map.entry("burn_damage", new Key("Damage per second while burning.", 0, 10000)),

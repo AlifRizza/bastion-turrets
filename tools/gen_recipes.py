@@ -121,7 +121,8 @@ TOOLS = {"repair_kit": ({"iron_ingot": 2, "copper_ingot": 1, "redstone": 1}, 60,
          "augment_core_mk3": ({"netherite_scrap": 1, "diamond": 2, "amethyst_shard": 2}, 140, 8000, 1)}
 # Turret upgrades (0.6.0): Mk1 module + Augment Core Mk2 -> Mk2 at the Module Workstation, in a tab of their own.
 MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_turret", "shotgun_turret_mk2": "shotgun_turret",
-       "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret"}
+       "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret",
+       "tesla_turret_mk2": "tesla_turret"}
 # Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
 # Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
 MK3 = {"executioner_turret": ("gun_turret_mk2", {
@@ -141,7 +142,10 @@ MK3 = {"executioner_turret": ("gun_turret_mk2", {
     "laser_scythe_gimbal": ({"iron_block": 2, "iron_ingot": 4, "redstone": 4}, LARGE_PART)}),
        "skyguard_turret": ("anti_air_turret_mk2", {
     "skyguard_pods": ({"iron_block": 2, "iron_ingot": 4, "copper_ingot": 4}, LARGE_PART),
-    "skyguard_radar": ({"iron_block": 1, "redstone": 6, "gold_ingot": 2}, LARGE_PART)})}
+    "skyguard_radar": ({"iron_block": 1, "redstone": 6, "gold_ingot": 2}, LARGE_PART)}),
+       "thunderhead_turret": ("tesla_turret_mk2", {
+    "thunderhead_spire": ({"iron_block": 2, "copper_block": 2, "lightning_rod": 2}, LARGE_PART),
+    "thunderhead_uplink": ({"iron_block": 1, "amethyst_shard": 4, "redstone_block": 1}, LARGE_PART)})}
 
 # Turret Control Hub (PLAN "Turret Control Hub"): its own tab at the Module Workstation. result: (ingredients, time, energy, count)
 HUB = {"hub_casing": ({"iron_ingot": 4, "copper_ingot": 2, "redstone": 1}, 60, 1000, 8),

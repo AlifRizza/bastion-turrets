@@ -394,6 +394,37 @@
       }
     ]
   },
+  "thunderhead.charge": {
+    "subtitle": "subtitles.bastion.thunderhead.charge",
+    "sounds": [
+      {
+        "name": "bastion:thunderhead/charge",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "thunderhead.strike": {
+    "subtitle": "subtitles.bastion.thunderhead.strike",
+    "sounds": [
+      {
+        "name": "bastion:thunderhead/strike_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:thunderhead/strike_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "thunderhead.strike_tail": {
+    "subtitle": "subtitles.bastion.thunderhead.strike_tail",
+    "sounds": [
+      {
+        "name": "bastion:thunderhead/strike_tail",
+        "attenuation_distance": 128
+      }
+    ]
+  },
   "tesla.charge": {
     "subtitle": "subtitles.bastion.tesla.charge",
     "sounds": [

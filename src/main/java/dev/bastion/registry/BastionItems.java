@@ -101,6 +101,12 @@ public final class BastionItems {
     /** Runs on Forge Energy fed into the base, no ammo. */
     public static final RegistryObject<WeaponModuleItem> TESLA_TURRET = REGISTER.register("tesla_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("tesla"), true));
+    /** Tesla Coil Mk2 (0.6.1): 20 blocks, 8 bolts, each stuns (Static Shock); same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> TESLA_TURRET_MK2 = REGISTER.register("tesla_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("tesla_mk2"), BaseKind.LARGE, "tesla_turret"));
+    /** Thunderhead Obelisk (0.6.1, Mk3 of the Tesla Coil): lightning from the sky on ground targets, Static Fields; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> THUNDERHEAD_TURRET = REGISTER.register("thunderhead_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("thunderhead"), BaseKind.FORTRESS));
     /** Anti-boss gun: a Rail Slug and FE per shot. */
     public static final RegistryObject<WeaponModuleItem> RAILGUN_TURRET = REGISTER.register("railgun_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("railgun"), true));
@@ -240,7 +246,7 @@ public final class BastionItems {
             "machine_gun_barrels", "machine_gun_receiver", "machine_gun_mount",
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
-            "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar",
+            "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -270,6 +276,7 @@ public final class BastionItems {
         if (module == FLAMETHROWER_TURRET.get()) return List.of(FLAMETHROWER_TURRET_MK2.get(), BLUE_INFERNO_TURRET.get());
         if (module == LASER_RIFLE_TURRET.get()) return List.of(LASER_RIFLE_TURRET_MK2.get(), LASER_SCYTHE_TURRET.get());
         if (module == ANTI_AIR_TURRET.get()) return List.of(ANTI_AIR_TURRET_MK2.get(), SKYGUARD_TURRET.get());
+        if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());
         return List.of();
     }
 

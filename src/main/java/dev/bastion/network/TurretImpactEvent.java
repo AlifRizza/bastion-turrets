@@ -26,10 +26,13 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
      * Brood capsule coming to rest / opening (source = the capsule); SPIDER_BURST: a Brood spider's death burst, scale = its radius.
      * DRONE_SHOT: a Hive drone's bullet ending at pos (source = the drone, scale 1 on a hit else 0, normal = the face hit);
      * DRONE_KAMIKAZE: a drone's dive bursting at pos, scale = its radius. EXECUTE: an Executioner hit under its threshold
-     * landing at pos (source = the target), the x3 flash and thud.
+     * landing at pos (source = the target), the x3 flash and thud. THUNDER_STRIKE: a Thunderhead bolt from the sky ending at
+     * pos (on the ground, or on the flyer that took it), normal.y = how far above pos it starts, scale = its blast radius, source = its colour (RGB).
+     * STATIC_FIELD: a Thunderhead field on the ground centred on pos, scale = seconds it lasts, normal.x = its radius, source = its colour (RGB).
      */
     public static final int DESTROYED = 0, TIER_UP = 1, ROCKET_BLAST = 2, MISSILE_BLAST = 3, MORTAR_BLAST = 4, FIRE_PATCH = 5, JAVELIN_BLAST = 6,
-            BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11, EXECUTE = 12;
+            BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11, EXECUTE = 12,
+            THUNDER_STRIKE = 13, STATIC_FIELD = 14;
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeDouble(pos.x);

@@ -92,7 +92,7 @@ public final class ArcRenderer {
     }
 
     /** A deeper, more saturated shade: alpha-blended over a bright sky it still shows as colour. */
-    static int deepen(int argb) {
+    public static int deepen(int argb) {
         return (int) ((argb >> 16 & 255) * 0.45f) << 16 | (int) ((argb >> 8 & 255) * 0.55f) << 8 | (argb & 255);
     }
 

@@ -824,5 +824,32 @@
       "array",
       "glow_radar"
     ]
+  },
+  "thunderhead_spire": {
+    "model": "thunderhead_turret",
+    "texture": "item/thunderhead_turret",
+    "bones": [
+      "obelisk",
+      "coils",
+      "glow_seams",
+      "halo_0",
+      "halo_1",
+      "halo_2",
+      "glow_halo_0",
+      "glow_halo_1",
+      "glow_halo_2",
+      "crown",
+      "glow_crown"
+    ]
+  },
+  "thunderhead_uplink": {
+    "model": "thunderhead_turret",
+    "texture": "item/thunderhead_turret",
+    "bones": [
+      "deck",
+      "glow_deck",
+      "pylons",
+      "glow_pylons"
+    ]
   }
 }
