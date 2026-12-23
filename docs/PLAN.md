@@ -11,9 +11,10 @@
 1. Simpan file ini sebagai `docs/PLAN.md` di root repo.
 2. Buat `CLAUDE.md` di root repo:
    ```markdown
-   Baca docs/PLAN.md sebelum mengerjakan apa pun.
+   Sebelum mengubah kode, aset, atau balance, baca docs/PLAN.md bagian 1 (Quality Bar), bagian 9 (Aturan Kerja), dan bagian lain yang menyangkut pekerjaan itu. Tidak perlu membaca seluruh file.
    Kerjakan HANYA fase yang diminta. Patuhi bagian 1 (Quality Bar) dan bagian 9 (Aturan Kerja) tanpa pengecualian.
    Setelah selesai satu fase: pastikan `./gradlew build` lolos, lalu tulis checklist cara saya mengetesnya di game.
+   Untuk efek visual, model, dan tekstur: versi pertama harus sudah dipoles, yaitu tepi halus, resolusi cukup untuk ukurannya di layar, dan jelas berbeda dari efek turret lain. Aturan "perubahan terkecil" (ponytail) berlaku untuk kode, bukan untuk tampilan.
    ```
 3. Prompt pertama di Claude Code: `Kerjakan Fase 0 dari docs/PLAN.md.`
 4. Setelah tiap fase: jalankan `./gradlew runClient`, test di game, kirim feedback visual (screenshot/rekaman + apa yang kurang), baru lanjut fase berikutnya.
@@ -800,8 +801,8 @@ Blok **Feed Hub**: turret base standar 1x1 dipasang di sisi-sisinya (punggung ba
 
 **VFX** (framework sendiri, tanpa partikel vanilla)
 - Ion (`#8099FF`): kilatan biru di moncong; peluru = kepala putih kekuningan + jejak biru lurus ~6 blok yang memudar ke belakang; kena: cincin biru membesar + percikan biru, kepala mengecil jadi inti biru; sinar ke tiap target = strip lurus dua lapis (inti terang + pinggiran lembut, render `BEAM`) dengan glow kecil di ujung target; semua memudar dalam 6 tick. Bentuk lurus membedakannya dari petir zig-zag Tesla yang warnanya mirip.
-- Plasma Repeater (`#3DFF6E`): bola = inti putih + halo hijau + jejak pendek ~1 blok; kena: semburan hijau kecil + percikan + decal hangus kecil (memudar ~2 dtk); laras berpendar hijau sesuai heat, uap + desis saat vent (pola MG).
-- Plasma Cannon (`#3DFF6E`): charge = bola hijau tumbuh di moncong + partikel tersedot masuk; bola besar = inti putih + halo hijau berdenyut + jejak ~3 blok (charge dan tembakan tidak berubah). Ledakan (dari frame video BFG 9000): kilatan inti putih-kuning yang menyilaukan, awan bola api hijau bergulung sebesar radius (~1 dtk, putih di tengah lalu hijau lalu memudar gelap), bintik gelap, percikan dan bara hijau, gelombang hijau datar, cahaya kuat, camera shake ~12 blok, kilatan layar untuk yang dekat, bekas hangus hijau besar di tanah (juga saat kena mob: di tanah di bawahnya).
+- Plasma Repeater (`#3DFF6E`): bola = inti putih + halo hijau + jejak pendek ~1 blok; kena (0.6.2): bola plasma kecil berserat + petir pendek menjauh dari permukaan + percikan + decal hangus kecil (memudar ~2 dtk); laras berpendar hijau sesuai heat, uap + desis saat vent (pola MG).
+- Plasma Cannon (`#3DFF6E`): charge = bola hijau tumbuh di moncong + partikel tersedot masuk; bola besar = inti putih + halo hijau berdenyut + jejak ~3 blok (charge dan tembakan tidak berubah). Ledakan (dari frame video BFG 9000, digambar ulang 0.6.2, `BlastWaves.plasma`): kilatan putih yang menyilaukan, bola plasma sebesar radius dengan serat terang (~1,5 dtk, akhirnya terurai dalam kabut hijau tipis, tanpa asap hitam), petir yang berubah tiap tick, gelombang hijau di tanah sampai batas radius, percikan dan bara hijau, cahaya kuat, camera shake ~12 blok, kilatan layar untuk yang dekat, bekas hangus hijau besar di tanah (juga saat kena mob: di tanah di bawahnya).
 - SFX placeholder baru (8, `gen_sounds.py`, masuk sound sheet): `ion_fire`, `ion_hit`, `plasma_repeater_fire`, `plasma_hit_small`, `plasma_vent`, `plasma_cannon_charge`, `plasma_cannon_fire`, `plasma_cannon_hit` (`plasma_fragment` dihapus bersama cincin pecahan).
 
 **Survival**: part lewat Part Workstation, dirakit di Part Assembler (angka di `tools/gen_recipes.py`). Ion Rifle (part kecil): Ion Barrel (iron, copper, amethyst shard), Ion Capacitor (copper, redstone, gold), Ion Mount (iron, observer). Plasma Repeater (part kecil): Plasma Barrel (iron, glass, glowstone dust), Plasma Chamber (copper, glowstone dust, blaze powder), Repeater Mount (iron, observer). Plasma Cannon (part besar): Cannon Core (diamond, glowstone block, blaze rod), Cannon Barrel (iron block, copper block), Cannon Mount (iron, copper, observer). Lang en_us + id_id, tooltip, creative tab Weapon Modules dan Ammo.
@@ -1802,6 +1803,9 @@ Large Base 2x2. Machine Gun → Machine Gun Mk2 → **Autocannon** (berat, damag
 Core Mk2 di Module Workstation; Mk3 = module Mk2 + Augment Core Mk3 + 2 part Mk3 di Part Assembler; hanya lewat station
 (tidak klik kanan ke turret). Jackhammer tetap nama hybrid 0.7.0. Turret baru **Anti-Air** (Large Base, hanya mob terbang,
 empat laras; revisi user 21:31, disetujui 21:49). Turret lain menyusul di 0.6.x satu per satu.
+Jalur Salvo Pod (0.6.2, user 2026-12-22, spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`): Salvo Pod
+Mk2 (12 + 16 dmg, radius 4,5, salvo 5,4 dtk, shrapnel 1,5 dtk) → **Devastator Cluster Battery** (Large Base: 4 roket induk pecah
+jadi 24 bom merata di atas kerumunan terpadat, 56 blok, tanpa batas damage per mob).
 
 ---
 

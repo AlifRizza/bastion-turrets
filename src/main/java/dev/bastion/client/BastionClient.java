@@ -89,6 +89,7 @@ public final class BastionClient {
         event.registerEntityRenderer(BastionEntities.TURRET_HITBOX.get(), NoopRenderer::new);
         event.registerEntityRenderer(BastionEntities.TURRET_ROCKET.get(), RocketRenderer::new);
         event.registerEntityRenderer(BastionEntities.TURRET_MISSILE.get(), context -> new RocketRenderer<>(context, "turret_missile"));
+        event.registerEntityRenderer(BastionEntities.TURRET_CLUSTER_ROCKET.get(), context -> new RocketRenderer<>(context, "turret_cluster_rocket"));
         event.registerEntityRenderer(BastionEntities.TURRET_MORTAR_SHELL.get(), context -> new RocketRenderer<>(context, "turret_mortar_shell"));
         event.registerEntityRenderer(BastionEntities.TURRET_BROOD_CAPSULE.get(), BroodCapsuleRenderer::new);
         event.registerEntityRenderer(BastionEntities.BROOD_SPIDER.get(), BroodSpiderRenderer::new);

@@ -11,6 +11,7 @@ import dev.bastion.turret.TurretHitboxEntity;
 import dev.bastion.weapon.FirePatches;
 import dev.bastion.weapon.Hitscan;
 import dev.bastion.weapon.LeadSolver;
+import dev.bastion.weapon.StaticFields;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -34,12 +35,13 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
- * Rocket from a Rocket Launcher Turret, homing missile from a Missile Launcher Turret, or shell from a Mortar (same class,
- * three entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
+ * Rocket from a Rocket Launcher Turret, homing missile from a Missile Launcher Turret, shell from a Mortar, or parent rocket
+ * from a Cluster Battery (same class, four entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
  * limited turn rate, picking a new valid target if its own dies; a shell falls on a ballistic arc and leaves a fire patch
- * (FirePatches). All explode on the first block or valid target they meet, or in the air when the fuel runs out.
+ * (FirePatches); a parent rocket flies an arc too and splits into bomblets at its end (ClusterBatteryWeapon). All others explode on the first block or valid target they meet, or in the air when the fuel runs out.
  * Valid = what the firing turret's filter would shoot; they fly past everything else, and the blast spares it too. A shot
  * fired under Overwatch control hits by the controller's rule instead, except a missile chasing for the filter: one fired
  * with no lock, or whose lock is gone (user 2026-10-22).
@@ -70,6 +72,13 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
     private UUID controller;
     @Nullable
     private FirePatches.Patch firePatch;
+    @Nullable
+    private StaticFields.Field shrapnel;
+    /** Cluster Battery parent rockets: what happens where it splits (instead of an explosion), and the middle of its volley's area. */
+    @Nullable
+    private Consumer<Vec3> split;
+    @Nullable
+    private Vec3 dropPoint;
 
     public TurretRocketEntity(EntityType<? extends TurretRocketEntity> type, Level level) {
         super(type, level);
@@ -125,6 +134,29 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         return this;
     }
 
+    /**
+     * Turns this into a Cluster Battery parent rocket: it flies its arc through everything alive and hands {@code split} the
+     * spot where its fuel ends or a block stops it. {@code fuel} ticks of flight end exactly on the arc's point for them.
+     */
+    public TurretRocketEntity cluster(float gravity, Vec3 dropPoint, Consumer<Vec3> split) {
+        this.gravity = gravity;
+        this.dropPoint = dropPoint;
+        this.split = split;
+        return this;
+    }
+
+    /** The middle of the area a parent rocket's volley comes down on; null for every other rocket. */
+    @Nullable
+    public Vec3 dropPoint() {
+        return dropPoint;
+    }
+
+    /** Leaves this area of shrapnel on the ground under its blast (Salvo Pod Mk2). */
+    public TurretRocketEntity shrapnel(StaticFields.Field area) {
+        this.shrapnel = area;
+        return this;
+    }
+
     public void launch(Vec3 velocity) {
         setDeltaMovement(velocity);
         double horizontal = velocity.horizontalDistance();
@@ -137,6 +169,10 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (split != null && fuel <= 0) { // flew its whole arc: before looking a step further, where a roof may be
+            explode(position(), null, null, Vec3.ZERO);
+            return;
+        }
         if (!level().isClientSide && turnRate > 0) steer();
         // Gravity half before and half after the move: the shell then follows the exact parabola the Mortar aimed with.
         boolean falling = !level().isClientSide && gravity > 0;
@@ -154,7 +190,7 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
                 }
                 return;
             }
-            if (--fuel <= 0) {
+            if (--fuel <= 0 && split == null) {
                 explode(position(), null, null, Vec3.ZERO);
                 return;
             }
@@ -238,7 +274,7 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && Hitscan.throughParts(this::affects).test(entity);
+        return split == null && super.canHitEntity(entity) && Hitscan.throughParts(this::affects).test(entity);
     }
 
     /** What the firing turret would shoot; with the turret gone, plain hostiles. Never turrets or their parts. */
@@ -251,13 +287,26 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
     /** {@code part}: the part of the multipart {@code direct} it met, for TurretHitEvent (null: its own box). */
     private void explode(Vec3 at, @Nullable Entity direct, @Nullable Entity part, Vec3 normal) {
         if (!(level() instanceof ServerLevel server)) return;
+        if (split != null) {
+            split.accept(at.add(normal.scale(0.2))); // off the block that stopped it, so the bomblets can leave
+            discard();
+            return;
+        }
         if (direct != null && damage > 0) {
             Hitscan.damage(direct, BastionDamageTypes.turretShot(server), damage, at, getDeltaMovement(), EntityType.getKey(getType()), part);
         }
         BastionExplosion.detonate(server, at, splashRadius, splashDamage, knockback, this::affects, this);
         BastionNetwork.sendNear(server, BlockPos.containing(at), new TurretImpactEvent(at, blastKind, splashRadius / 3.5f, normal, getId()));
         if (firePatch != null) FirePatches.start(server, at, firePatch);
+        // A little off the face it hit: looking down from inside a wall's face would find that face, not the ground.
+        if (shrapnel != null) StaticFields.start(server, at.add(normal.scale(0.1)), shrapnel, this::affects);
         discard();
+    }
+
+    /** Drawn as far as it is tracked: vanilla stops at some 26 blocks for a box this small, and the Cluster Battery reaches 56. */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 128 * 128;
     }
 
     @Override

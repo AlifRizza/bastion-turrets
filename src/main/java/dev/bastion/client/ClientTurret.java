@@ -194,9 +194,10 @@ public final class ClientTurret {
             // tubes tick for every weapon (a fresh mount empties them all), so only the launcher plays it. For it, the
             // synced tube mask is its spent tubes (the Missile Launcher's is its loaded ones).
             boolean rockets = data != null && data.type().equals(BastionWeaponTypes.ROCKET_LAUNCHER.getId());
-            if (weapon.tickTubes(state != TurretState.NO_AMMO, rockets ? turret.clientTubes() : 0) && rockets) {
+            boolean cluster = data != null && data.type().equals(BastionWeaponTypes.CLUSTER_BATTERY.getId()); // the same clank, deeper: bigger rockets
+            if (weapon.tickTubes(state != TurretState.NO_AMMO, rockets ? turret.clientTubes() : 0) && (rockets || cluster)) {
                 level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, BastionSounds.ROCKET_RELOAD.get(),
-                        SoundSource.HOSTILE, 0.5f, 0.9f + level.random.nextFloat() * 0.2f, false);
+                        SoundSource.HOSTILE, 0.5f, (cluster ? 0.65f : 0.9f) + level.random.nextFloat() * (cluster ? 0.1f : 0.2f), false);
             }
             weapon.missiles = turret.clientTubes();
         }

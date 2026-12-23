@@ -50,6 +50,10 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     public static final WeaponFx ROCKET_LAUNCHER = new WeaponFx(VfxPresets.ROCKET_LAUNCH, v -> {}, v -> {},
             0, 1f, 70f, false, false, BastionSounds.ROCKET_LAUNCH, BastionSounds.ROCKET_LAUNCH_TAIL);
 
+    /** Four rockets at once, one event (ClusterEffects). */
+    public static final WeaponFx CLUSTER_BATTERY = new WeaponFx(VfxPresets.CLUSTER_LAUNCH, v -> {}, v -> {},
+            0, 1f, 25f, false, false, BastionSounds.CLUSTER_FIRE, BastionSounds.CLUSTER_TAIL);
+
     public static final WeaponFx MISSILE_LAUNCHER = new WeaponFx(VfxPresets.MISSILE_LAUNCH, v -> {}, v -> {},
             0, 1f, 12f, false, false, BastionSounds.MISSILE_LAUNCH, BastionSounds.ROCKET_LAUNCH_TAIL);
 
@@ -128,7 +132,7 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     private static final Map<ResourceLocation, WeaponFx> BY_TYPE = Map.ofEntries(
             Map.entry(Bastion.id("gun"), GUN), Map.entry(Bastion.id("executioner"), EXECUTIONER), Map.entry(Bastion.id("machine_gun"), MACHINE_GUN), Map.entry(Bastion.id("autocannon"), AUTOCANNON), Map.entry(Bastion.id("shotgun"), SHOTGUN), Map.entry(Bastion.id("flak_cannon"), FLAK_CANNON), Map.entry(Bastion.id("anti_air"), ANTI_AIR), Map.entry(Bastion.id("skyguard"), SKYGUARD),
             Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
-            Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA), Map.entry(Bastion.id("thunderhead"), THUNDERHEAD),
+            Map.entry(Bastion.id("cluster_battery"), CLUSTER_BATTERY), Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA), Map.entry(Bastion.id("thunderhead"), THUNDERHEAD),
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
             Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),

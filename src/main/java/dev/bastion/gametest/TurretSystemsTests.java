@@ -319,7 +319,7 @@ public class TurretSystemsTests {
     }
 
     /** The tick of every launch, read off the ammo: one Rockets item per rocket. */
-    private static List<Long> shots(GameTestHelper helper, TurretBaseBlockEntity turret, int count) {
+    static List<Long> shots(GameTestHelper helper, TurretBaseBlockEntity turret, int count) {
         List<Long> shots = new ArrayList<>();
         int[] left = {count};
         helper.onEachTick(() -> {

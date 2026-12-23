@@ -28,7 +28,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 import net.minecraft.world.item.Item;
@@ -293,12 +292,12 @@ public class UpgradeTests {
         });
     }
 
-    /** The wire format of TurretImpactEvent changed in 0.6.0 (float normals), so a 0.5.x side must be refused at login; 0.6.1 adds StunSync (16). */
+    /** The wire format of TurretImpactEvent changed in 0.6.0 (float normals), so a 0.5.x side must be refused at login; 0.6.1 adds StunSync (16), 0.6.2 ClusterSplit (17). */
     @GameTest(template = ARENA, batch = "networkProtocolFollowsTheImpactPacket")
     public static void networkProtocolFollowsTheImpactPacket(GameTestHelper helper) throws ReflectiveOperationException {
         java.lang.reflect.Field protocol = dev.bastion.network.BastionNetwork.class.getDeclaredField("PROTOCOL");
         protocol.setAccessible(true);
-        helper.assertTrue("16".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 16");
+        helper.assertTrue("17".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 17");
         helper.succeed();
     }
 

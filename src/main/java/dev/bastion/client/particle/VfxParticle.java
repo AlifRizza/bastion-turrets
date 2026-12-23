@@ -216,7 +216,7 @@ public class VfxParticle extends TextureSheetParticle {
 
     /**
      * Bright yellow -> options colour (t 0.22) -> deep red (0.55) -> soot (1): the soot phase reads as smoke. A cool options
-     * colour (energy, not fire: the Plasma Cannon's green blast) darkens in its own hue instead of turning red and sooty.
+     * colour (the Blue Inferno's flame) darkens in its own hue instead of turning red and sooty.
      */
     private float[] fireRamp(float t) {
         boolean warm = red >= green && red >= blue;

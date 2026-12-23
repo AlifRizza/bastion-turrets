@@ -51,6 +51,7 @@ public final class BastionWeaponTypes {
     public static final RegistryObject<WeaponType> SKYGUARD = REGISTER.register("skyguard", dev.bastion.weapon.types.SkyguardWeapon::new);
     public static final RegistryObject<WeaponType> SNIPER = REGISTER.register("sniper", SniperWeapon::new);
     public static final RegistryObject<WeaponType> ROCKET_LAUNCHER = REGISTER.register("rocket_launcher", RocketLauncherWeapon::new);
+    public static final RegistryObject<WeaponType> CLUSTER_BATTERY = REGISTER.register("cluster_battery", dev.bastion.weapon.types.ClusterBatteryWeapon::new);
     public static final RegistryObject<WeaponType> MISSILE_LAUNCHER = REGISTER.register("missile_launcher", MissileLauncherWeapon::new);
     public static final RegistryObject<WeaponType> TESLA = REGISTER.register("tesla", TeslaWeapon::new);
     public static final RegistryObject<WeaponType> THUNDERHEAD = REGISTER.register("thunderhead", dev.bastion.weapon.types.ThunderheadWeapon::new);

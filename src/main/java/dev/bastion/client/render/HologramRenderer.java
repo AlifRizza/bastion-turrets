@@ -30,16 +30,32 @@ public final class HologramRenderer {
      */
     public static void billboard(PoseStack poseStack, MultiBufferSource buffers, Camera camera, ResourceLocation texture,
                                  Vec3 at, float size, float roll, int argb, float alpha, float time) {
+        image(poseStack, buffers, camera, texture, at, size, roll, argb, alpha, time);
+        scanlines(poseStack, buffers, camera, at, size, roll, argb, alpha, time);
+    }
+
+    /** The picture of a {@link #billboard} alone: with many of them, draw all pictures, then all scanlines (one draw call each). */
+    static void image(PoseStack poseStack, MultiBufferSource buffers, Camera camera, ResourceLocation texture,
+                      Vec3 at, float size, float roll, int argb, float alpha, float time) {
+        facing(poseStack, buffers.getBuffer(BastionRenderTypes.additiveGlow(texture)), camera, at, size, roll, argb, alpha * flicker(time), 0, 1);
+    }
+
+    static void scanlines(PoseStack poseStack, MultiBufferSource buffers, Camera camera, Vec3 at, float size, float roll, int argb, float alpha, float time) {
+        float scroll = (time * 0.04f) % 1f;
+        facing(poseStack, buffers.getBuffer(BastionRenderTypes.additiveGlow(SCANLINES)), camera, at, size, roll, argb, alpha * 0.25f * flicker(time), scroll, scroll + 2);
+    }
+
+    private static float flicker(float time) {
+        return 0.88f + 0.12f * Mth.sin(time * 1.9f) * Mth.sin(time * 0.37f + 1.3f);
+    }
+
+    private static void facing(PoseStack poseStack, VertexConsumer buffer, Camera camera, Vec3 at, float size, float roll, int argb, float alpha, float v0, float v1) {
         Vec3 rel = at.subtract(camera.getPosition());
         poseStack.pushPose();
         poseStack.translate(rel.x, rel.y, rel.z);
         poseStack.mulPose(camera.rotation());
         poseStack.mulPose(new Quaternionf().rotateZ(roll));
-        Matrix4f pose = poseStack.last().pose();
-        float flicker = 0.88f + 0.12f * Mth.sin(time * 1.9f) * Mth.sin(time * 0.37f + 1.3f);
-        quad(buffers.getBuffer(BastionRenderTypes.additiveGlow(texture)), pose, size, argb, alpha * flicker, 0, 1);
-        float scroll = (time * 0.04f) % 1f;
-        quad(buffers.getBuffer(BastionRenderTypes.additiveGlow(SCANLINES)), pose, size, argb, alpha * 0.25f * flicker, scroll, scroll + 2);
+        quad(buffer, poseStack.last().pose(), size, argb, alpha, v0, v1);
         poseStack.popPose();
     }
 

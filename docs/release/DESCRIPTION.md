@@ -9,7 +9,7 @@ The muzzle flashes, beams, lightning arcs and explosions were all made for this 
 
 ## Weapons
 
-38 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
+40 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
 
 - **Sentry**: a precise rifle. Hold a target for a second and the next shot deals x1.5 (another x1.5 on a headshot).
 - **Gatling**: spins up into a stream of bullets. Builds heat, slows what it hits and overheats if you push it.
@@ -36,13 +36,14 @@ Many turrets got new names in 0.6.0. Your turrets stay as they are, and in 0.6 t
 
 Some turrets grow with you. An **Augment Core** turns a weapon module into its next Mk at a workstation:
 
-- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Incinerator, Beam Lance, Interceptor and Tesla Coil Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment.
+- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Incinerator, Beam Lance, Interceptor, Tesla Coil and Salvo Pod Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment; the Salvo Pod Mk2's rockets leave shrapnel on the ground.
 - **Mk3**: a new turret with a new job, on a bigger base, assembled at the Part Assembler from the Mk2, an Augment Core Mk3 and two new parts.
   - **Executioner Rifle** (from the Sentry): the finisher. Every hit on a mob under 30% health deals triple damage, bosses too.
   - **Vulcan Autocannon** (from the Gatling): a heavy rotary cannon. Big rounds that punch through armour, slower fire, spins up and runs hot.
   - **Hellstorm Flak Cannon** (from the Scattergun): explosive buckshot, twelve pellets that each blow up small where they hit, for crowds. The blasts hurt only what the turret may shoot.
   - **Blue Inferno** (from the Incinerator): blue fire that reaches farther, spreads wider and burns hotter.
   - **Laser Scythe** (from the Beam Lance): charges, then sweeps its beam across a wide front, through every mob in its path.
+  - **Devastator Cluster Battery** (from the Salvo Pod): four big rockets arc over walls and split above the thickest crowd into 24 bomblets that cover the area evenly. Under a roof they split lower.
   - **Aegis Skyguard** (from the Interceptor, on the Fortress Turret Base): three cannon pods that each aim and fire on their own, at up to three flyers at once, or all together at one.
   - **Thunderhead Obelisk** (from the Tesla Coil, on the Fortress Turret Base): calls five lightning strikes from the sky onto ground enemies under open sky, stacked on a bunched crowd or spread over a scattered one. Each strike leaves a Static Field that shocks and briefly stuns whatever is in it, and a flyer in a bolt's path takes the strike instead.
 

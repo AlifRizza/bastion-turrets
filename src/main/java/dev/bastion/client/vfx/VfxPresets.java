@@ -142,29 +142,13 @@ public final class VfxPresets {
             .burst(BastionParticles.BLAST_SMOKE.get(), 2, v.direction(), 25, 0.015f, 2.1f, 50, Curve.EASE_OUT, 0xB0A6AAB0)
             .burst(BastionParticles.EMBER.get(), 1, v.direction(), 30, 0.05f, 0.5f, 14, Curve.FLICKER, v.params().color());
 
-    /**
-     * Rocket impact (PLAN 1, no vanilla explosion), in layers: a blinding flash and shockwave, a rolling cluster of
-     * fireballs with a rising core, flame tongues, sparks and block-coloured debris thrown out, then black smoke that
-     * billows up and lingers, with embers drifting through it. Scale = blast radius / 3.5.
-     */
-    public static final VfxPreset ROCKET_EXPLOSION = v -> {
-        float s = v.params().scale();
-        int fire = v.params().color();
-        // Smoke first: SOFT particles draw in creation order, so the fireballs spawned after it sit in front.
-        v.burst(BastionParticles.BLAST_SMOKE.get(), 14, UP, 80, 0.09f * s, 8f * s, 100, Curve.BILLOW, 0xE0303236)
-                .burst(BastionParticles.BLAST_SMOKE.get(), 5, UP, 25, 0.16f * s, 9f * s, 115, Curve.BILLOW, 0xD0404246)
-                .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 15f * s, 4, Curve.PULSE, 0xFFFFF2D0)
-                .ring(BastionParticles.SHOCKWAVE_RING.get(), v.origin(), UP, 0, 17f * s, 10, Curve.EASE_OUT, 0xFFFFE0B0)
-                .burst(BastionParticles.FIREBALL.get(), 16, UP, 180, 0.14f * s, 8.5f * s, 22, Curve.BILLOW, fire)
-                .burst(BastionParticles.FIREBALL.get(), 6, UP, 30, 0.2f * s, 7f * s, 30, Curve.BILLOW, fire)
-                .burst(BastionParticles.FLAME.get(), 14, UP, 160, 0.6f * s, 2.4f, 10, Curve.LINEAR, fire)
-                .burst(BastionParticles.SPARK.get(), 26, UP, 170, 0.75f, 1.3f, 16, Curve.LINEAR, fire)
-                .burst(BastionParticles.DEBRIS.get(), 14, UP, 120, 0.45f, 1.0f, 40, Curve.LINEAR, v.params().blockColor())
-                .burst(BastionParticles.EMBER.get(), 18, UP, 100, 0.16f, 0.9f, 55, Curve.FLICKER, fire)
-                .light(15, 10)
-                .shake(0.5f, 14)
-                .flash(0.35f, 10);
-    };
+    /** Beside a rocket's blast (fire, smoke, waves: BlastWaves): sparks and drifting embers, a hard light, a shake and a flash on the screen. Scale = blast radius / 3.5. */
+    public static final VfxPreset ROCKET_EXPLOSION = v -> v
+            .burst(BastionParticles.SPARK.get(), 26, UP, 170, 0.75f, 1.3f, 16, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 18, UP, 100, 0.16f, 0.9f, 55, Curve.FLICKER, v.params().color())
+            .light(15, 10)
+            .shake(0.5f, 14)
+            .flash(0.35f, 10);
 
     /** Missile launch: a short flash out of the tube and a puff of backblast. Twelve of these can fire within a second. */
     public static final VfxPreset MISSILE_LAUNCH = v -> v
@@ -177,20 +161,12 @@ public final class VfxPresets {
             .burst(BastionParticles.FLAME.get(), 2, v.direction(), 8, 0.1f, 1.2f, 4, Curve.LINEAR, v.params().color())
             .burst(BastionParticles.SMOKE_WISP.get(), 1, v.direction(), 15, 0.01f, 1.1f, 22, Curve.EASE_OUT, 0xA0B4B8BE);
 
-    /** Missile impact: the rocket blast in miniature, fewer particles so a full salvo stays inside the budget. */
-    public static final VfxPreset MISSILE_EXPLOSION = v -> {
-        float s = v.params().scale();
-        int fire = v.params().color();
-        v.burst(BastionParticles.BLAST_SMOKE.get(), 5, UP, 80, 0.08f * s, 7f * s, 70, Curve.BILLOW, 0xE0303236)
-                .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 12f * s, 4, Curve.PULSE, 0xFFFFF2D0)
-                .ring(BastionParticles.SHOCKWAVE_RING.get(), v.origin(), UP, 0, 13f * s, 8, Curve.EASE_OUT, 0xFFFFE0B0)
-                .burst(BastionParticles.FIREBALL.get(), 6, UP, 180, 0.12f * s, 7f * s, 18, Curve.BILLOW, fire)
-                .burst(BastionParticles.SPARK.get(), 8, UP, 170, 0.6f, 1.0f, 12, Curve.LINEAR, fire)
-                .burst(BastionParticles.DEBRIS.get(), 4, UP, 120, 0.35f, 0.8f, 30, Curve.LINEAR, v.params().blockColor())
-                .burst(BastionParticles.EMBER.get(), 5, UP, 100, 0.14f, 0.8f, 40, Curve.FLICKER, fire)
-                .light(14, 6)
-                .shake(0.35f, 12);
-    };
+    /** Beside a missile's blast (BlastWaves): the rocket's in miniature, fewer particles so a full salvo stays inside the budget. */
+    public static final VfxPreset MISSILE_EXPLOSION = v -> v
+            .burst(BastionParticles.SPARK.get(), 8, UP, 170, 0.6f, 1.0f, 12, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 5, UP, 100, 0.14f, 0.8f, 40, Curve.FLICKER, v.params().color())
+            .light(14, 6)
+            .shake(0.35f, 12);
 
     /**
      * A Flak Cannon pellet blowing up where it stopped (0.6.0 explosive buckshot): a small hot flash, a puff of dark smoke and
@@ -205,12 +181,26 @@ public final class VfxPresets {
         // No dynamic light: twelve a shot would take half the 24-light budget (PLAN §9); the muzzle flash lights the shot.
     };
 
-    /** Where the blast meets a surface: a dust ring sweeping out across the ground. */
-    public static final VfxPreset ROCKET_DUST = v -> v
-            .ring(BastionParticles.DUST_RING.get(), v.origin(), v.params().normal(), 0, 19f * v.params().scale(), 28, Curve.EASE_OUT,
-                    0xB0000000 | (v.params().blockColor() & 0xFFFFFF))
-            .burst(BastionParticles.BLAST_SMOKE.get(), 6, v.params().normal(), 80, 0.12f, 2.6f, 50, Curve.EASE_OUT,
-                    0xA0000000 | (v.params().blockColor() & 0xFFFFFF));
+    /** One tube of a Cluster Battery's volley (four at once): flash and backblast; no light, its rocket carries one. */
+    public static final VfxPreset CLUSTER_LAUNCH = v -> v
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 4.5f, 4, Curve.PULSE, v.params().color())
+            .burst(BastionParticles.BLAST_SMOKE.get(), 4, v.direction(), 35, 0.1f, 3.2f, 45, Curve.BILLOW, 0xC0B0B4BA)
+            .burst(BastionParticles.SMOKE_PUFF.get(), 5, v.direction().reverse(), 40, 0.18f, 3f, 45, Curve.EASE_OUT, 0xB0A8ADB4)
+            .burst(BastionParticles.SPARK.get(), 3, v.direction(), 25, 0.4f, 0.7f, 8, Curve.LINEAR, v.params().color());
+
+    /** Every other tick behind a parent rocket: a long flame; its smoke is SmokeTrailRenderer's thick column. */
+    public static final VfxPreset CLUSTER_TRAIL = v -> v
+            .burst(BastionParticles.FLAME.get(), 1, v.direction(), 8, 0.14f, 3f, 6, Curve.LINEAR, v.params().color());
+
+    /** The first bomblet of a volley: the one light and shake for all 24. */
+    public static final VfxPreset CLUSTER_SHAKE = v -> v.light(14, 10).shake(0.5f, 18);
+
+    /** Beside a Cluster Battery's parent rocket splitting in the air (BlastWaves.split, four a volley): sparks. */
+    public static final VfxPreset CLUSTER_SPLIT = v -> v
+            .burst(BastionParticles.SPARK.get(), 10, UP, 180, 0.5f, 0.9f, 10, Curve.LINEAR, v.params().color());
+
+    /** Beside a bomblet's blast (BlastWaves): 24 land within half a second, so a few sparks and no light or shake. */
+    public static final VfxPreset BOMBLET_EXPLOSION = v -> v.burst(BastionParticles.SPARK.get(), 4, UP, 170, 0.6f, 1.0f, 12, Curve.LINEAR, v.params().color());
 
     /** The burn left on the struck face: glows in the blast colour, cools to black, fades after ~20 s. */
     public static final VfxPreset ROCKET_SCORCH = v -> v.scorch(1.5f * v.params().scale(), 400);
@@ -232,16 +222,10 @@ public final class VfxPresets {
             .burst(BastionParticles.BLAST_SMOKE.get(), 2, v.direction(), 30, 0.03f, 3.0f, 70, Curve.BILLOW, 0xB0A6AAB0)
             .burst(BastionParticles.EMBER.get(), 1, v.direction(), 25, 0.08f, 0.6f, 16, Curve.FLICKER, v.params().color());
 
-    /** Impact: the rocket blast at the Javelin's scale, plus a ground shockwave, a big fireball with a rising core, a smoke column, a hard shake. */
+    /** Beside the Javelin's blast (BlastWaves): the rocket's sparks, a harder shake and a longer flash. */
     public static final VfxPreset JAVELIN_EXPLOSION = v -> {
         ROCKET_EXPLOSION.play(v);
-        float s = v.params().scale();
-        v.ring(BastionParticles.SHOCKWAVE_RING.get(), v.origin().add(0, 0.2, 0), UP, 0, 26f * s, 16, Curve.EASE_OUT, 0xC0FFE0B0)
-                .burst(BastionParticles.FIREBALL.get(), 14, UP, 110, 0.2f * s, 12f * s, 32, Curve.BILLOW, v.params().color())
-                .burst(BastionParticles.FIREBALL.get(), 6, UP, 25, 0.32f * s, 9f * s, 36, Curve.BILLOW, v.params().color())
-                .burst(BastionParticles.BLAST_SMOKE.get(), 8, UP, 20, 0.25f * s, 10f * s, 130, Curve.BILLOW, 0xD0303236)
-                .shake(0.9f, 24)
-                .flash(0.5f, 16);
+        v.shake(0.9f, 24).flash(0.5f, 16);
     };
 
     // --- Brood Cannon, brood green (capsule, spiders: BroodEffects) -------------------------------------------
@@ -542,10 +526,8 @@ public final class VfxPresets {
             .ring(BastionParticles.MUZZLE_RING.get(), v.origin(), v.direction(), 0.05f, 1.4f, 4, Curve.EASE_OUT, v.params().color())
             .light(10, 2);
 
-    /** A small ball bursting: a teal flash, a splash ring about the splash radius across, sparks and embers. */
+    /** Beside a small ball's burst (BlastWaves.plasma): a few sparks and embers off the surface, a short light. */
     public static final VfxPreset PLASMA_HIT = v -> v
-            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 2.4f, 3, Curve.PULSE, v.params().color())
-            .ring(BastionParticles.IMPACT_SPLASH.get(), v.origin(), v.params().normal(), 0, 2.4f, 6, Curve.EASE_OUT, v.params().color())
             .burst(BastionParticles.SPARK.get(), 6, v.params().normal(), 90, 0.22f, 0.5f, 8, Curve.LINEAR, v.params().color())
             .burst(BastionParticles.EMBER.get(), 2, v.params().normal(), 60, 0.05f, 0.5f, 14, Curve.FLICKER, v.params().color())
             .light(9, 3);
@@ -563,31 +545,15 @@ public final class VfxPresets {
             .shake(0.3f, 10);
 
     /**
-     * The Cannon's explosion, from frames of Vic's Point Blank BFG 9000 (user 2026-10-10): a blinding white-yellow core, a
-     * billowing green fireball cloud filling the blast (white at heart, green, then darkening as it fades, ~1 s), dark specks,
-     * green sparks and embers, a flat green shockwave, a hard light, a shake and a flash for players close by.
-     * Scale = blast radius / 4.
+     * Beside the Cannon's explosion (after Vic's Point Blank BFG 9000, user 2026-10-10; drawn by BlastWaves.plasma): green sparks
+     * and embers, a hard light, a shake and a flash for players close by.
      */
-    public static final VfxPreset PLASMA_BURST = v -> {
-        float s = v.params().scale();
-        int green = v.params().color();
-        // Smoke first: SOFT particles draw in creation order, so the fireballs spawned after it sit in front.
-        v.burst(BastionParticles.BLAST_SMOKE.get(), 4, UP, 90, 0.12f * s, 12f * s, 50, Curve.BILLOW, 0x60203A24)
-                .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 28f * s, 5, Curve.PULSE, 0xFFFFFAD8)
-                .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 20f * s, 10, Curve.EASE_OUT, green)
-                .ring(BastionParticles.SHOCKWAVE_RING.get(), v.origin(), UP, 0, 30f * s, 12, Curve.EASE_OUT, green)
-                // The cloud: fireballs thrown out to the blast's edge (drag 0.86: ~3.6 blocks at this speed), white-hot, then green.
-                .burst(BastionParticles.FIREBALL.get(), 40, UP, 180, 0.45f * s, 15f * s, 20, Curve.BILLOW, lighten(green, 0.3f))
-                .burst(BastionParticles.FIREBALL.get(), 12, UP, 60, 0.15f * s, 14f * s, 26, Curve.BILLOW, lighten(green, 0.55f))
-                // Glowing lime blobs over it, so the cloud reads as energy rather than smoke.
-                .burst(BastionParticles.MUZZLE_FLASH.get(), 22, UP, 180, 0.5f * s, 10f * s, 14, Curve.EASE_OUT, 0xFFB0FF80)
-                .burst(BastionParticles.SPARK.get(), 28, UP, 170, 0.75f, 1.3f, 16, Curve.LINEAR, green)
-                .burst(BastionParticles.DEBRIS.get(), 12, UP, 120, 0.45f, 0.9f, 35, Curve.LINEAR, 0xFF1C241C)
-                .burst(BastionParticles.EMBER.get(), 18, UP, 100, 0.16f, 0.9f, 50, Curve.FLICKER, green)
-                .light(15, 12)
-                .shake(0.6f, 12)
-                .flash(0.3f, 10);
-    };
+    public static final VfxPreset PLASMA_BURST = v -> v
+            .burst(BastionParticles.SPARK.get(), 28, UP, 170, 0.75f, 1.3f, 16, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 18, UP, 100, 0.16f, 0.9f, 50, Curve.FLICKER, v.params().color())
+            .light(15, 12)
+            .shake(0.6f, 12)
+            .flash(0.3f, 10);
 
     /** The blast's burn on the ground or the struck face: glows green and cools, about 3.5 blocks across, fades in ~15 s. */
     public static final VfxPreset PLASMA_SCORCH_BIG = v -> v.scorch(1.8f * v.params().scale(), 300);
@@ -769,7 +735,6 @@ public final class VfxPresets {
         ALL.put("rocket_launch", ROCKET_LAUNCH);
         ALL.put("rocket_trail", ROCKET_TRAIL);
         ALL.put("rocket_explosion", ROCKET_EXPLOSION);
-        ALL.put("rocket_dust", ROCKET_DUST);
         ALL.put("rocket_scorch", ROCKET_SCORCH);
         ALL.put("missile_launch", MISSILE_LAUNCH);
         ALL.put("missile_trail", MISSILE_TRAIL);
@@ -826,6 +791,11 @@ public final class VfxPresets {
         ALL.put("plasma_burst", PLASMA_BURST);
         ALL.put("plasma_scorch_big", PLASMA_SCORCH_BIG);
         ALL.put("flak_pellet_blast", FLAK_PELLET_BLAST);
+        ALL.put("cluster_launch", CLUSTER_LAUNCH);
+        ALL.put("cluster_trail", CLUSTER_TRAIL);
+        ALL.put("cluster_shake", CLUSTER_SHAKE);
+        ALL.put("cluster_split", CLUSTER_SPLIT);
+        ALL.put("bomblet_explosion", BOMBLET_EXPLOSION);
     }
 
     private VfxPresets() {

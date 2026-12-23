@@ -267,9 +267,9 @@ public final class OverwatchClient {
         else base.clearPredictedAim();
         // From the raised view the camera sees over what the barrel cannot, so the HUD also marks where the shot really
         // lands, along the barrel (user 2026-10-21: aim and shots looked out of sync). Not for arcs (the arc shows it) or
-        // the Missile Launcher's fixed tubes (its missiles home in).
+        // the Missile Launcher's fixed tubes (its missiles home in), or weapons that come down on the spot from above.
         barrelImpact = null;
-        if (aim != null && !type.ballistic() && !data.aim().fixedPitch()) {
+        if (aim != null && !type.picksFeet() && !data.aim().fixedPitch()) {
             Vec3 barrel = base.toWorld(Vec3.directionFromRotation(aim.pitch(), aim.yaw()));
             Vec3 muzzle = base.pivot(data).add(barrel.scale(data.aim().muzzleLength()));
             barrelImpact = ManualAim.pick(mc.player, muzzle, muzzle.add(barrel.scale(stats.range())), false).point();

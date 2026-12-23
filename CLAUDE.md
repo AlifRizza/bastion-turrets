@@ -1,10 +1,11 @@
-Baca docs/PLAN.md sebelum mengerjakan apa pun.
+Sebelum mengubah kode, aset, atau balance, baca docs/PLAN.md bagian 1 (Quality Bar), bagian 9 (Aturan Kerja), dan bagian lain yang menyangkut pekerjaan itu. Tidak perlu membaca seluruh file.
 Kerjakan HANYA fase yang diminta. Patuhi bagian 1 (Quality Bar) dan bagian 9 (Aturan Kerja) tanpa pengecualian.
 Setelah selesai satu fase: pastikan `./gradlew build` lolos, lalu tulis checklist cara saya mengetesnya di game.
+Untuk efek visual, model, dan tekstur: versi pertama harus sudah dipoles, yaitu tepi halus, resolusi cukup untuk ukurannya di layar, dan jelas berbeda dari efek turret lain. Aturan "perubahan terkecil" (ponytail) berlaku untuk kode, bukan untuk tampilan.
 
 ## Hybrid SFX Design & Sample Kitbashing Workflow
 
-Berlaku untuk setiap pembuatan atau penggantian SFX dengan `earshot` (alat ada di `/Users/alifrizzaz/tools/earshot/.venv/bin/python -m earshot`; skill `earshot`). Aturan lama tetap: take mentah user ada di `sfx/`, dipotong/di-layer lewat `tools/cut_sfx.py`, satu gain per take, hasil diuji dengan dimainkan sesuai jadwal tembak di game.
+Berlaku untuk setiap pembuatan atau penggantian SFX dengan `earshot` (alat ada di `/Users/alifrizzaz/tools/earshot/.venv/bin/python -m earshot`; skill `earshot`). Take mentah user ada di `sfx/`, dipotong/di-layer lewat `tools/cut_sfx.py`, satu gain per take, hasil diuji dengan dimainkan sesuai jadwal tembak di game.
 
 1. **Kapan memakai sampel**
    - Sintesis prosedural murni (bank `earshot sfx`, `earshot forge`, layer `noise`/`sine` di resep) HANYA untuk suara UI, transisi abstrak (whoosh, riser, sub-drop) dan efek sintetis sederhana.

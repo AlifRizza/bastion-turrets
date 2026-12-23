@@ -35,8 +35,9 @@ import java.util.List;
  * at 20% health under Resistance V, so its hits execute the whole scene: red bursts), Machine Gun, Machine Gun Mk2,
  * Autocannon, Shotgun, Shotgun Mk2, Flak Cannon, the Anti-Air Turret and Anti-Air Mk2 (their target: a phantom 7 blocks
  * up), the Skyguard on a Fortress (three phantoms, one in each pod's sector: east, west and south), the Tesla Coil, Tesla
- * Coil Mk2 and the Thunderhead Obelisk on a Fortress (a bunch of husks 12 north, a straggler, a phantom over the bunch), Flamethrower,
- * Flamethrower Mk2, Blue Inferno, Laser Rifle, Laser Rifle Mk2 and Laser Scythe in one row at T3, switched off: each shot
+ * Coil Mk2 and the Thunderhead Obelisk on a Fortress (a bunch of husks 12 north, a straggler, a phantom over the bunch), the Salvo
+ * Pod and Salvo Pod Mk2, Flamethrower, Flamethrower Mk2, Blue Inferno, Laser Rifle, Laser Rifle Mk2, Laser Scythe and the
+ * Cluster Battery (a crowd of 24 husks; frames through a whole volley, _fire_NN_volleyKK.png) in one row at T3, switched off: each shot
  * close and from 24 blocks with a narrow field of view (run/screenshots/showcase_upgrades_near_NN.png, _far_NN.png); then
  * all switched on with creative ammo and a sturdy husk north of each (12 blocks, nearer for a flamethrower: 2 inside its
  * range), one shot per turret while it fires (showcase_upgrades_fire_NN.png; the Laser Scythe also two frames mid-sweep,
@@ -56,9 +57,10 @@ public final class UpgradesShowcase {
                 BastionItems.SHOTGUN_TURRET.get(), BastionItems.SHOTGUN_TURRET_MK2.get(), BastionItems.FLAK_CANNON_TURRET.get(),
                 BastionItems.ANTI_AIR_TURRET.get(), BastionItems.ANTI_AIR_TURRET_MK2.get(), BastionItems.SKYGUARD_TURRET.get(),
                 BastionItems.TESLA_TURRET.get(), BastionItems.TESLA_TURRET_MK2.get(), BastionItems.THUNDERHEAD_TURRET.get(),
+                BastionItems.ROCKET_LAUNCHER_TURRET.get(), BastionItems.ROCKET_LAUNCHER_TURRET_MK2.get(),
                 BastionItems.FLAMETHROWER_TURRET.get(), BastionItems.FLAMETHROWER_TURRET_MK2.get(),
                 BastionItems.BLUE_INFERNO_TURRET.get(), BastionItems.LASER_RIFLE_TURRET.get(), BastionItems.LASER_RIFLE_TURRET_MK2.get(),
-                BastionItems.LASER_SCYTHE_TURRET.get());
+                BastionItems.LASER_SCYTHE_TURRET.get(), BastionItems.CLUSTER_BATTERY_TURRET.get());
     }
 
     private static boolean antiAir(int i) {
@@ -118,10 +120,13 @@ public final class UpgradesShowcase {
             Showcase.server(server, UpgradesShowcase::arm);
         }
         for (int i = 0; i < slots; i++) {
-            int at = fire + 60 + i * 20;
+            boolean cluster = weapons().get(i) == BastionItems.CLUSTER_BATTERY_TURRET.get(); // last, after the Scythe's 100 ticks of waiting
+            int at = fire + 60 + i * 20 + (cluster ? 100 : 0);
             boolean sky = weapons().get(i) == BastionItems.SKYGUARD_TURRET.get(); // its flyers all round it: from above the south-east
             Vec3 mid = sky ? centre(i).add(0, 3, 0) : centre(i).add(0, 1.5, -target(i) / 2.0);
-            if (tick == at) Showcase.camera(server, sky ? mid.add(11, 8, 10) : mid.add(9, 4, 2), mid);
+            if (cluster) mid = centre(i).add(0, 5, -8);
+            if (tick == at) Showcase.camera(server, sky ? mid.add(11, 8, 10) : cluster ? mid.add(24, 7, 8) : mid.add(9, 4, 2), mid);
+            if (cluster && tick > at && tick <= at + 200 && (tick - at) % 5 == 0) Showcase.shot(mc, String.format("upgrades_fire_%02d_volley%02d", i, (tick - at) / 5));
             // The Laser Scythe sweeps 20 ticks of each 100: two frames while the server says a sweep is under way, one on
             // its way out, one coming across. Read on the server thread (a server level hands no block entity to another
             // thread) into a volatile; ranges, since client and server ticks do not pair up one to one.
@@ -148,7 +153,7 @@ public final class UpgradesShowcase {
                 Showcase.server(server, s -> report(s, slot));
             }
         }
-        if (tick == fire + 60 + slots * 20 + 100) mc.stop(); // the last slot (Laser Scythe) waits up to 100 ticks for a sweep
+        if (tick == fire + 60 + slots * 20 + 310) mc.stop(); // the Laser Scythe waits up to 100 ticks for a sweep, then the Cluster Battery's volley
     }
 
     /** A stone floor over the spawn, open to a fixed noon sky, and each slot SPACING blocks apart along +x, switched off. */
@@ -234,6 +239,17 @@ public final class UpgradesShowcase {
                     phantom.setHealth(1000);
                     phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 100000));
                     phantom.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4));
+                }
+                continue;
+            }
+            if (weapons().get(i) == BastionItems.CLUSTER_BATTERY_TURRET.get()) { // a crowd, close together, that lasts
+                for (int n = 0; n < 24; n++) {
+                    net.minecraft.world.entity.Mob husk = EntityType.HUSK.spawn(level, BlockPos.containing(centre(i)).offset(n % 6 - 3, 0, -11 - n / 6 * 2), MobSpawnType.COMMAND);
+                    if (husk == null) continue;
+                    husk.setNoAi(true);
+                    husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+                    husk.setHealth(1000);
+                    husk.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4));
                 }
                 continue;
             }

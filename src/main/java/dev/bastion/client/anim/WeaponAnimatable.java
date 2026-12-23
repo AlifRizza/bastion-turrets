@@ -93,6 +93,14 @@ public class WeaponAnimatable implements GeoAnimatable {
         tubeDelay[i] = RELOAD_DELAY;
     }
 
+    /** The first {@code count} tubes left at once (Cluster Battery): each takes its next rocket in turn, {@code apart} ticks after the last. */
+    public void emptyTubes(int count, int apart) {
+        for (int i = 0; i < Math.min(count, 4); i++) {
+            tubeLoad[i] = 0;
+            tubeDelay[i] = apart * (i + 1);
+        }
+    }
+
     /**
      * Once per client tick: refill empty tubes the server has reloaded ({@code spent}: bit i = tube i still empty), or
      * unload them all while the turret has no ammo. True when a rocket seats in its tube this tick (the reload clank:

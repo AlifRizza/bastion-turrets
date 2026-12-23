@@ -851,5 +851,28 @@
       "pylons",
       "glow_pylons"
     ]
+  },
+  "cluster_tubes": {
+    "model": "cluster_battery_turret",
+    "texture": "item/cluster_battery_turret",
+    "bones": [
+      "tubes",
+      "bores",
+      "glow_rings"
+    ]
+  },
+  "cluster_warheads": {
+    "model": "cluster_battery_turret",
+    "texture": "item/cluster_battery_turret",
+    "bones": [
+      "rocket_0",
+      "rocket_1",
+      "rocket_2",
+      "rocket_3",
+      "band_0",
+      "band_1",
+      "band_2",
+      "band_3"
+    ]
   }
 }

@@ -110,7 +110,7 @@ repositories {
     if (project.hasProperty('withXersian')) {
         flatDir { dirs '../Xersian/build/libs', '../Anatomy/build/libs' }
     }
-    if (project.hasProperty('withDummy')) {
+    if (project.hasProperty('withDummy') || project.hasProperty('withImmediatelyFast')) {
         flatDir { dirs 'build/dev-mods' }
     }
     maven {
@@ -183,6 +183,10 @@ dependencies {
     perfMods fg.deobf("maven.modrinth:clumps:nAHGB5ls")
     renderMods fg.deobf("maven.modrinth:embeddium:UTbfe5d1")  // 0.3.31+mc1.20.1
     renderMods fg.deobf("maven.modrinth:oculus:iQ1SwGc3")     // 1.20.1-1.8.0; shader pack in run/shaderpacks
+    // -PwithImmediatelyFast (with -PwithRenderMods): draws every buffered type in one batch, sorted types last, whatever
+    // order they were asked for (VfxManager keeps ours). Its dev copy, as for the dummy: download Modrinth version 6XSg01MA,
+    // then python3 tools/dev_refmap.py IN.jar build/dev-mods/immediatelyfast-dev-1.5.6.jar
+    if (project.hasProperty('withImmediatelyFast')) renderMods fg.deobf("local:immediatelyfast-dev:1.5.6")
     compatMods fg.deobf("maven.modrinth:fungal-infectionspore:PbOZOahW")      // Fungal Infection: Spore 2.2.0j
     compatMods fg.deobf("maven.modrinth:timeless-and-classics-zero:AzCBJlex") // TaCZ 1.1.8-hotfix2
     dummyMods fg.deobf("maven.modrinth:moonlight:rF6052yd")      // Moonlight Lib 1.20-2.16.39-forge

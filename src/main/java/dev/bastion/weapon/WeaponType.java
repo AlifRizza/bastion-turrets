@@ -18,8 +18,13 @@ public abstract class WeaponType {
      * right-hand offset is -x.
      */
     public static Vec3 modelPoint(TurretBaseBlockEntity turret, WeaponData data, Vec3 px) {
-        Vec3 forward = Vec3.directionFromRotation(turret.pitch(), turret.yaw());
-        Vec3 up = Vec3.directionFromRotation(turret.pitch() - 90, turret.yaw());
+        return modelPoint(turret, data, px, turret.yaw(), turret.pitch());
+    }
+
+    /** As above with the weapon aimed at {@code yaw} and {@code pitch} (turret frame) instead of where it points now. */
+    public static Vec3 modelPoint(TurretBaseBlockEntity turret, WeaponData data, Vec3 px, float yaw, float pitch) {
+        Vec3 forward = Vec3.directionFromRotation(pitch, yaw);
+        Vec3 up = Vec3.directionFromRotation(pitch - 90, yaw);
         Vec3 right = forward.cross(up);
         Vec3 local = right.scale(-px.x / 16).add(up.scale(px.y / 16)).add(forward.scale(-px.z / 16));
         return turret.pivot(data).add(turret.toWorld(local));

@@ -1,0 +1,29 @@
+{
+  "type": "bastion:cluster_battery",
+  "ammo": "bastion:ammo/rocket",
+  "energy_color": "#FF7A2E",
+  "range": 56,
+  "fire_interval": 160,
+  "damage": 80,
+  "spread": 0,
+  "ammo_per_shot": 1,
+  "turn_speed": 4,
+  "aim_tolerance": 3,
+  "aim_lock_ticks": 3,
+  "min_pitch": -10,
+  "max_pitch": 85,
+  "pivot_height": 1.15625,
+  "muzzle_length": 1.1,
+  "rest_pitch": 45,
+  "params": {
+    "rockets": 4,
+    "bomblets": 6,
+    "split_height": 12,
+    "min_split_height": 4,
+    "spread_radius": 10,
+    "blast_radius": 3.5,
+    "knockback": 0.3,
+    "min_range": 8,
+    "gravity": 0.05
+  }
+}

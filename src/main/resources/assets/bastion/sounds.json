@@ -362,6 +362,58 @@
       "bastion:rocket/reload"
     ]
   },
+  "cluster.fire": {
+    "subtitle": "subtitles.bastion.cluster.fire",
+    "sounds": [
+      {
+        "name": "bastion:cluster/fire_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:cluster/fire_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "cluster.tail": {
+    "subtitle": "subtitles.bastion.cluster.fire",
+    "sounds": [
+      {
+        "name": "bastion:cluster/tail",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "cluster.split": {
+    "subtitle": "subtitles.bastion.cluster.split",
+    "sounds": [
+      {
+        "name": "bastion:cluster/split_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:cluster/split_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "cluster.bomblet": {
+    "subtitle": "subtitles.bastion.cluster.bomblet",
+    "sounds": [
+      {
+        "name": "bastion:cluster/bomblet_0",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "bastion:cluster/bomblet_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "bastion:cluster/bomblet_2",
+        "attenuation_distance": 80
+      }
+    ]
+  },
   "missile.launch": {
     "subtitle": "subtitles.bastion.missile.launch",
     "sounds": [

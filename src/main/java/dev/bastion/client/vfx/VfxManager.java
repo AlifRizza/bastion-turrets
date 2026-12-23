@@ -1,8 +1,13 @@
 package dev.bastion.client.vfx;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.bastion.Bastion;
+import dev.bastion.client.BlastWaves;
 import dev.bastion.client.BurnEffects;
+import dev.bastion.client.ClusterEffects;
+import dev.bastion.client.ShrapnelEffects;
 import dev.bastion.client.StunEffects;
 import dev.bastion.client.ThunderEffects;
 import dev.bastion.client.ClientTurret;
@@ -27,6 +32,7 @@ import dev.bastion.config.BastionClientConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -42,6 +48,9 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID, value = Dist.CLIENT)
 public final class VfxManager {
+    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new BufferBuilder(1 << 18));
+    private static RenderType drawing;
+
     private VfxManager() {
     }
 
@@ -108,6 +117,8 @@ public final class VfxManager {
         BurnEffects.tick(mc.level);
         StunEffects.tick(mc.level);
         ThunderEffects.tick(mc.level);
+        ShrapnelEffects.tick();
+        BlastWaves.tick();
         DecalRenderer.tick(mc.level);
         CasingRenderer.tick(mc.level);
         DynamicLightManager.tick();
@@ -121,14 +132,16 @@ public final class VfxManager {
         PoseStack poseStack = event.getPoseStack();
         Camera camera = event.getCamera();
         float partialTick = event.getPartialTick();
-        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        MultiBufferSource buffers = VfxManager::inOrder;
         DecalRenderer.render(poseStack, buffers, camera, partialTick);
         CasingRenderer.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) SmokeTrailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        BlastWaves.render(poseStack, buffers, camera, partialTick); // under the shots, arcs and beams that run through it
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
         BeamRenderer.render(poseStack, buffers, camera, partialTick);
         ThunderEffects.render(poseStack, buffers, camera, partialTick);
+        ShrapnelEffects.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) LaserChargeRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) RailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) MortarEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
@@ -137,7 +150,19 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) TurretHolograms.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) OverwatchArc.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) JavelinEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
-        buffers.endBatch();
+        BUFFERS.endBatch();
+        drawing = null;
+    }
+
+    /**
+     * The effects lie over each other in the order they are drawn (scorch, smoke, fire, shots). The game's shared buffers do
+     * not keep it when Oculus or ImmediatelyFast is there: they collect every type and draw them in an order of their own
+     * (smoke over the fire, scorch marks over both). So: a buffer of our own, emptied at every change of type.
+     */
+    private static VertexConsumer inOrder(RenderType type) {
+        if (type != drawing) BUFFERS.endBatch();
+        drawing = type;
+        return BUFFERS.getBuffer(type);
     }
 
     /** Leaving a world drops every effect, so nothing orphaned survives into the next one. */
@@ -159,6 +184,9 @@ public final class VfxManager {
         BurnEffects.clear();
         StunEffects.clear();
         ThunderEffects.clear();
+        ShrapnelEffects.clear();
+        BlastWaves.clear();
+        ClusterEffects.clear();
         DecalRenderer.clear();
         CasingRenderer.clear();
         DynamicLightManager.clear();

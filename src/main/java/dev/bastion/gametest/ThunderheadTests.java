@@ -291,7 +291,7 @@ public class ThunderheadTests {
         LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(5, 2, 4));
         Hits hits = Hits.on(helper, target);
         Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
-        StaticFields.start(helper.getLevel(), at, new StaticFields.Field(2.5, 60, 10, 2f, 6, 0x86A8FF), e -> e instanceof Monster);
+        StaticFields.start(helper.getLevel(), at, new StaticFields.Field(2.5, 60, 10, 2f, 6, 0x86A8FF, StaticFields.Kind.STATIC), e -> e instanceof Monster);
         helper.runAtTickTime(3, () -> helper.assertTrue(TurretStun.isStunned(target), "the husk in the field is not stunned"));
         helper.runAtTickTime(70, () -> {
             helper.assertTrue(hits.amounts.size() >= 5 && hits.amounts.stream().allMatch(a -> Math.abs(a - 2f) < 1e-3), "field hits " + hits.amounts);
@@ -312,7 +312,7 @@ public class ThunderheadTests {
         LivingEntity target = husk(helper, new BlockPos(4, 2, 4));
         Hits hits = Hits.on(helper, target);
         Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
-        StaticFields.Field field = new StaticFields.Field(2.5, 60, 10, 2f, 6, 0x86A8FF);
+        StaticFields.Field field = new StaticFields.Field(2.5, 60, 10, 2f, 6, 0x86A8FF, StaticFields.Kind.STATIC);
         StaticFields.start(helper.getLevel(), at, field, e -> e instanceof Monster);
         StaticFields.start(helper.getLevel(), at, field, e -> e instanceof Monster);
         helper.runAtTickTime(65, () -> {

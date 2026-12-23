@@ -29,7 +29,8 @@ public record TurretEvents(List<Object> messages) {
             new Kind<>(RackSync.class, RackSync::encode, RackSync::decode, RackSync::handle),
             new Kind<>(TurretImpactEvent.class, TurretImpactEvent::encode, TurretImpactEvent::decode, TurretImpactEvent::handle),
             new Kind<>(IonField.class, IonField::encode, IonField::decode, IonField::handle),
-            new Kind<>(PodSync.class, PodSync::encode, PodSync::decode, PodSync::handle));
+            new Kind<>(PodSync.class, PodSync::encode, PodSync::decode, PodSync::handle),
+            new Kind<>(ClusterSplit.class, ClusterSplit::encode, ClusterSplit::decode, ClusterSplit::handle));
 
     @SuppressWarnings("unchecked")
     private static Kind<Object> kind(int index) {
@@ -51,7 +52,7 @@ public record TurretEvents(List<Object> messages) {
     }
 
     public static TurretEvents decode(FriendlyByteBuf buf) {
-        int count = Math.min(buf.readVarInt(), MAX_MESSAGES);
+        int count = Math.max(0, Math.min(buf.readVarInt(), MAX_MESSAGES));
         List<Object> messages = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             int index = buf.readByte();

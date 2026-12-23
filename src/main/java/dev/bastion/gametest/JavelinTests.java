@@ -424,6 +424,8 @@ public class JavelinTests {
         BlockPos at = core(helper).offset(14, 0, 0);
         LivingEntity centre = husk(helper, at), edge = husk(helper, at.offset(0, 0, 5));
         husk(helper, at.offset(0, 0, -3));
+        turret.setEnabled(false); // until all three husks are there to be counted: the chunks were only just forced
+        helper.runAfterDelay(20, () -> turret.setEnabled(true));
         Flight flight = Flight.of(helper);
         helper.succeedWhen(() -> {
             helper.assertTrue(flight.landed, "not landed yet");

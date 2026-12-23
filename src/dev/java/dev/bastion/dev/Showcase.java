@@ -76,6 +76,7 @@ public final class Showcase {
             && !System.getProperty("bastion.showcase").equals("hub") && !System.getProperty("bastion.showcase").equals("models")
             && !System.getProperty("bastion.showcase").equals("upgrades")
             && !System.getProperty("bastion.showcase").equals("refs")
+            && !System.getProperty("bastion.showcase").equals("blasts")
             && !System.getProperty("bastion.showcase").startsWith("video");
     /** The user's own showcase world (run/saves/showcase): scenes never build in it. */
     private static final String RIG = "showcase";
@@ -213,7 +214,7 @@ public final class Showcase {
         return turret;
     }
 
-    private static void arm(TurretBaseBlockEntity turret, Item weapon) {
+    static void arm(TurretBaseBlockEntity turret, Item weapon) {
         turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(weapon));
         turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(BastionItems.CREATIVE_AMMO.get()));
     }

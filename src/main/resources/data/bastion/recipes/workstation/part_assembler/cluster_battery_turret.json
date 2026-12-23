@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:rocket_launcher_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:cluster_tubes",
+      "count": 1
+    },
+    {
+      "item": "bastion:cluster_warheads",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:cluster_battery_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

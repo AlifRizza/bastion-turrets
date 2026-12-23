@@ -43,14 +43,14 @@ public final class TurretStatsConfig {
     }
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
-    public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher",
+    public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
             "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
             "mortar", "repulsor_dome", "plasma_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("gun", "Sentry Mk1"), Map.entry("gun_mk2", "Sentry Mk2"), Map.entry("executioner", "Executioner Rifle"), Map.entry("machine_gun", "Gatling Mk1"),
             Map.entry("machine_gun_mk2", "Gatling Mk2"), Map.entry("autocannon", "Vulcan Autocannon"), Map.entry("shotgun", "Scattergun Mk1"), Map.entry("shotgun_mk2", "Scattergun Mk2"), Map.entry("flak_cannon", "Hellstorm Flak Cannon"),
-            Map.entry("sniper", "Longshot"), Map.entry("rocket_launcher", "Salvo Pod"),
+            Map.entry("sniper", "Longshot"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
             Map.entry("repulsor", "Repulsor"), Map.entry("ion_rifle", "Ion Projector"),
             Map.entry("plasma_repeater", "Plasma Repeater"), Map.entry("missile_launcher", "Hydra Missile Pod"),
@@ -96,6 +96,7 @@ public final class TurretStatsConfig {
             Map.entry("blast_edge_damage", new Key("Blast damage at the edge of blast_radius (damage is the centre's).", 0, 10000)),
             Map.entry("blast_radius", new Key("Blast radius in blocks.", 0, 64)),
             Map.entry("bolt_speed", new Key("Bolt speed in blocks per tick.", 0.01, 100)),
+            Map.entry("bomblets", new Key("Bomblets each rocket splits into.", 1, 32)),
             Map.entry("bolts", new Key("Lightning bolts per discharge.", 1, 64)),
             Map.entry("bolts_per_target", new Key("Most bolts one target takes per discharge.", 1, 64)),
             Map.entry("stun_ticks", new Key("Ticks a hit stuns for (bosses never; 0 = no stun).", 0, 200)),
@@ -172,8 +173,16 @@ public final class TurretStatsConfig {
             Map.entry("reload_energy", new Key("FE to refill and relaunch a docked drone.", 0, 10000000)),
             Map.entry("reload_ticks", new Key("Ticks to reload one tube.", 1, 12000)),
             Map.entry("ring_radius", new Key("Radius in blocks of the ring the volley lands on around the target.", 0, 16)),
+            Map.entry("rockets", new Key("Rockets per volley; it holds fire until it has that many.", 1, 16)),
+            Map.entry("split_height", new Key("Blocks above its target a rocket splits at (less under a roof).", 1, 64)),
+            Map.entry("min_split_height", new Key("Least height above a target its rockets may split at (they split a block under a roof); lower than that, it does not fire there.", 1, 64)),
+            Map.entry("spread_radius", new Key("Radius in blocks the bomblets cover from split_height (less when they split lower).", 0, 32)),
             Map.entry("rocket_speed", new Key("Rocket speed in blocks per tick.", 0.01, 100)),
             Map.entry("salvo_interval", new Key("Salvo mode: ticks between the rounds of a salvo (0 = all at once).", 0, 200)),
+            Map.entry("salvo_reload_interval", new Key("Salvo mode: ticks to reload each tube (lower = faster; single mode uses fire_interval).", 1, 12000)),
+            Map.entry("shrapnel_damage", new Key("Damage of each pulse of the shrapnel a blast leaves on the ground.", 0, 1000)),
+            Map.entry("shrapnel_pulse_ticks", new Key("Ticks between the shrapnel's pulses.", 1, 200)),
+            Map.entry("shrapnel_ticks", new Key("Ticks the shrapnel a blast leaves lies on the ground, as wide as the blast (0 = none).", 0, 1200)),
             Map.entry("shell_speed", new Key("Shell or arrow launch speed in blocks per tick.", 0.01, 100)),
             Map.entry("sweep_ticks", new Key("Ticks a Laser Scythe beam sweeps.", 1, 200)),
             Map.entry("sweep_arc", new Key("Full width of a Laser Scythe sweep, in degrees.", 0, 180)),
@@ -198,17 +207,19 @@ public final class TurretStatsConfig {
             Map.entry("units_per_capsule", new Key("Spiders in one capsule.", 1, 64)));
 
     /** A stat's description where it means something else on that weapon ("weapon.key"). */
-    private static final Map<String, String> WORDING = Map.of(
-            "hive_carrier.damage", "Damage per drone bullet.",
-            "hive_carrier.fire_interval", "Ticks between drone waves (lower = more often).",
-            "hive_carrier.range", "Blocks round the carrier a target must be for it to send drones.",
-            "hive_carrier.unit_cap", "Most drones one carrier has (docked and flying); it waits at the cap.",
-            "brood_cannon.damage", "Damage of a spider's bite.",
-            "brood_cannon.fire_interval", "Ticks between capsules (lower = faster).",
-            "javelin.damage", "Blast damage at the centre (blast_edge_damage at the edge).",
-            "laser_scythe.damage", "Damage each tick the beam touches a target (at most sweep_max_hits a sweep).",
-            "skyguard.damage", "Damage of one pod's bullet.",
-            "skyguard.fire_interval", "Ticks between one pod's shots (each of the three pods fires on its own).");
+    private static final Map<String, String> WORDING = Map.ofEntries(
+            Map.entry("cluster_battery.damage", "Blast damage of each bomblet at its centre."),
+            Map.entry("cluster_battery.ammo_per_shot", "Ammo items the first rocket of a volley uses (the others use one each)."),
+            Map.entry("hive_carrier.damage", "Damage per drone bullet."),
+            Map.entry("hive_carrier.fire_interval", "Ticks between drone waves (lower = more often)."),
+            Map.entry("hive_carrier.range", "Blocks round the carrier a target must be for it to send drones."),
+            Map.entry("hive_carrier.unit_cap", "Most drones one carrier has (docked and flying); it waits at the cap."),
+            Map.entry("brood_cannon.damage", "Damage of a spider's bite."),
+            Map.entry("brood_cannon.fire_interval", "Ticks between capsules (lower = faster)."),
+            Map.entry("javelin.damage", "Blast damage at the centre (blast_edge_damage at the edge)."),
+            Map.entry("laser_scythe.damage", "Damage each tick the beam touches a target (at most sweep_max_hits a sweep)."),
+            Map.entry("skyguard.damage", "Damage of one pod's bullet."),
+            Map.entry("skyguard.fire_interval", "Ticks between one pod's shots (each of the three pods fires on its own)."));
 
     public static final ForgeConfigSpec SPEC;
     private static final Map<String, Map<String, Setting>> VALUES = new LinkedHashMap<>();

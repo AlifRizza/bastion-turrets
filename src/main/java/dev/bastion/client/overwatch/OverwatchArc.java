@@ -10,6 +10,7 @@ import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.weapon.Ballistics;
 import dev.bastion.weapon.WeaponData;
 import dev.bastion.weapon.WeaponType;
+import dev.bastion.weapon.types.ClusterBatteryWeapon;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -39,6 +40,7 @@ public final class OverwatchArc {
         Vec3 point = OverwatchClient.aimPoint();
         WeaponData data = base == null ? null : base.inventory().weaponData();
         WeaponType type = data == null ? null : BastionWeaponTypes.REGISTRY.get().getValue(data.type());
+        if (point != null && type instanceof ClusterBatteryWeapon) cluster(poseStack, buffers, camera, base, data, point);
         if (point == null || type == null || !type.ballistic()) return;
         boolean ok = OverwatchClient.canFire();
         int colour = ok ? data.energyColor() : RED;
@@ -64,6 +66,28 @@ public final class OverwatchArc {
             }
         }
         ring(glow, pose, cam, landing, data.params().getOrDefault("blast_radius", 1f), colour);
+    }
+
+    /** A Cluster Battery's volley: the four rockets' arcs to where they split and the area their bomblets cover. */
+    private static void cluster(PoseStack poseStack, MultiBufferSource buffers, Camera camera, TurretBaseBlockEntity base,
+                                WeaponData data, Vec3 point) {
+        ClusterBatteryWeapon.Volley volley = OverwatchClient.canFire() ? ClusterBatteryWeapon.crosshairVolley(base) : null;
+        VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.additiveGlow(LASER));
+        Matrix4f pose = poseStack.last().pose();
+        Vec3 cam = camera.getPosition();
+        if (volley == null) {
+            ring(glow, pose, cam, point, data.param("spread_radius"), RED);
+            return;
+        }
+        double gravity = data.param("gravity");
+        Vec3 moved = point.subtract(volley.centre()).scale(1.0 / volley.ticks()); // planned once a tick: carried along with the crosshair in between
+        for (int i = 0; i < volley.mouths().size(); i++) {
+            Ballistics.Launch launch = new Ballistics.Launch(volley.mouths().get(i), volley.velocities().get(i), volley.ticks());
+            for (int t = 0; t < volley.ticks(); t += 2) {
+                TrailRenderer.segment(glow, pose, cam, launch.at(t, gravity).add(moved.scale(t)), launch.at(t + 1, gravity).add(moved.scale(t + 1)), 0.06f, data.energyColor(), 0.7f);
+            }
+        }
+        ring(glow, pose, cam, point, volley.spread(), data.energyColor());
     }
 
     /** A flat circle just above {@code centre}. */

@@ -2,6 +2,7 @@
   "reload_speed": 0.4,
   "weapons": [
     "bastion:rocket_launcher",
+    "bastion:rocket_launcher_mk2",
     "bastion:missile_launcher"
   ]
 }

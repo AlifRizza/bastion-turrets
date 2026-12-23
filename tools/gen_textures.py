@@ -130,7 +130,12 @@ MODEL_MATERIALS = {
     "rocket_launcher_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "tubes": "frame",
                                "bores": "bore", "rocket_0": "steel", "rocket_1": "steel", "rocket_2": "steel",
                                "rocket_3": "steel", "glow_strips": "emitter", "vent_l": "vent",
-                               "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter"},
+                               "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter",
+                               "mk2_armor": "armor", "mk2_mag": "hex", "mk2_stripe": "hazard"},
+    "cluster_battery_turret": {"yaw_pivot": "armor", "glow_fork": "emitter", "axle": "steel", "body": "hex", "frames": "frame", "tubes": "armor",
+                               "bores": "bore", "glow_rings": "emitter", **{f"rocket_{i}": "steel" for i in range(4)},
+                               **{f"band_{i}": "warhead" for i in range(4)}, "sensor": "steel", "glow_lens": "emitter"},
+    "entity/turret_cluster_rocket": {"body": "armor", "nose": "steel", "band": "warhead", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_rocket": {"body": "armor", "nose": "steel", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_missile": {"body": "steel", "nose": "armor", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_mortar_shell": {"body": "armor", "nose": "steel", "fins": "frame", "glow_nozzle": "emitter"},
@@ -260,6 +265,7 @@ MATERIAL_COLOURS = {"armor": GUNMETAL, "hex": GUNMETAL, "frame": DARKSTEEL, "ste
                     "hazard": rgb("E8B23A"),  # Mk2 rank band (0.6.0): yellow and dark diagonal stripes
                     "shell": rgb("B8322A"),  # Flak Cannon drum: red shell ends (0.6.0)
                     "copper": rgb("B8733A"),  # Thunderhead coil bands (0.6.1)
+                    "warhead": rgb("E0681E"),  # Cluster Battery warhead bands and tips (0.6.2)
                     # rustic, for the early-game base and turrets: wood, stone, iron, rope, leather, springs
                     "wood": rgb("A0723F"), "wood_dark": rgb("5C3D24"), "stone": rgb("75716A"), "iron_band": rgb("4A4C50"),
                     "rivet": rgb("A3A6AA"), "rope": rgb("BFA073"), "leather": rgb("7A4A2A"), "spring": rgb("80868D"),
@@ -1547,12 +1553,12 @@ def dust_ring():
 
 def scorch():
     """Blast scorch decal: dark burnt centre, ragged rim, radial streaks thrown out by the blast."""
-    x, y = grid(64)
+    x, y = grid(256)
     r, th = np.hypot(x, y), np.arctan2(y, x)
-    n = value_noise(64, 8, 310)
+    n = value_noise(256, 8, 310)
     rim = 0.62 + 0.12 * np.sin(th * 5 + 0.7) + 0.08 * np.sin(th * 11) + 0.15 * (n - 0.5)
     body = soft(r / rim, 0.9)
-    streaks = np.abs(np.sin(th * 9 + 2.0 * value_noise(64, 3, 311))) ** 12 * soft(r / 0.98, 1.0) * (r > rim * 0.7)
+    streaks = np.abs(np.sin(th * 9 + 2.0 * value_noise(256, 3, 311))) ** 12 * soft(r / 0.98, 1.0) * (r > rim * 0.7)
     return white(np.clip(body * (0.75 + 0.35 * n) + streaks * 0.7, 0, 1))
 
 def wind_streak():
@@ -1663,6 +1669,127 @@ def smoke_strip():
     img[..., :3] = np.clip(0.78 + 0.3 * (n - 0.5) - 0.12 * y, 0, 1)[..., None]  # lit from above
     return img
 
+# --- bomb blasts (BlastWaves): high-resolution, soft-edged, drawn with linear filtering --------------------------
+
+BLAST_CELL, BLAST_FRAMES = 160, 16  # a 4x4 flipbook; the renderer cross-fades neighbouring frames
+
+
+@cache
+def blast_volume():
+    """Tileable 3D billow noise (0..1): round lumps with creases between them, the cauliflower of an explosion."""
+    rng, out = np.random.default_rng(900), np.zeros((96, 96, 96))
+    k = np.sqrt(sum(np.square(f) for f in np.meshgrid(*[np.fft.fftfreq(96) * 96] * 3, indexing="ij")))
+    for cells, amount in ((4, 0.60), (9, 0.27), (19, 0.10), (36, 0.03)):
+        n = np.fft.ifftn(np.fft.fftn(rng.normal(size=out.shape)) * np.exp(-((k - cells) / (cells * 0.4)) ** 2)).real
+        out += amount * np.sqrt(np.square(n / n.std()) + 0.02)
+    lo, hi = np.percentile(out, (1, 99))
+    return np.clip((out - lo) / (hi - lo), 0, 1)
+
+
+@cache
+def blast_sheets():
+    """(smoke, fire): one burst of gas ray-marched through 3D noise. Smoke is grey, shaded from above, and thins to wisps
+    over its life; fire is the hot inside showing through the creases, over the first half of that life."""
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    n, depth = BLAST_CELL, 64
+    axis, z = (np.arange(n) + 0.5) / n * 2 - 1, (np.arange(depth) + 0.5) / depth * 2 - 1
+    Z, Y, X = np.meshgrid(z, -axis, axis, indexing="ij")  # Y up, Z away from the viewer
+    r = np.sqrt(X * X + Y * Y + Z * Z)
+    ramp = np.array([[0.30, 0.04, 0.01], [0.80, 0.16, 0.02], [1.0, 0.42, 0.07], [1.0, 0.74, 0.30], [1.0, 0.96, 0.84]])
+    step = 2 / depth
+
+    def gas(t):
+        """Lumps, density and how much of the light reaches the eye from each cell at age t (0..1)."""
+        s = 0.30 / (1 + 0.45 * t)  # the lumps swell with the cloud
+        lumps = map_coordinates(blast_volume(), [c * 96 for c in (Z * s + 0.5 + 0.10 * t, Y * s + 0.5 - 0.12 * t, X * s + 0.5)], order=1, mode="grid-wrap")
+        body = 0.62 + 0.10 * t - r + 0.42 * (lumps - 0.45) - 0.24 * t ** 1.5
+        density = np.clip(body * (8 - 6.2 * t), 0, 1) * np.clip((0.96 - r) / 0.2, 0, 1)
+        absorb = 1 - np.exp(-density * step * (16 - 13.6 * t ** 0.8))
+        clear = np.cumprod(np.concatenate([np.ones((1, n, n)), 1 - absorb[:-1]]), axis=0)
+        return lumps, density, absorb, clear
+
+    smoke, fire = np.zeros((4 * n, 4 * n, 4)), np.zeros((4 * n, 4 * n, 4))
+    for frame in range(BLAST_FRAMES):
+        t = frame / (BLAST_FRAMES - 1)
+        row, col = divmod(frame, 4)
+        cell = np.s_[row * n:(row + 1) * n, col * n:(col + 1) * n]
+        lumps, density, absorb, clear = gas(t)
+        shade = np.zeros_like(density)  # smoke between here and the light: above and a little in front
+        for k in range(1, 9):
+            shade += np.roll(np.roll(density, 5 * k, axis=1), k, axis=0)
+        light = 0.34 + 0.66 * np.exp(-0.42 * gaussian_filter(shade, 1.5))
+        alpha = (clear * absorb).sum(0)
+        grey = (clear * absorb * light).sum(0) / np.maximum(alpha, 1e-3)
+        smoke[cell] = np.dstack([np.repeat(np.where(alpha > 0.02, grey, 0.6)[..., None], 3, -1), alpha])
+
+        lumps, density, absorb, clear = gas(0.5 * t)
+        heat = np.clip(1.55 - 1.0 * t - 0.6 * r - (0.25 + 0.95 * t) * lumps, 0, 1.5)
+        glow = (clear ** 0.7 * density * heat).sum(0) * step * (7.5 - 1.5 * t) * (1 - t) ** 0.6
+        hot = np.clip(glow * 0.85, 0, 1)
+        colour = np.stack([np.interp(hot, np.linspace(0, 1, 5), ramp[:, c]) for c in range(3)], -1)
+        fire[cell] = np.dstack([colour, np.clip(glow * 1.6 - 0.03, 0, 1)])
+    return smoke, fire
+
+
+@cache
+def plasma_sheets():
+    """(body, core): a burst of plasma, same flipbook layout. No smoke and no soft lumps as in fire: bright filaments wound
+    through a clear gas (thin where two noise fields both cross zero), a white-hot heart, then the gas tears and only
+    threads are left. Body is grey for the turret's energy colour, core is what burns through to white."""
+    from scipy.ndimage import map_coordinates
+    n, depth = BLAST_CELL, 64
+    k = np.sqrt(sum(np.square(f) for f in np.meshgrid(*[np.fft.fftfreq(96) * 96] * 3, indexing="ij")))
+
+    def field(cells, seed):
+        f = np.fft.ifftn(np.fft.fftn(np.random.default_rng(seed).normal(size=(96,) * 3)) * np.exp(-((k - cells) / (cells * 0.35)) ** 2)).real
+        return f / f.std()
+
+    fa, fb = field(5, 910) + 0.35 * field(12, 911), field(5, 912) + 0.35 * field(12, 913)
+    axis, z = (np.arange(n) + 0.5) / n * 2 - 1, (np.arange(depth) + 0.5) / depth * 2 - 1
+    Z, Y, X = np.meshgrid(z, -axis, axis, indexing="ij")
+    r = np.sqrt(X * X + Y * Y + Z * Z)
+    body, core = np.zeros((4 * n, 4 * n, 4)), np.zeros((4 * n, 4 * n, 4))
+    for frame in range(BLAST_FRAMES):
+        t = frame / (BLAST_FRAMES - 1)
+        s = 0.34 / (1 + 0.5 * t)
+        d = 0.72 * t  # how far it has decayed: something is left to see until the last frames
+        at = [c * 96 for c in (Z * s + 0.5 + 0.12 * t, Y * s + 0.5, X * s + 0.5 - 0.06 * t)]
+        a, b = (map_coordinates(f, at, order=1, mode="grid-wrap") for f in (fa, fb))
+        lumps = map_coordinates(blast_volume(), at, order=1, mode="grid-wrap")
+        shell = np.clip((0.70 + 0.10 * t - r + 0.34 * (lumps - 0.45)) * 5, 0, 1) * np.clip((0.96 - r) / 0.2, 0, 1)
+        gas = shell * np.clip(1.25 - 1.9 * d + 0.9 * (lumps - 0.5), 0, 1)
+        wide = 0.34 - 0.14 * d
+        threads = shell * np.exp(-(a * a + b * b) / (wide * wide)) * np.clip(2.2 - 2.2 * d - 0.8 * r, 0, 2)
+        heart = np.exp(-(r / (0.36 - 0.18 * d)) ** 2) * np.clip(1 - 2.2 * d, 0, 1)
+        g, f, h = (v.sum(0) * 2 / depth for v in (gas, threads, heart))
+        row, col = divmod(frame, 4)
+        cell = np.s_[row * n:(row + 1) * n, col * n:(col + 1) * n]
+        rim = g / (0.25 + g)  # thick gas glows, its edge stays dark and saturated
+        light = np.clip(0.30 + 0.45 * rim + 1.6 * f + 0.5 * h, 0, 1)
+        body[cell] = np.dstack([np.repeat(light[..., None], 3, -1), np.clip(1.5 * g + 3.4 * f + 0.8 * h, 0, 1) * np.clip((1 - t) * 6, 0, 1)])
+        core[cell] = np.dstack([np.ones((n, n, 3)), np.clip(5.5 * f ** 1.25 + 1.5 * h ** 1.5, 0, 1) * np.clip((1 - t) * 5, 0, 1)])
+    return body, core
+
+
+def blast_glow():
+    """Round glow with no edge at all: the flash and, stretched, the jets."""
+    x, y = grid(128)
+    r = np.clip(np.hypot(x, y), 0, 1)
+    return white((np.exp(-(r / 0.38) ** 2) * 0.75 + np.exp(-(r / 0.14) ** 2) * 0.5) * (1 - r ** 4))
+
+
+def blast_front():
+    """The fire front, tileable along u: v runs from its tail (0) over the bright lip (0.8) to nothing (1)."""
+    w, h = 512, 64
+    v = (np.arange(h)[:, None] + 0.5) / h
+    n = 0.5 * wrapped_noise(w, h, 16, 3, 840) + 0.3 * wrapped_noise(w, h, 40, 4, 841) + 0.2 * wrapped_noise(w, h, 96, 6, 842)
+    lip = np.exp(-((v - 0.78) / 0.085) ** 2)
+    tail = np.clip(v / 0.8, 0, 1) ** 1.2 * np.clip((0.88 - v) / 0.1, 0, 1)
+    img = white(np.clip(lip * np.clip(1.9 * n - 0.15, 0.12, 1) + tail * np.clip(3.2 * (n - 0.34), 0, 1), 0, 1) * np.clip((1 - v) / 0.1, 0, 1))
+    img[..., :3] = np.clip(0.72 + 0.4 * lip + 0.2 * (n - 0.5), 0, 1)[..., None]
+    return img
+
+
 def flame_strip():
     """Flamethrower jet strip (FlameJetRenderer), tileable along u, which the renderer scrolls: streaky turbulent fire,
     dense along the middle and ragged at the edges across v."""
@@ -1734,6 +1861,9 @@ VFX_SPRITES = {
     **{f"particle/flame_jet_{i}.png": (lambda i=i: flame_jet(i)) for i in range(6)},
     "particle/wind_streak.png": wind_streak,
     "vfx/pebble.png": pebble, "vfx/snow_clump.png": snow_clump, "vfx/potato_chunk.png": potato_chunk,
+    "vfx/blast_smoke.png": lambda: blast_sheets()[0], "vfx/blast_fire.png": lambda: blast_sheets()[1],
+    "vfx/plasma_body.png": lambda: plasma_sheets()[0], "vfx/plasma_core.png": lambda: plasma_sheets()[1],
+    "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
     "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/fire_sheet.png": fire_sheet, "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
 }
 
@@ -1764,6 +1894,10 @@ TEXTURES = {
     "item/sniper_turret_e.png": lambda: paint_model("sniper_turret")[1],
     "item/rocket_launcher_turret.png": lambda: paint_model("rocket_launcher_turret")[0],
     "item/rocket_launcher_turret_e.png": lambda: paint_model("rocket_launcher_turret")[1],
+    "item/cluster_battery_turret.png": lambda: paint_model("cluster_battery_turret")[0],
+    "item/cluster_battery_turret_e.png": lambda: paint_model("cluster_battery_turret")[1],
+    "entity/turret_cluster_rocket.png": lambda: paint_model("entity/turret_cluster_rocket")[0],
+    "entity/turret_cluster_rocket_e.png": lambda: paint_model("entity/turret_cluster_rocket")[1],
     "entity/turret_rocket.png": lambda: paint_model("entity/turret_rocket")[0],
     "entity/turret_brood_capsule.png": lambda: paint_model("entity/turret_brood_capsule")[0],
     "entity/turret_brood_capsule_e.png": lambda: paint_model("entity/turret_brood_capsule")[1],

@@ -42,6 +42,12 @@ public final class BastionEntities {
                     .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().fireImmune()
                     .build(Bastion.id("turret_mortar_shell").toString()));
 
+    /** Cluster Battery parent rocket: a big rocket on an arc (velocity to clients every tick) that splits into bomblets over its target. */
+    public static final RegistryObject<EntityType<TurretRocketEntity>> TURRET_CLUSTER_ROCKET = REGISTER.register("turret_cluster_rocket",
+            () -> EntityType.Builder.<TurretRocketEntity>of(TurretRocketEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().fireImmune()
+                    .build(Bastion.id("turret_cluster_rocket").toString()));
+
     /** Javelin Missile: climbs out of sight and dives on its mark; tracked from 128 blocks (a 60-block climb), every tick. */
     public static final RegistryObject<EntityType<JavelinMissileEntity>> TURRET_JAVELIN = REGISTER.register("turret_javelin",
             () -> EntityType.Builder.<JavelinMissileEntity>of(JavelinMissileEntity::new, MobCategory.MISC)

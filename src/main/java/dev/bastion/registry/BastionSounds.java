@@ -52,6 +52,12 @@ public final class BastionSounds {
     /** A rocket sliding into an emptied tube (client side, with the tube animation). */
     public static final RegistryObject<SoundEvent> ROCKET_RELOAD = register("rocket.reload");
 
+    /** Cluster Battery (0.6.2): the volley leaving (near / far), a parent rocket splitting, a bomblet's blast. */
+    public static final RegistryObject<SoundEvent> CLUSTER_FIRE = register("cluster.fire");
+    public static final RegistryObject<SoundEvent> CLUSTER_TAIL = register("cluster.tail");
+    public static final RegistryObject<SoundEvent> CLUSTER_SPLIT = register("cluster.split");
+    public static final RegistryObject<SoundEvent> CLUSTER_BOMBLET = register("cluster.bomblet");
+
     public static final RegistryObject<SoundEvent> MISSILE_LAUNCH = register("missile.launch");
     public static final RegistryObject<SoundEvent> MISSILE_RELOAD = register("missile.reload");
     public static final RegistryObject<SoundEvent> MISSILE_EXPLODE = register("missile.explode");

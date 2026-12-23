@@ -51,10 +51,16 @@ public final class RocketEffects {
             Vec3 back = velocity.normalize().reverse();
             boolean missile = rocket.getType() == BastionEntities.TURRET_MISSILE.get();
             boolean shell = rocket.getType() == BastionEntities.TURRET_MORTAR_SHELL.get();
-            Vec3 tail = rocket.getBoundingBox().getCenter().add(back.scale(missile ? 0.2 : 0.3));
+            boolean cluster = rocket.getType() == BastionEntities.TURRET_CLUSTER_ROCKET.get();
+            Vec3 tail = rocket.getBoundingBox().getCenter().add(back.scale(cluster ? 0.5 : missile ? 0.2 : 0.3));
             VfxParams params = VfxParams.of().color(EXHAUST).seed(level.getGameTime() * 31 + rocket.getId());
-            VfxManager.play(shell ? VfxPresets.MORTAR_TRAIL : missile ? VfxPresets.MISSILE_TRAIL : VfxPresets.ROCKET_TRAIL, tail, back, params);
-            SmokeTrailRenderer.add(rocket.getId(), tail, missile || shell, level.getGameTime());
+            if (cluster) { // four fly a volley of 24 blasts: few particles, the thick ribbon does the work
+                if (level.getGameTime() % 2 == 0) VfxManager.play(VfxPresets.CLUSTER_TRAIL, tail, back, params);
+                SmokeTrailRenderer.addColumn(rocket.getId(), tail, level.getGameTime());
+            } else {
+                VfxManager.play(shell ? VfxPresets.MORTAR_TRAIL : missile ? VfxPresets.MISSILE_TRAIL : VfxPresets.ROCKET_TRAIL, tail, back, params);
+                SmokeTrailRenderer.add(rocket.getId(), tail, missile || shell, level.getGameTime());
+            }
             DynamicLightManager.add(rocket, tail, shell ? 8 : missile ? 9 : 12, 2);
             // Missiles roar quieter than rockets, and only MAX_MISSILE_ROARS at a time (one waiting its turn starts
             // mid-flight); before 10-14 they had none, so their flight went silent right after the launch.

@@ -18,7 +18,7 @@ CONTEXTS = {  # rotation (deg), longest side in blocks
 }
 MODELS = {"turret_base": "turret_base", "gun_turret": "gun_turret", "gun_turret_mk2": "gun_turret", "executioner_turret": "executioner_turret", "machine_gun_turret": "machine_gun_turret",
           "machine_gun_turret_mk2": "machine_gun_turret", "autocannon_turret": "autocannon_turret", "shotgun_turret": "shotgun_turret", "shotgun_turret_mk2": "shotgun_turret", "flak_cannon_turret": "flak_cannon_turret", "anti_air_turret": "anti_air_turret", "anti_air_turret_mk2": "anti_air_turret", "skyguard_turret": "skyguard_turret", "sniper_turret": "sniper_turret",
-          "rocket_launcher_turret": "rocket_launcher_turret", "large_turret_base": "large_turret_base",
+          "rocket_launcher_turret": "rocket_launcher_turret", "rocket_launcher_turret_mk2": "rocket_launcher_turret", "cluster_battery_turret": "cluster_battery_turret", "large_turret_base": "large_turret_base",
           "fortress_turret_base": "fortress_turret_base",
           "missile_launcher_turret": "missile_launcher_turret", "flamethrower_turret": "flamethrower_turret", "flamethrower_turret_mk2": "flamethrower_turret", "blue_inferno_turret": "blue_inferno_turret",
           "tesla_turret": "tesla_turret", "tesla_turret_mk2": "tesla_turret", "thunderhead_turret": "thunderhead_turret", "laser_rifle_turret": "laser_rifle_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "laser_scythe_turret": "laser_scythe_turret", "railgun_turret": "railgun_turret", "mortar_turret": "mortar_turret",

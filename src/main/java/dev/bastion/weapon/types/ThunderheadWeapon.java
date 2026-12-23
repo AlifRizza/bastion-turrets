@@ -179,7 +179,8 @@ public class ThunderheadWeapon extends WeaponType {
         }
         if (onGround) {
             StaticFields.start(level, end, new StaticFields.Field(data.param("static_radius"), Math.round(data.param("static_ticks")),
-                    Math.max(1, Math.round(data.param("static_pulse_ticks"))), data.param("static_damage") * stats.damageScale(), stun, color), foe);
+                    Math.max(1, Math.round(data.param("static_pulse_ticks"))), data.param("static_damage") * stats.damageScale(), stun, color,
+                    StaticFields.Kind.STATIC), foe);
         }
         // source carries the colour (RGB) for these two kinds
         BastionNetwork.sendNear(level, end, new TurretImpactEvent(end, TurretImpactEvent.THUNDER_STRIKE, (float) radius, new Vec3(0, top.y - end.y, 0), color));

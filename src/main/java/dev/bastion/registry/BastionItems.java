@@ -74,6 +74,12 @@ public final class BastionItems {
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("sniper")));
     public static final RegistryObject<WeaponModuleItem> ROCKET_LAUNCHER_TURRET = REGISTER.register("rocket_launcher_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("rocket_launcher")));
+    /** Salvo Pod Mk2 (0.6.2): 12 + 16 damage, a faster salvo, shrapnel; same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> ROCKET_LAUNCHER_TURRET_MK2 = REGISTER.register("rocket_launcher_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("rocket_launcher_mk2"), BaseKind.STANDARD, "rocket_launcher_turret"));
+    /** Devastator Cluster Battery (0.6.2, Mk3 of the Salvo Pod): four parent rockets that split into 24 bomblets over a crowd; Large Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> CLUSTER_BATTERY_TURRET = REGISTER.register("cluster_battery_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("cluster_battery"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> FLAMETHROWER_TURRET = REGISTER.register("flamethrower_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("flamethrower")));
     public static final RegistryObject<WeaponModuleItem> FLAMETHROWER_TURRET_MK2 = REGISTER.register("flamethrower_turret_mk2",
@@ -246,7 +252,7 @@ public final class BastionItems {
             "machine_gun_barrels", "machine_gun_receiver", "machine_gun_mount",
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
-            "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink",
+            "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -276,6 +282,7 @@ public final class BastionItems {
         if (module == FLAMETHROWER_TURRET.get()) return List.of(FLAMETHROWER_TURRET_MK2.get(), BLUE_INFERNO_TURRET.get());
         if (module == LASER_RIFLE_TURRET.get()) return List.of(LASER_RIFLE_TURRET_MK2.get(), LASER_SCYTHE_TURRET.get());
         if (module == ANTI_AIR_TURRET.get()) return List.of(ANTI_AIR_TURRET_MK2.get(), SKYGUARD_TURRET.get());
+        if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
         if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());
         return List.of();
     }

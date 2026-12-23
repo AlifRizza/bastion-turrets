@@ -18,7 +18,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -29,6 +31,14 @@ import java.util.Set;
 public final class TurretHolograms {
     private static final ResourceLocation LASER = Bastion.id("textures/vfx/tracer.png");
     private static final Set<Long> LOCKED = new HashSet<>();
+
+    /** One reticle to draw. */
+    private record Sign(Vec3 at, float size, float roll, int argb, float alpha) {
+    }
+
+    /** One laser to draw. */
+    private record Laser(Vec3 from, Vec3 to, float width, int rgb, float alpha) {
+    }
 
     private TurretHolograms() {
     }
@@ -50,11 +60,14 @@ public final class TurretHolograms {
 
     public static void render(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float partialTick, ClientLevel level) {
         float time = level.getGameTime() + partialTick;
+        // Gathered first and drawn kind by kind: each change of kind is a draw call, three a turret otherwise.
+        List<Sign> signs = new ArrayList<>();
+        List<Laser> lasers = new ArrayList<>();
         for (ClientTurret client : ClientTurret.all()) {
             if (client.sensor == null || !(level.getBlockEntity(client.pos) instanceof TurretBaseBlockEntity turret)) continue;
             int charge = param(turret, "charge_ticks");
             // Only weapons that turn to aim get a laser sight while charging; the Tesla Coil charges without aiming.
-            if (charge > 0 && turret.inventory().weaponData().aim().turnSpeed() > 0) laserSight(poseStack, buffers, camera, partialTick, level, client, turret, charge, time);
+            if (charge > 0 && turret.inventory().weaponData().aim().turnSpeed() > 0) laserSight(signs, lasers, partialTick, level, client, turret, charge, time);
             int needed = lockTicks(turret);
             if (needed <= 0) continue;
             TurretState state = turret.clientState();
@@ -65,24 +78,24 @@ public final class TurretHolograms {
             float progress = client.lockProgress(needed);
             int argb = lerpColor(0xFFFFFF, color, progress);
             float size = Mth.lerp(progress, 0.9f, 0.5f);
-            HologramRenderer.billboard(poseStack, buffers, camera, HologramRenderer.RETICLE, client.sensor.add(0, 0.45, 0),
-                    size, time * (0.06f + 0.1f * progress), argb, 0.5f + 0.4f * progress, time);
+            signs.add(new Sign(client.sensor.add(0, 0.45, 0), size, time * (0.06f + 0.1f * progress), argb, 0.5f + 0.4f * progress));
 
             Entity target = level.getEntity(turret.clientTargetId());
-            if (target != null) {
-                VertexConsumer laser = buffers.getBuffer(BastionRenderTypes.additiveGlow(LASER));
-                TrailRenderer.segment(laser, poseStack.last().pose(), camera.getPosition(), client.sensor,
-                        target.getEyePosition(partialTick), 0.012f, color, 0.22f);
-            }
+            if (target != null) lasers.add(new Laser(client.sensor, target.getEyePosition(partialTick), 0.012f, color, 0.22f));
         }
+        if (!lasers.isEmpty()) {
+            VertexConsumer buffer = buffers.getBuffer(BastionRenderTypes.additiveGlow(LASER));
+            for (Laser l : lasers) TrailRenderer.segment(buffer, poseStack.last().pose(), camera.getPosition(), l.from, l.to, l.width, l.rgb, l.alpha);
+        }
+        for (Sign s : signs) HologramRenderer.image(poseStack, buffers, camera, HologramRenderer.RETICLE, s.at, s.size, s.roll, s.argb, s.alpha, time);
+        for (Sign s : signs) HologramRenderer.scanlines(poseStack, buffers, camera, s.at, s.size, s.roll, s.argb, s.alpha, time);
     }
 
     /**
      * Charged weapons that aim (Sniper, Laser Rifle): while charging, a laser straight out of the barrel that thickens and
      * brightens as the charge fills, with a glowing dot where it lands.
      */
-    private static void laserSight(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float partialTick, ClientLevel level,
-                                   ClientTurret client, TurretBaseBlockEntity turret, int chargeTicks, float time) {
+    private static void laserSight(List<Sign> signs, List<Laser> lasers, float partialTick, ClientLevel level, ClientTurret client, TurretBaseBlockEntity turret, int chargeTicks, float time) {
         if (turret.clientState() != TurretState.CHARGING || client.muzzles[0] == null) return;
         float progress = client.chargeProgress(level.getGameTime(), partialTick, chargeTicks);
         int color = turret.inventory().weaponData().energyColor();
@@ -90,14 +103,10 @@ public final class TurretHolograms {
         // the first body or block in the way.
         Vec3 direction = turret.toWorld(Vec3.directionFromRotation(turret.renderPitch(partialTick), turret.renderYaw(partialTick)));
         Vec3 end = Hitscan.trace(level, client.muzzles[0], direction, turret.inventory().weaponData().range(), Hitscan::canHit).getLocation();
-        VertexConsumer laser = buffers.getBuffer(BastionRenderTypes.additiveGlow(LASER));
         float flicker = 0.85f + 0.15f * Mth.sin(time * 2.1f);
-        TrailRenderer.segment(laser, poseStack.last().pose(), camera.getPosition(), client.muzzles[0], end,
-                0.03f + 0.05f * progress, color, (0.5f + 0.5f * progress) * flicker);                      // glow
-        TrailRenderer.segment(laser, poseStack.last().pose(), camera.getPosition(), client.muzzles[0], end,
-                0.012f + 0.012f * progress, 0xFFFFFF, 0.25f + 0.75f * progress);                            // hot core
-        HologramRenderer.billboard(poseStack, buffers, camera, HologramRenderer.RETICLE, end, 0.35f + 0.3f * progress, time * 0.2f,
-                color, 0.6f + 0.4f * progress, time);
+        lasers.add(new Laser(client.muzzles[0], end, 0.03f + 0.05f * progress, color, (0.5f + 0.5f * progress) * flicker)); // glow
+        lasers.add(new Laser(client.muzzles[0], end, 0.012f + 0.012f * progress, 0xFFFFFF, 0.25f + 0.75f * progress));      // hot core
+        signs.add(new Sign(end, 0.35f + 0.3f * progress, time * 0.2f, color, 0.6f + 0.4f * progress));
     }
 
     /** Ticks to a Precision Lock for the mounted weapon, 0 when it has none. */

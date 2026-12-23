@@ -222,6 +222,14 @@ def rocket_launcher(path):
     k.bone("glow_lens", "sensor", pivot=(-2.7, 12.5, -6.05), cubes=[k.box("lens", -3.4, 12.0, -6.1, -2.0, 13.0, -6.0)])
     for i, (cx, cy) in enumerate(TUBES):
         k.bone(f"muzzle_{i}", "body", pivot=(cx, cy, -10.8))
+    # Mk2 (0.6.2): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. A blast
+    # hood over the tube mouths and a cross brace between them, a reload magazine on top beside the scope (a taller
+    # silhouette, clear of the scope's swing) and a hazard band round it.
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[
+        k.box("mk2hood", -4.4, 11.5, -10.5, 4.4, 12.1, -7.1), k.box("mk2brace", -0.35, 2.9, -10.0, 0.35, 11.1, -8.9),
+        k.box("mk2bar", -3.9, P - 0.35, -9.9, 3.9, P + 0.35, -8.9)])
+    k.bone("mk2_mag", "body", pivot=(0, P, 0), cubes=[k.box("mk2mag", -0.2, 11.9, -5.6, 3.7, 14.8, 3.4)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -0.3, 12.0, 0.6, 3.8, 14.9, 1.8)])
     k.write("rocket_launcher_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 
@@ -1716,6 +1724,82 @@ def thunderhead(path):
         k.bone(f"muzzle_{i + 1}", "pylons", pivot=(x, 17.6, z))
     k.write("thunderhead_turret", path, bounds=(5, 5), offset=(0, 1, 0))
 
+# Devastator Cluster Battery: MUST match ClusterBatteryWeapon.TUBE_MOUTHS (tube centres round the axle, mouth) and
+# cluster_battery.json (pivot_height = CB_P / 16, muzzle_length = -CB_MOUTH / 16). Approved blockout:
+# build/design-refs/cluster_battery_blockout.py (axle 1.5 px higher here: tipped 85 up its tubes clear the pedestal).
+CB_P, CB_X, CB_Y, CB_MOUTH = 18.5, 7.6, 5.3, -17.6
+
+
+def tube_z(k, tag, r, cx, cy, z0, z1, step=0.06):
+    """Octagon prism along Z round (cx, cy), flats at distance r (octagon_z off the centre line); its four boxes' ends sit
+    step apart, over geo_check's PLANE_TOL, so nested tubes need no nudging."""
+    a = 2 * r * TAN22
+    return [k.box(tag, cx - r, cy - a / 2, z0 - step * i, cx + r, cy + a / 2, z1 - step * i, rot=[0, 0, rz], pivot=[cx, cy, z0], hide=("up", "down"))
+            for i, rz in enumerate((0, 45, 90, -45))]
+
+
+def cluster_battery(path):
+    """Devastator Cluster Battery (0.6.2, Mk3 of the Salvo Pod; spec 2026-12-22) for the Large Turret Base: four giant tubes
+    in two stacked pairs either side of a spine, clamped by two heavy frames, in a fork that tips the whole battery up; a fat
+    warhead with an orange band sticks out of every loaded tube (rocket_i: WeaponModel empties and refills them)."""
+    k = Kit(256)
+    P, R, z0, z1 = CB_P, 4.5, CB_MOUTH + 0.6, 12.0
+    centres = ((-CB_X, P + CB_Y), (CB_X, P + CB_Y), (CB_X, P - CB_Y), (-CB_X, P - CB_Y))  # muzzle_0..3, as the Salvo Pod's
+    k.bone("root")
+    fork, glow = k.octagon("turn", 13, 0, 1.8) + k.chamfer("pedestal", 9.5, 3, 1.8, 4.2), []
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 13.2, side * 16.0))
+        fork += [k.box("fork", x0, 1.0, -5.0, x1, P + 3.2, 5.0), k.box("forkcap", x0, P + 3.2, -3.4, x1, P + 4.6, 3.4)]
+        f0, f1 = sorted((side * 8.0, side * 13.2))
+        fork.append(k.box("forkfoot", f0, 1.9, -4.6, f1, 4.0, 4.6))
+        g0, g1 = sorted((side * 16.0, side * 16.12))
+        glow.append(k.box("gfork", g0, 5.0, -0.5, g1, P - 3.6, 0.5))
+    k.bone("yaw_pivot", "root", cubes=fork)
+    k.bone("glow_fork", "yaw_pivot", cubes=glow)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -16.6, 16.6, 4.2))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("spine", -2.4, P - 9.0, -9.0, 2.4, P + 10.7, 10.0), k.box("spinecap", -1.7, P + 10.7, -7.0, 1.7, P + 11.8, 7.0)])
+    frames = []
+    for f in (-11.0, 5.0):  # two clamp frames round all four tubes
+        frames += [k.box("clampv", x, P - 10.6, f, x + 1.6, P + 10.6, f + 3.0) for x in (-12.9, 11.3)]
+        frames += [k.box("clamph", -11.3, y, f + 0.1, 11.3, y + 1.3, f + 2.9) for y in (P - 10.5, P + 9.2)]
+    k.bone("frames", "body", pivot=(0, P, 0), cubes=frames)
+    tubes, bores, rings = [], [], []
+    for cx, cy in centres:
+        tubes += tube_z(k, "tube", R, cx, cy, z0 + 0.5, z1) + tube_z(k, "lip", R + 0.5, cx, cy, z0, z0 + 2.4) + tube_z(k, "tail", R - 1.0, cx, cy, z1 - 0.2, z1 + 1.6)
+        bores += tube_z(k, "bore", R - 0.7, cx, cy, z0 - 0.3, z0 + 0.1) + tube_z(k, "tailhole", R - 2.0, cx, cy, z1 + 1.5, z1 + 1.95)
+        rings += tube_z(k, "gring", R + 0.15, cx, cy, z0 + 3.4, z0 + 4.2)
+    k.bone("tubes", "body", pivot=(0, P, 0), cubes=tubes)
+    k.bone("bores", "body", pivot=(0, P, 0), cubes=bores)
+    k.bone("glow_rings", "body", pivot=(0, P, 0), cubes=rings)
+    for i, (cx, cy) in enumerate(centres):
+        k.bone(f"rocket_{i}", "body", pivot=(cx, cy, z0), cubes=tube_z(k, "wshoulder", 3.3, cx, cy, z0 - 2.0, z0 + 1.0)
+               + tube_z(k, "wnose", 2.5, cx, cy, z0 - 3.6, z0 - 1.9) + tube_z(k, "wtip", 1.5, cx, cy, z0 - 4.9, z0 - 3.5))
+        band = tube_z(k, "wband", 3.42, cx, cy, z0 - 1.5, z0 - 0.6)
+        for c in band:  # its ends are 0.12 px rims on the shoulder: no faces there, they would fight the tube's as it slides in
+            del c["uv"]["north"], c["uv"]["south"]
+        k.bone(f"band_{i}", f"rocket_{i}", pivot=(cx, cy, z0), cubes=band + tube_z(k, "wpoint", 0.6, cx, cy, z0 - 5.75, z0 - 4.8))
+    k.bone("sensor", "body", pivot=(0, P + 11.8, -3.5), cubes=[k.box("scope", -1.5, P + 11.8, -6.0, 1.5, P + 14.0, -1.0)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 12.9, -6), cubes=[k.box("glens", -0.9, P + 12.3, -6.12, 0.9, P + 13.5, -6.0)])
+    for i, (cx, cy) in enumerate(centres):
+        k.bone(f"muzzle_{i}", "body", pivot=(cx, cy, CB_MOUTH))
+    k.write("cluster_battery_turret", path, bounds=(5, 4), offset=(0, 1, 0))
+
+
+def cluster_rocket(path):
+    """The Cluster Battery's parent rocket: nearly a block long, the warhead of the tubes on a fat body; origin at its
+    centre, nose north (-Z)."""
+    k = Kit(64)
+    k.bone("root")
+    k.bone("body", "root", cubes=tube_z(k, "cbody", 2.9, 0, 0, -4.0, 7.0))
+    k.bone("nose", "body", pivot=(0, 0, -4.0), cubes=tube_z(k, "cshoulder", 3.2, 0, 0, -6.0, -3.6) + tube_z(k, "cnose", 2.4, 0, 0, -7.6, -5.9)
+           + tube_z(k, "ctip", 1.4, 0, 0, -8.9, -7.5))
+    k.bone("band", "body", pivot=(0, 0, -5.0), cubes=tube_z(k, "cband", 3.32, 0, 0, -5.4, -4.4) + tube_z(k, "cpoint", 0.6, 0, 0, -9.8, -8.8))
+    k.bone("fins", "body", pivot=(0, 0, 5.0), cubes=[k.box("cfinh", -5.6, -0.25, 3.6, 5.6, 0.25, 7.4), k.box("cfinv", -0.25, -5.6, 3.65, 0.25, 5.6, 7.35)])
+    k.bone("glow_nozzle", "body", pivot=(0, 0, 7.0), cubes=tube_z(k, "cnozzle", 1.9, 0, 0, 6.9, 7.8))
+    k.write("turret_cluster_rocket", path, bounds=(2, 2), offset=(0, 0, 0))
+
 out = sys.argv[1] if len(sys.argv) > 1 else GEO
 gun(f"{out}/gun_turret.geo.json")
 machine_gun(f"{out}/machine_gun_turret.geo.json")
@@ -1727,6 +1811,8 @@ skyguard(f"{out}/skyguard_turret.geo.json")
 sniper(f"{out}/sniper_turret.geo.json")
 rocket_launcher(f"{out}/rocket_launcher_turret.geo.json")
 rocket(f"{out}/entity/turret_rocket.geo.json")
+cluster_battery(f"{out}/cluster_battery_turret.geo.json")
+cluster_rocket(f"{out}/entity/turret_cluster_rocket.geo.json")
 missile_launcher(f"{out}/missile_launcher_turret.geo.json")
 missile(f"{out}/entity/turret_missile.geo.json")
 flamethrower(f"{out}/flamethrower_turret.geo.json")

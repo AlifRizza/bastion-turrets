@@ -648,6 +648,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         updateTarget(stats, type);
         boolean armed = hasAmmo(stats) && !type.outOfAmmo(this, weaponState);
         type.tick(this, weaponState, stats, target != null && armed);
+        if (target == null && searchTimer == 0) updateTarget(stats, type); // dropped in tick() (retarget): the next one now, not a tick of rest
         trackLock();
         if (type.busy(weaponState)) { // the weapon holds its own aim (Laser Scythe mid-sweep): no aiming, no firing
             if (state != TurretState.OVERHEAT) state = TurretState.FIRING; // a pod shot (payShot) may have overheated it

@@ -397,14 +397,15 @@ public class TurretFeedHubTests {
         BlockPos min = new BlockPos(4, 2, 1);
         hubs(helper, min, 3, 1);
         FeedHubMenu[] menu = new FeedHubMenu[1];
-        helper.runAtTickTime(3, () -> {
+        helper.runAtTickTime(12, () -> { // well after the structure has formed, also on a busy machine
+            assertBox(helper, min, 3, 1);
             FakePlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
             menu[0] = new FeedHubMenu(0, player.getInventory(), (FeedHubBlockEntity) helper.getBlockEntity(min));
             menu[0].clickMenuButton(player, 5);
             helper.assertTrue(menu[0].scroll() == 5, "did not scroll to the last row");
             helper.destroyBlock(min.offset(2, 0, 2));
         });
-        helper.runAtTickTime(6, () -> {
+        helper.runAtTickTime(20, () -> {
             assertBox(helper, min, 2, 1);
             ((FeedHubBlockEntity) helper.getBlockEntity(min)).buffer().setStackInSlot(0, new ItemStack(BastionItems.KINETIC_ROUNDS.get(), 7));
             helper.assertTrue(menu[0].scroll() == 0, "still scrolled to row " + menu[0].scroll() + " of a 4-row structure");

@@ -18,6 +18,7 @@ import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -136,7 +137,7 @@ public final class SmokeTrailRenderer {
                 if (trail.glow > 0) heads.put(tail, trail.glow);
             }
             for (Point point : trail.points) if (!flying || point.born < level.getGameTime()) points.add(point);
-            ribbon(smoke, pose, cam, level, trail, points, now);
+            ribbon(smoke, pose, cam, level, trail, spaced(points, trail.width), now);
         }
         // Write the smoke pass completely before asking for the glow buffer (switching ends the batch).
         VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.additiveGlow(GLOW));
@@ -145,34 +146,67 @@ public final class SmokeTrailRenderer {
     }
 
     /**
+     * {@code points} without those less than {@code step} past the one before or behind it: where the server corrects a
+     * rocket's position it steps back a little, and a wide ribbon folded over itself there. Picked from the oldest on, so the
+     * choice holds from frame to frame; the newest always stays.
+     */
+    private static List<Point> spaced(List<Point> points, double step) {
+        List<Point> kept = new ArrayList<>(points.size());
+        for (int i = points.size() - 1; i >= 0; i--) {
+            int n = kept.size();
+            Vec3 way = n == 0 ? null : points.get(i).pos.subtract(kept.get(n - 1).pos);
+            boolean on = n == 0 || way.lengthSqr() >= step * step && (n < 2 || way.dot(kept.get(n - 1).pos.subtract(kept.get(n - 2).pos)) > 0);
+            if (!on && i == 0 && n > 1) kept.remove(n - 1);
+            if (on || i == 0) kept.add(points.get(i));
+        }
+        Collections.reverse(kept);
+        return kept;
+    }
+
+    /**
      * The strip through {@code points} (newest first), each sized and faded by its own age. Neighbouring segments share
-     * the edge at their common point (sideways from the averaged direction there), so the ribbon bends without seams.
+     * the edge at their common point (sideways from the averaged direction there), so the ribbon bends without seams. A
+     * bent trail seen along its length turns its sideways from point to point and twisted into a fan of dark spikes: it
+     * thins out where it turns that fast. A straight one keeps its sideways at any angle and stays whole.
      */
     private static void ribbon(VertexConsumer buffer, Matrix4f pose, Vec3 cam, ClientLevel level, Trail trail, List<Point> points, float now) {
         int n = points.size();
         if (n < 2) return;
-        Vec3[] at = new Vec3[n], side = new Vec3[n];
-        float[] age = new float[n];
+        Vec3[] at = new Vec3[n], side = new Vec3[n]; // side: the unit sideways, null looking right along it
+        float[] age = new float[n], shown = new float[n];
         for (int i = 0; i < n; i++) {
             age[i] = Math.max(0, now - points.get(i).born);
             at[i] = rise(points.get(i).pos, age[i]);
         }
         for (int i = 0; i < n; i++) {
             Vec3 along = at[Math.max(i - 1, 0)].subtract(at[Math.min(i + 1, n - 1)]);
-            Vec3 s = along.cross(cam.subtract(at[i]));
-            side[i] = s.lengthSqr() < 1e-10 ? null : s.normalize().scale(width(trail, age[i]) * 0.5);
+            Vec3 s = along.normalize().cross(cam.subtract(at[i]).normalize());
+            double across = s.length();
+            side[i] = across < 1e-5 ? null : s.scale(1 / across);
+        }
+        for (int i = 0; i < n; i++) {
+            double turn = Math.min(together(side, i, i - 1), together(side, i, i + 1));
+            shown[i] = alpha(trail, age[i]) * (float) Mth.clamp((turn - 0.5) / 0.4, 0, 1); // whole up to 25 degrees, gone at 60
         }
         for (int i = 0; i + 1 < n; i++) {
-            Vec3 a = at[i], b = at[i + 1], sa = side[i], sb = side[i + 1];
-            if (sa == null || sb == null) continue;
+            if (side[i] == null || side[i + 1] == null) continue;
+            Vec3 a = at[i], b = at[i + 1];
+            Vec3 sa = side[i].scale(width(trail, age[i]) * 0.5), sb = side[i + 1].scale(width(trail, age[i + 1]) * 0.5);
             float uA = (float) (points.get(i).distance / TILE), uB = (float) (points.get(i + 1).distance / TILE);
-            float alphaA = alpha(trail, age[i]), alphaB = alpha(trail, age[i + 1]);
+            float alphaA = shown[i], alphaB = shown[i + 1];
+            if (alphaA <= 0 && alphaB <= 0) continue;
             int lightA = LevelRenderer.getLightColor(level, BlockPos.containing(a)), lightB = LevelRenderer.getLightColor(level, BlockPos.containing(b));
             vertex(buffer, pose, b.add(sb).subtract(cam), trail.argb, alphaB, uB, 0, lightB);
             vertex(buffer, pose, b.subtract(sb).subtract(cam), trail.argb, alphaB, uB, 1, lightB);
             vertex(buffer, pose, a.subtract(sa).subtract(cam), trail.argb, alphaA, uA, 1, lightA);
             vertex(buffer, pose, a.add(sa).subtract(cam), trail.argb, alphaA, uA, 0, lightA);
         }
+    }
+
+    /** The cosine of the turn from sideways {@code i} to {@code j}; 1 past the ends. */
+    private static double together(Vec3[] side, int i, int j) {
+        if (j < 0 || j >= side.length) return 1;
+        return side[i] == null || side[j] == null ? 0 : side[i].dot(side[j]);
     }
 
     /** Smoke drifts up a little as it ages. */

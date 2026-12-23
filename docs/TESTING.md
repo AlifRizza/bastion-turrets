@@ -86,7 +86,7 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 ## Big bases (performance)
 - [ ] Bases look exactly as before (they are now part of the world mesh): tier armour (T2) and fins (T3) appear right after a Tier Upgrade Kit, the energy ring still turns on the standard base (the Large Base ring stands still since 0.2.0), the glow still breathes and turns yellow/red when damaged.
 - [ ] 50+ turrets in view: FPS stays playable; sounds don't cut out (only a few nearby shot sounds per tick play, near ones first); casings only fly from turrets within ~32 blocks.
-- [ ] Dev load test (dev runs only): `./gradlew runClient -Pshowcase=stress -PstressCount=200 -PshowcaseWorld=<scratch copy>` logs `[stress]` MSPT and FPS for empty / idle / combat.
+- [ ] Dev load test (dev runs only): `./gradlew runClient -Pshowcase=stress -PstressCount=200 -PshowcaseWorld=<scratch copy>` logs `[stress]` MSPT and FPS for empty / idle / combat / combat without the blasts.
 
 ## Sniper & Rocket Launcher
 - [ ] Sniper: locks on, a green laser sight grows thicker for ~1.5 s (with a charging whine), then one heavy crack; two mobs in a line both get hit.
@@ -94,7 +94,7 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 - [ ] Rocket Launcher: rockets fly visibly (glow, motor roar), lead running mobs, and explode on impact without breaking blocks.
 - [ ] Smoke trails: rockets leave a thick grey trail, missiles a thinner white one that follows their curve; it starts right at the glowing nozzle (no gap), runs straight into the explosion, which happens where the rocket meets the mob's body (not at its feet), widens, drifts up and fades over ~2 s; smooth bends, no flat shards; dark at night.
 - [ ] Several mobs in range: when a target dies, the turret takes the next one at once. The Flamethrower's flame stays on while it swings to the next mob and only stops when nothing is left in range; the Machine Gun keeps firing through short swings (up to ~30°).
-- [ ] Explosion: white flash + shockwave, rolling fireballs (white-hot to orange to red), flame tongues, black smoke that lingers ~5 s, dust ring on the ground, a scorch mark on the floor/wall that was hit.
+- [ ] Explosion: white flash, a front of fire snapping over the ground to the blast's edge, a rolling ball of fire that cools into smoke (up to ~5 s), hot jets, a ring of dust, a scorch mark on the floor/wall that was hit (0.6.2: details in "Shockwaves").
 - [ ] Tubes: four rockets sit in the tubes; each shot empties only its own tube, a new rocket slides in ~1 s later; with no ammo the tubes run empty.
 - [ ] The blast never hurts you, trusted players, pets/passive mobs (unless targeted) or other turrets; it does not fire at mobs within 4 blocks.
 - [ ] Ammo: Sniper Rounds and Rockets are craftable; Creative Ammo works for both.
@@ -229,7 +229,7 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 - [ ] Recipes: Empty Plasma Cell at the Ammo Workstation (2 iron, 1 glass, 1 glowstone dust -> 4); a Plasma Cell at the Charging Station (80 ticks, 4,000 FE). The three modules from 3 parts each (Part Workstation), assembled at the Part Assembler; the Plasma Cannon is a large module.
 - [ ] Ion Rifle (standard base, FE from a Creative Power Source, a cable or a Feed Hub): a thick blue energy bolt with a glowing head (much thicker than Gun/Machine Gun tracers) flies to the target; where it hits, a white-blue flash and ring and straight blue beams to every mob within ~3 blocks for a moment; those mobs take damage too (the one hit takes 8, the others 5). A cow/villager/pet near the impact gets no beam and no damage. A mob behind a thin wall next to the impact is still zapped. No FE: NO_AMMO; 1,200 FE per shot (GUI energy bar).
 - [ ] Plasma Repeater (standard base, Plasma Cells): big teal balls you can see fly with a short trail, 4 a second; each splashes on mobs right next to the one hit. Keep it firing ~6 s: the barrel glow turns teal, then red, it overheats (steam, vent flaps open, a hiss) and stops ~3 s. One cell lasts 10 shots. Coolant Loop helps (Shift tooltip lists it), Penetrator does not.
-- [ ] Plasma Cannon (Large Turret Base, Plasma Cells): locks on, a green ball grows at the muzzle while the chamber glows green (~1 s), then a big slow ball flies out; where it lands a BFG-style explosion: a white flash, a flat green shockwave, a big green cloud ~4 blocks across each way that fades within ~1 s, sparks, a camera shake, a big green scorch on the ground. Every mob within ~4 blocks takes damage (more near the middle), also behind a wall; cows/villagers/pets don't. It never shoots a mob within 4 blocks. One cell per shot.
+- [ ] Plasma Cannon (Large Turret Base, Plasma Cells): locks on, a green ball grows at the muzzle while the chamber glows green (~1 s), then a big slow ball flies out; where it lands a BFG-style explosion: a white flash, a green front to the blast's edge (~4 blocks), a ball of plasma with bright threads and lightning that tears apart within ~1.5 s, sparks, a camera shake, a big green scorch on the ground (0.6.2: details in "Plasma"). Every mob within ~4 blocks takes damage (more near the middle), also behind a wall; cows/villagers/pets don't. It never shoots a mob within 4 blocks. One cell per shot.
 - [ ] All three at night: the balls, beams and flashes light up the area. With a Damage Amplifier the beams, splashes and the Cannon's blast hit harder too (the Info tab shows only the main Damage; compare how fast a mob dies with and without it).
 - [ ] Swap the Plasma Cannon for another large module (e.g. Tesla Coil) right after it fires: the ball still lands and explodes, nothing crashes.
 - [ ] Plasma Cannon into a mixed crowd (zombies, spiders, baby zombies): the blast hits all of them, short mobs too.
@@ -594,7 +594,7 @@ Javelin Missiles, and FE into the base (a Feed Hub under it, or any FE cable). S
    shrinks from 6 blocks wide to the impact; in the last second both blink red.
 8. **Dive and blast**: about 3 s after it vanished (the column still hangs there) the missile appears high over the
    target and comes straight down onto it with a rising whistle and a thin trail, then a
-   big fireball, a ground shockwave, dust, debris, a scorch, smoke, a hard camera shake and flash. With damage numbers
+   big rolling fireball, a front of fire over the ground, jets, dust, a scorch, smoke (up to ~7 s), a hard camera shake and flash. With damage numbers
    (or Jade): about 40 on the target, about 20 on one 5 blocks away, nothing past 6 blocks. No block is broken.
 9. **Moving target**: push the target a few blocks while the missile is up: it still lands on it. Lead it under a roof
    during the climb: the missile lands where it last stood in the open.
@@ -1099,3 +1099,62 @@ husks 12 blocks north, a straggler beside them and a phantom 6 blocks over the b
     field's crackle). In game: the five strikes roll into one peal without clipping.
 17. **Multiplayer**: a 0.6.0 client cannot join a 0.6.1 server (network protocol 16).
 18. GameTests: `TeslaUpgradeTests` (15), `ThunderheadTests` (21).
+
+## Turret upgrades Mk2/Mk3: Salvo Pod (0.6.2)
+
+Spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`. Scene: `-Pshowcase=upgrades` (24 slots now: Salvo
+Pod Mk1 and Mk2 after the Thunderhead Obelisk; the Devastator Cluster Battery last, with a crowd of 24 husks and frames
+through a whole volley, `showcase_upgrades_fire_23_volleyKK.png`).
+
+1. **Recipes**: Module Workstation, Augment Core Mk2: Salvo Pod Mk1 + the core gives Salvo Pod Mk2. Part Workstation: Cluster Tubes
+   (iron blocks, iron ingots, dispensers) and MIRV Warheads (iron block, TNT, firework rockets); with the Mk2 and an Augment
+   Core Mk3 at the Part Assembler they give the Devastator Cluster Battery.
+2. **Names**: the Mk1 now reads "Salvo Pod Mk1" (still "Formerly: Rocket Launcher Turret"); the same names in Indonesian.
+3. **Mk2 look**: a hood over the tubes, a cross between them, a magazine with a hazard band on top; the Mk1 looks as before.
+4. **Mk2 salvo**: Mode Salvo: four rockets every 5.4 s, the Mk1 every 7.2 s; Single: both every 1.8 s.
+5. **Shrapnel**: every Mk2 blast throws glowing splinters that stick in the ground inside an orange ring (4.5 blocks) for 1.5 s,
+   flare twice more and go dull. A zombie walking in loses health; a villager, a pet and you do not. Nothing burns, a Blaze is
+   hurt too. A salvo on one spot hurts four times as much. A rocket that hits a phantom high up leaves nothing in the air.
+6. **Cluster Battery look** (Large Turret Base only): four big tubes with orange-banded warheads, resting 45 degrees up. A volley
+   empties all four; they refill one after another with a deep clank. With 3 Rockets or fewer it shows no ammo and does not fire.
+7. **Volley in the open**: 20 to 50 zombies 15 to 50 blocks off: four rockets leave together on thick smoke, split about 12
+   blocks up with a flash, 24 glowing bomblets come down over the whole crowd in a quick ripple. Plain zombies die, and about
+   four in five with 50 HP (`/bastiondev spawn minecraft:zombie 50 200`).
+   One camera shake, no holes in the ground, no fire.
+8. **Two crowds**: it takes the thicker one first; a second Cluster Battery takes the other one.
+9. **Over a wall**: a 6-high wall in between: the rockets pass over it. Zombies in a closed box: it does not fire at
+    them, and takes the next crowd it can reach.
+10. **Under a roof / Nether**: a hall 6 to 9 blocks high: the rockets fly flatter and split just under the ceiling, the area is
+    smaller and hits harder. Under a 4-block ceiling it does not fire (5 is enough).
+11. **Flyers**: a phantom alone is ignored; one that a bomblet meets on its way down is hurt.
+12. **Overwatch**: hold fire at a spot on the ground: four orange arcs and a ring show the volley; red where it cannot go (too
+    close, too little room). The volley comes down on the spot. Barrel, arcs
+    and ring move smoothly with the mouse.
+13. **Codex, JEI, config**: the Salvo Pod's Codex page lists both upgrades; config sections `[rocket_launcher_mk2]`
+    (`salvo_reload_interval`, `shrapnel_*`) and `[cluster_battery]` (`rockets`, `bomblets`, `split_height`,
+    `min_split_height`, `spread_radius`, ...).
+14. **Shockwaves** (user 2026-12-22 15:40): Salvo Pod Mk1 and Mk2, Hydra missiles, Javelin, Mortar: every blast snaps a
+    ragged front of fire over the ground to where its damage ends (Mk1 3.5 blocks, Mk2 4.5) in a fifth of a second, white to
+    orange to soot; hot jets shoot out of the middle; a ring of dust in the ground's colour (dirt under grass) is thrown up, rolls out and settles
+    within 1.3 s (the Javelin's is the highest and slowest: 2 s). Nothing looks like the Repulsor Dome's bubble (user
+    15:50). Smooth, no pixels (user 17:15): a white flash, a ball of rolling fire that cools into thick smoke that is gone after 2 to 5 seconds (the Javelin's: 7), soft
+    edges on fire, smoke and dust, also where they touch the ground; motion stays fluid at high FPS. The Hive drones' dive bursts the
+    same way. On a slope the ring follows the ground; beside a wall it lies on the floor below, never up on the wall. On a wall or
+    a ceiling the fire and smoke swell away from it: no straight cut where they meet it. Standing in the smoke you still see through it. From 50 blocks off the jets
+    are still jets, not a ball of light; at night the earth goes dark with the flash. A rocket that bursts in the air: jets all round, no ring. The Cluster Battery: a small one per bomblet and one wide
+    front per volley. By day, at night, from above and from ground level. `vfxQuality` LOW: half the clouds, no dust and no jets.
+    With more than 30 blasts at once the older smoke clears faster, so the fight stays visible.
+14a. **Plasma** (user 2026-12-22 17:45): the Plasma Cannon's explosion: a white-hot flash, a ball of plasma with bright threads winding through
+    it, lightning leaping out of it and along the ground in a new shape every tick, a green front to the blast's edge, then
+    only threads tearing apart in a thin green haze; no black smoke. The Repeater's hits: the same in small, thrown off the
+    wall or floor they strike; the lightning stays visible over the ball and stops at blocks. By day against a bright sky and at night; a Repeater firing nonstop at one spot stays readable.
+14b. **Sounds**: listen first to `build/sfx-sheets/062_cluster_schedule.wav` (volley 0.2 s, split 2.2 s, bomblets from 2.65 s, the
+    distant volley 4.6 s).
+14c. **Other render mods**: with Embeddium, Oculus and ImmediatelyFast the blasts look the same as without (bright fire over the
+    smoke, scorch marks under it), shaders on or off. Blasts at the same spots and ticks every run (the shapes of the clouds vary), for side-by-side frames: `-Pshowcase=blasts
+    -PshowcaseWorld=<scratch copy> -PwithRenderMods -PwithImmediatelyFast` (see build.gradle for the last one's jar).
+15. **Load** (server, 300 sturdy husks, warmed up, 2026-12-22, two rounds): no battery 4.3 / 4.2 ms a tick, five Cluster
+    Batteries 5.1 / 4.3 ms, worst single tick 14 ms; the same crowd walled in with no way to it 4.4 ms (3.9 without batteries).
+    FPS (Mac M4, client, 400 zombies, 2026-12-22): 20 Cluster Batteries 73, 60 Salvo Pods Mk2 45-48.
+16. **Multiplayer**: a 0.6.1 client cannot join a 0.6.2 server (network protocol 17).
+17. GameTests: `SalvoPodUpgradeTests` (14), `ClusterBatteryTests` (29).

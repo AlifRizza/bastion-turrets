@@ -13,6 +13,7 @@ import dev.bastion.registry.BastionSounds;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.targeting.TargetSelector;
 import dev.bastion.unit.HiveDroneEntity;
+import dev.bastion.weapon.StatSheet;
 import dev.bastion.weapon.WeaponData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -72,8 +73,11 @@ public final class TurretFireEffects {
         // turret kicks and sounds once.
         boolean salvoMate = client.lastShotTick == now;
         WeaponAnimatable weapon = client.weapon();
+        int rockets = data == null ? 1 : Math.round(data.params().getOrDefault("rockets", 1f)); // Cluster Battery: tubes this volley left from
         if (weapon != null) {
-            weapon.emptyTube(event.muzzle()); // Rocket Launcher: the rocket left this tube
+            if (fx == WeaponFx.CLUSTER_BATTERY) weapon.emptyTubes(rockets, data == null ? 25
+                    : Math.round(StatSheet.of(data, turret.tier(), turret.inventory().modifierEffect()).fireInterval() / 6)); // full again well before the next volley
+            else weapon.emptyTube(event.muzzle()); // Rocket Launcher: the rocket left this tube
             weapon.trigger("fire");
             if (fx == WeaponFx.SKYGUARD) weapon.trigger("fire_" + Math.floorMod(event.muzzle(), 6) / 2); // that pod recoils
             if (!salvoMate) weapon.recoil.impulse(fx.recoilKick());
@@ -118,6 +122,15 @@ public final class TurretFireEffects {
             playShot(level, event, muzzle, fx, random);
             return;
         }
+        if (fx == WeaponFx.CLUSTER_BATTERY) { // one event for the volley: every tube flashes, one sound
+            for (int i = 0; i < Math.min(rockets, 4); i++) {
+                Vec3 mouth = client.muzzles[i];
+                if (mouth == null || mouth.distanceToSqr(Vec3.atCenterOf(event.pos())) > reach) continue;
+                VfxManager.play(fx.muzzle(), mouth, direction, VfxParams.of().color(color).seed(event.seed() + i));
+            }
+            playShot(level, event, muzzle, fx, random);
+            return;
+        }
         if (fx == WeaponFx.RAILGUN) {
             RailgunEffects.fire(level, event, client, muzzle, color);
             return;
@@ -153,8 +166,9 @@ public final class TurretFireEffects {
             return;
         }
         if (fx == WeaponFx.PLASMA_REPEATER || fx == WeaponFx.PLASMA_CANNON) { // glowing balls, splashes, the Cannon's burst (PlasmaEffects)
-            float blast = fx == WeaponFx.PLASMA_CANNON ? (data == null ? 4 : data.params().getOrDefault("blast_radius", 4f)) : 0;
-            PlasmaEffects.fire(level, event, fx, muzzle, direction, color, blast);
+            boolean cannon = fx == WeaponFx.PLASMA_CANNON;
+            float normal = cannon ? 4 : 1.2f;
+            PlasmaEffects.fire(level, event, fx, muzzle, direction, color, data == null ? normal : data.params().getOrDefault(cannon ? "blast_radius" : "splash_radius", normal));
             return;
         }
         VfxManager.play(fx.muzzle(), muzzle, direction, VfxParams.of().color(color).seed(event.seed()));

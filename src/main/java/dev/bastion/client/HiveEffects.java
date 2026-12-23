@@ -12,7 +12,6 @@ import dev.bastion.unit.HiveDroneEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -93,9 +92,8 @@ public final class HiveEffects {
                     : VfxPresets.DRONE_IMPACT, at, normal.reverse(), VfxParams.of().color(AMBER).normal(normal).seed(at.hashCode())));
             level.playLocalSound(from.x, from.y, from.z, BastionSounds.DRONE_SHOT.get(), SoundSource.HOSTILE, 0.5f, 0.92f + level.random.nextFloat() * 0.16f, false);
         } else if (event.kind() == TurretImpactEvent.DRONE_KAMIKAZE) {
-            BlockPos below = BlockPos.containing(at.subtract(0, 0.5, 0));
-            int blockColor = 0xFF000000 | level.getBlockState(below).getMapColor(level, below).col;
-            VfxManager.play(VfxPresets.DRONE_KAMIKAZE, at, UP, VfxParams.of().color(FLAME).blockColor(blockColor).scale(event.scale() / 3f).seed(at.hashCode()));
+            BlastWaves.start(level, event.kind(), at, event.normal(), event.scale(), 1.2 * event.scale());
+            VfxManager.play(VfxPresets.DRONE_KAMIKAZE, at, UP, VfxParams.of().color(FLAME).scale(event.scale() / 3f).seed(at.hashCode()));
             level.playLocalSound(at.x, at.y, at.z, BastionSounds.DRONE_KAMIKAZE.get(), SoundSource.HOSTILE, 1.4f, 0.95f + level.random.nextFloat() * 0.1f, false);
         }
     }

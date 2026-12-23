@@ -385,6 +385,43 @@ def thunderhead_sfx():
     write("thunderhead/charge.ogg", finish(level(stack(2.15, (riser, 0, -3), (buzz, 0, -6), (crackle, 1.8, -9)), -19.0), 0.1))
 
 
+def cluster_sfx():
+    """Devastator Cluster Battery (0.6.2, Mk3 of the Salvo Pod, spec 2026-12-22). Launch: the Rocket Launcher take's one
+    clean launch four times over, 5 to 7 semitones down and a few hundredths apart (four big motors, not one), on the
+    Mortar's hollow thoomp for the tubes and the bank's sub kick; then the missiles' flight roar (texture) 6 semitones
+    down dying away as they climb, and reflections off open ground. Split: a small explosion of earshot's catalogue (its
+    pops, sfx/earshot/) a little down, with the launch's hiss thrown out of it. Bomblets: both explosions
+    of the Missile Launcher's take, 2 to 4 semitones up, high-passed at 90 Hz (with their full
+    low end they read as a kick drum) and rung down short, a pop's crack on top. Far: launch, thoomp and roar darkened, with a longer roll."""
+    rocket = scaled(load("rocket_launcher_generated.wav"), 0.555, 0.95, -14.0)
+    missile = load("missile_launcher_generated.wav")
+    motor = cut(rocket, 0.555, 0.95, fade_in=0.002, fade_out=0.12)
+    thoomp = peaked(pitch(cut(load("mortar_generated.wav"), 0.487, 1.05, fade_in=0.002, fade_out=0.25), 2 ** (-4 / 12)))
+    kick = peaked(load("earshot/sub_kick.wav"))
+    pops = [peaked(cut(load(f"earshot/pop_{i}.wav"), 0.0, 0.35, fade_in=0.001, fade_out=0.12)) for i in range(3)]
+    down = 2 ** (-6 / 12)
+    for v in range(2):
+        rng = np.random.default_rng(80 + v)
+        four = [(peaked(pitch(motor, 2 ** (-(5 + rng.uniform(0, 2)) / 12))), at, -3 - 1.5 * i) for i, at in enumerate((0.0, 0.03, 0.055, 0.09))]
+        roar = pitch(texture(missile, ((0.70, 1.35), (3.95, 4.70), (7.12, 7.95)), 1.5, seed=30 + v), down)
+        roar = peaked(cut(roar, 0, 2.0, fade_in=0.12, fade_out=0.6)) * np.exp(-np.arange(int(2.0 * RATE)) / RATE / 0.75)
+        crack = pitch(pops[v], 2 ** (-7 / 12))  # the gas punching out: the take's launch swells, it has no edge of its own
+        dry = stack(2.3, (crack, 0, 0), *four, (thoomp, 0.0, -2), (kick, 0.0, -4), (roar, 0.12, -9))
+        out = finish(stack(2.6, (dry, 0, 0), (outdoor(dry[:int(0.8 * RATE)], 1.2, 0.3, 2400, seed=40 + v), 0.02, -9)), 0.6)
+        write(f"cluster/fire_{v}.ogg", level(out, -16.0, peak_cap=-1.5))
+    hiss = peaked(highpass(cut(rocket, 0.62, 0.95, fade_in=0.02, fade_out=0.2), 1200))
+    for v in range(2):
+        pop = pitch(pops[v], 2 ** (-3 / 12))
+        write(f"cluster/split_{v}.ogg", level(finish(stack(0.36, (pop, 0, 0), (hiss, 0.02, -9)), 0.15), -19.0, peak_cap=-1.5))
+    for v, (take_, t0, up) in enumerate(((missile, 1.89, 3), (missile, 5.17, 2), (missile, 5.17, 4))):
+        whole = cut(take_, t0, t0 + 1.3)
+        top = t0 + max(0.0, int(np.argmax(np.abs(whole))) / RATE - 0.03)  # from its peak: the take swells into it for 0.2 s
+        blast = peaked(highpass(pitch(cut(take_, top, top + 1.3, fade_in=0.004, fade_out=0.5), 2 ** (up / 12)), 90))
+        write(f"cluster/bomblet_{v}.ogg", level(finish(stack(0.75, (blast, 0, 0), (pops[v], 0, -6)), 0.3, ring=0.27), -20.0, peak_cap=-3.0))
+    far = stack(2.6, (peaked(pitch(motor, down)), 0, -2), (thoomp, 0, 0), (peaked(cut(pitch(texture(missile, ((0.70, 1.35), (3.95, 4.70)), 1.6, seed=44), down), 0, 2.2, fade_in=0.15, fade_out=1.2)), 0.1, -5))
+    write("cluster/tail.ogg", level(finish(stack(3.0, (muffle(far, 900), 0, 0), (outdoor(far[:int(0.8 * RATE)], 2.0, 0.55, 700, seed=46), 0.05, -6)), 0.8), -20.5))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -397,6 +434,11 @@ def outdoor(x, seconds, decay, hz, seed):
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "thunderhead":
     thunderhead_sfx()
+    sys.exit()
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "cluster":
+    cluster_sfx()
     sys.exit()
 
 
@@ -685,3 +727,4 @@ if __name__ == "__main__":
 
     hybrid_060()
     thunderhead_sfx()
+    cluster_sfx()

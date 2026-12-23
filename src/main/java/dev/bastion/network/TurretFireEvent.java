@@ -60,7 +60,7 @@ public record TurretFireEvent(BlockPos pos, ResourceLocation weaponType, int muz
         boolean lock = buf.readBoolean();
         boolean execute = buf.readBoolean();
         float speed = buf.readFloat();
-        int count = Math.min(buf.readVarInt(), 64);
+        int count = Math.max(0, Math.min(buf.readVarInt(), 64));
         List<Shot> shots = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             Vec3 end = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());

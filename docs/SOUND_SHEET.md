@@ -147,12 +147,18 @@ Dibuat dengan alur CLAUDE.md "Hybrid SFX Design & Sample Kitbashing Workflow", d
 | `thunderhead.strike` (2) | 0.6.1, `thunderhead_sfx()`: crack take Tesla (`tesla_coil_generated.wav` 3,302 dtk, 0,12 dtk, gain Tesla) -3 st, 5 dB di bawah; badan guntur dari katalog earshot (`thunder/crack` seed 1 dan 2, `sfx/earshot/thunder_crack_*.wav`, high-pass 60 Hz sebelum dipotong, 2,4 dtk dari tepat sebelum puncaknya); sub punch bank 7 dB di bawah; satu trim -4 dB supaya 5 sambaran berjeda 0,2 dtk tidak clipping; -20,2 / -22,3 LUFS, true peak -5,9 dBTP; didengar sampai 64 blok | clean (2/2); "an explosion" z +4,1 / +4,3, "a thunder clap" z +2,6 (seed 2), p_real 0,79; `ab` melawan `tesla.zap`: cosine 0,71, lebih gelap (1,2 vs 4,2 kHz), ekor lebih panjang (2,0 vs 0,8 dtk); high-pass setelah dipotong memberi klik di 2,50 dtk (earshot sfx check), jadi sebelum |
 | `thunderhead.strike_tail` | guntur jauh katalog (`thunder/distant` seed 1) diredam 2 kHz, high-pass 40 Hz, 3,5 dtk dari 0,9 dtk sebelum puncaknya; -20,6 LUFS; didengar sampai 128 blok | clean; "a deep cinematic whoosh" z +3,7, "a deep cinematic boom" z +2,9 (gemuruh jauh) |
 | `thunderhead.charge` | 2,15 dtk (charge 40 tick): tension rise katalog (`rise/tension` seed 4, sampai puncaknya), dengung charge Tesla diregangkan (`texture`, 7,62-8,15 dtk) yang membesar, crackle Tesla (2,783 dtk) di akhir 9 dB di bawah; -17,5 LUFS; didengar sampai 40 blok | clean; "an uplifter sweep" z +2,1, "a reverse cymbal swell" z +2,5 |
+| `cluster.fire` (2) | 0.6.2, `cluster_sfx()` (`cut_sfx.py --only cluster`): launch bersih take Rocket Launcher (`rocket_launcher_generated.wav` 0,555-0,95 dtk) empat kali, -5..-7 st, berjarak 25-35 ms; letupan katalog (`sfx/earshot/pop_*.wav`) -7 st untuk hentakan awal, thoomp Mortar -4 st, sub kick bank; raungan terbang take Missile Launcher (`texture`) -6 st yang memudar 9 dB di bawah, pantulan lapangan `outdoor()`; -12,0 / -12,3 LUFS, true peak ≤ -0,9 dBTP; didengar sampai 48 blok | clean; "a heavy rocket artillery launch" z +5,5; p_real 0,89 / 0,87 |
+| `cluster.tail` | launch, thoomp dan raungan yang sama diredam 900 Hz + gema 2 dtk; -18,5 LUFS; didengar sampai 112 blok | clean; "a deep cinematic boom" z +3,4; p_real 0,54 |
+| `cluster.split` (2) | letupan katalog -3 st + desis launch (high-pass 1,2 kHz) 9 dB di bawah, 0,36 dtk; true peak -3,5 dBTP; sekali per salvo | clean; "a punchy impact hit" z +3,7; p_real 0,61 / 0,85 |
+| `cluster.bomblet` (3) | kedua ledakan take Missile Launcher (1,89 / 5,17 dtk, dipotong dari puncaknya) +2..+4 st, high-pass 90 Hz (tanpa itu terbaca kick drum), diperpendek (ring 0,27 dtk), letupan katalog 6 dB di bawah; -18,8..-19,3 LUFS, true peak ≤ -2,7 dBTP; paling banyak 4 dari 24 bom yang berbunyi per salvo | clean; "a small explosion" z +2,8 / +3,4 / +3,1; p_real 0,63 / 0,83 / 0,52 |
 | field Static Field | memakai `tesla.crackle` yang sudah ada, pitch ~0,7, volume 0,35, dua kali per detik (ThunderEffects) | – |
 
 Dengar dulu: `build/sfx-sheets/060_hybrid_schedule.wav` (Autocannon dekat 0,0 s / jauh 3,2 s, Flak 6,2 s, Anti-Air dekat
 9,3 s / jauh 12,7 s; jadwal tembak game, pitch ±8%). Take user tetap boleh menggantinya nanti.
 
 Dengar dulu (0.6.1): `build/sfx-sheets/061_thunderhead_schedule.wav` (charge 0-2 dtk, 5 sambaran berjeda 0,2 dtk, lalu crackle field 3 dtk): puncak -2,0 dBFS, -14,7 LUFS, tanpa clipping.
+
+Dengar dulu (0.6.2): `build/sfx-sheets/062_cluster_schedule.wav` (salvo 0,2 dtk, pecah 2,2 dtk, empat bom mulai 2,65 dtk berjeda 0,2 dtk, salvo jauh 4,6 dtk): puncak -0,3 dBFS, -14,6 LUFS, tanpa clipping. Belum didengar user.
 
 ## Prompt MiniMax H3 per turret (untuk SFX berikutnya)
 

@@ -7,6 +7,49 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
+**NEXT: plasma overhaul, Repeater path** (spec and plan `2026-12-23-plasma-repeater-overhaul*` in `docs/superpowers/`, approved by the user,
+"native"; Hyperion blockout approved 2026-12-24 00:01). The Plasma Cannon path gets its own spec after it.
+
+**NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
+"setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,
+"native" 14:02; Mk3 blockout "setuju" 14:28), committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.2.** Ledger with rulings:
+`.superpowers/sdd/2026-12-22-turret-upgrades-salvo-pod/progress.md`. Salvo Pod Mk2 (`rocket_launcher_mk2`, type rocket_launcher,
+12 + 16 r 4.5; param `salvo_reload_interval` 27, absent on the Mk1 = its fire_interval; geo `mk2_armor`/`mk2_mag`/`mk2_stripe`); its
+rockets leave shrapnel: `StaticFields.Kind.SHRAPNEL` (turret_shot, no stun, r = splash_radius, 30 ticks, 2 every 10),
+`ShrapnelEffects` (streaks and a ring, no particles). Mk1 renamed "Salvo Pod Mk1". Devastator Cluster Battery
+(`cluster_battery_turret`, Large, `ClusterBatteryWeapon`): `plan()` = roof check (split 12 up, or a block under the roof, least 4),
+4 split points, one flight time for all (usual arc, steeper, then flatter), each path ray-cast from its own tube mouth; `sight` caches it 10 ticks
+(`WeaponState.volley`), `rank` = `densest` (4-block cubes, linear) minus crowds under a volley in flight, 12 roomy spots a search, the next
+search goes on after them when none was reachable (`missedSearches`);
+`onFire` 4 `TurretRocketEntity.cluster(..)` (type `turret_cluster_rocket`), each `release`s 6 `Bullets` with a `Bomblet` hit
+(`BastionExplosion` 80 r 3.5, user 15:31 "naikkan lagi damagenya" after a test on 50 HP zombies, was 32; no cap per mob). Ammo: ammo_per_shot 1 + `takeOneAmmo` for the other three (param `rockets`), `outOfAmmo`
+under 4. 60 ticks before each volley it re-picks its crowd (`retarget()` in tick() now
+searches again in the same tick). PROTOCOL 17 (`ClusterSplit`, a TurretEvents kind; impact kinds SHRAPNEL
+15, BOMBLET_BLAST 16). Client: `ClusterEffects`, arcs and area in `OverwatchArc`; the HUD's barrel mark is off for every
+`picksFeet()` weapon. Model `design_weapons.cluster_battery` (CB_* = the weapon's TUBE_MOUTHS), `tube_z` steps its octagon ends 0.06
+(0.01 z-fights when tubes nest). Sounds `cut_sfx.py cluster_sfx()`, listen `build/sfx-sheets/062_cluster_schedule.wav` (not heard by the
+user yet). Load, server only, 300 husks: 5 batteries 5.1 / 4.3 ms a tick, none 4.3 / 4.2.
+Final review Opus 5.6 xhigh 2026-12-22 14:52: 3 important, 14 minor, all fixed. Showcase not run (no auto-open client): user runs
+`-Pshowcase=upgrades`. Shockwaves on all rocket-type blasts (user 15:38 "efek impact
+yg sekarang kaya kurang", 15:40; the first version's bubble was the Repulsor Dome's mesh, user 15:50 "persis dengan repulsor", so rebuilt after reading
+up on game explosions: fast, ragged, burning out): `client/BlastWaves` from `ClientPacketHandler.rocketBlast` (radius = the
+event's scale x 3.5): flash, fire and smoke clouds, jets, fire front, ground dust, one `Look` per kind; one wide front per Cluster Battery volley
+(`ClusterEffects.VOLLEYS`). Client only, no test; checked in an offline mock-up, not in game by me.
+User 17:15 "masih keliatan blocky vanilla": the 32 px fireball and smoke particles (nearest-filtered atlas) are gone from these blasts; fire and
+smoke are 160 px ray-marched flipbooks (`gen_textures.py blast_sheets`, needs scipy) drawn through `BastionRenderTypes.smoothLit/smoothGlow`
+(vanilla's other shaders discard alpha < 0.1, a hard edge). `*_EXPLOSION` presets keep sparks, light, shake. Hive kamikaze uses it too.
+User 17:45 "sudah bagus banget" (rockets), and the same for plasma: `BlastWaves.plasma` (Cannon blast, Repeater splash), sheets
+`plasma_body`/`plasma_core` (`gen_textures.py plasma_sheets`: threads where two noise fields cross zero), arcs from `ArcRenderer`.
+Third review (Opus 5.6 xhigh, 18:04, these effects): 5 important, 12 minor, all fixed 18:18, 649/649. `BlastWaves` sorts whole clouds itself
+(`smoothLit` must stay unsorted), fades them towards the floor and the wall they burst on (`card`), and draws before the tracers and arcs.
+Stress test (user 18:22, M4, 2560x1440, HIGH, 400 packed zombies that cannot die): with 60 Salvo Pod Mk2 the blasts cost 33 ms a frame (22 FPS), now
+about 5 (45-48 FPS in three of four runs, 32 in one). `BlastWaves` writes vertices through the buffer's fast path, and with more than 30 blasts at once older smoke clears up to 4x
+faster and is drawn from one flipbook frame; below that nothing changed (offline renders identical). `SmokeTrailRenderer`: no more dark spikes
+in the thick columns (points that step back at a server correction; where a bent trail twists seen end-on it thins out, straight ones stay whole).
+Fourth review (Opus 5.6 xhigh, 2026-12-24, all after the third): 1 important, 6 minor, all fixed; `TurretHolograms` now draws kind by kind. Not fixed: a LARGE base destroyed beside hundreds of mobs
+costs one server tick of 100-500 ms, all their paths being recomputed (`Level.sendBlockUpdated`, vanilla).
+Tests `SalvoPodUpgradeTests` (14), `ClusterBatteryTests` (29).
+
 **NOW (2026-12-13 15:40): 0.6.1 Tesla upgrades (spec `docs/superpowers/specs/2026-12-13-turret-upgrades-tesla-design.md`,
 user "setuju" 14:14; plan `docs/superpowers/plans/2026-12-13-turret-upgrades-tesla.md`, "native" 14:30), committed
 2026-12-22 (user "commit"), `mod_version` 0.6.1, not pushed or uploaded.** Ledger with rulings: `.superpowers/sdd/2026-12-13-turret-upgrades-tesla/progress.md`.
@@ -310,7 +353,7 @@ upgrades, 0.7.0 hybrids, 0.8.0 utility turrets, 0.9.x fixes and balance, 1.0.0. 
 - Unconfirmed guess: a node needs its parent(s) researched first.
 - Process: superpowers:brainstorming for the open points → the spec into `docs/PLAN.md` as a new §8 section (Indonesian,
   like the others) → the user approves → superpowers:writing-plans → the execution method the user picks (0.5.0 ran
-  native, executing-plans) → final review by Opus 5.5 at xhigh (never Fable) → showcase in a scratch world.
+  native, executing-plans) → final review by Opus 5.6 at xhigh (never Fable) → showcase in a scratch world.
 - After it, 0.7.0: Augment Core (Mk2/Mk3) and Fusion Core (hybrids); the 3x3 base hosts the Mk3 of 2x2 turrets.
 
 **2026-10-24 01:45: 0.5.0 built: Javelin Missile and Brood Cannon done (final reviews + fix passes, showcases checked);
@@ -1478,6 +1521,9 @@ player per level tick.
 - **Never use `EntityHitResult#getLocation` / `ProjectileUtil.getEntityHitResult` for points**: it is the target's feet.
   Rockets use `TurretRocketEntity.impactPoint` (flight segment vs box); the aiming laser uses `Hitscan.trace`.
 - **Homing**: missiles lead on `targetVelocity`, smoothed 0.8/0.2 per tick (raw velocity of blast-knocked mobs made them weave).
+- **Effect order** (`VfxManager.inOrder`, 2026-12-23): the effects draw into a buffer of their own, emptied at every change of
+  type. Never go back to `renderBuffers().bufferSource()` there: Oculus (shaders off too) and ImmediatelyFast collect all
+  types and draw them in their own order (on the user's PC: smoke over the fire, scorch stars over the smoke).
 - **Smoke trails** (`SmokeTrailRenderer`, fed by `RocketEffects`): ribbon through tick positions; a flying rocket's own
   tick point is skipped (it lies ahead of the interpolated model) and the ribbon starts at the drawn nozzle; edges shared
   per point; `end(id, at)` on `TurretImpactEvent` (by id, never nearest) runs the trail into the blast, since the server
@@ -1518,10 +1564,10 @@ player per level tick.
   TurretTeslaFlameTests 7 (flamethrower sweeps to next target), TurretLaserTests 4, TurretWorkstationTests 7, dev
   CreatePlacementTests 1, dev PipezEnergyTests 1. Negative controls were checked for the bullet pass-through and sweep tests.
 - **Scenes** (`-Pshowcase=<name> -PshowcaseWorld=showcase_fx`): default, `weapons`, `missiles`, `automation`,
-  `elemental`, `laser`, `workshop`, `stress`, `icon`, `railgun`, `mortar`, `feedhub`, `repulsor`, `health`, `placement`, `modules`. Shots in
+  `elemental`, `laser`, `workshop`, `stress`, `blasts` (scratch copy), `icon`, `railgun`, `mortar`, `feedhub`, `repulsor`, `health`, `placement`, `modules`. Shots in
   `run/screenshots/showcase_*.png`. Store shots: add `-PnoDevMods` (no ToroHealth numbers).
 - **Load test**: `-Pshowcase=stress -PstressCount=200 [-Pjfr=<file>]` over the spawn chunks; `[stress]` MSPT/FPS lines.
-  `-PstressMobs=400 -PstressWeapon=machine_gun_turret` (10-10): 400 zombies packed as /bastiondev spawns them, measured
+  `-PstressMobs=400 -PstressWeapon=machine_gun_turret` (a comma list mixes weapons, large ones too; the last phase wipes the blasts to show their cost) (10-10): 400 zombies packed as /bastiondev spawns them, measured
   alone, then with the turrets. Mac M4, 60 MG + 400 zombies: empty 2.2 ms, zombies only 8.5 ms, combat 9.6 ms (turrets
   ~1 ms; JFR: ~9% of server time in Bastion code, the rest vanilla movement/collisions/AI). The user's PC (Ultra 5 225F)
   showed ~100 ms in the same kind of test: cause not found yet (asked for a spark profile).

@@ -55,6 +55,29 @@ public final class BastionRenderTypes extends RenderType {
                     .setOutputState(PARTICLES_TARGET)
                     .createCompositeState(false)));
 
+    /**
+     * Soft smoke and fire, lit by the world, with fog (BlastWaves). The shaders above throw away everything under a tenth of
+     * full opacity, which cuts a hard edge where a cloud should fade out; the block shaders (vertex format BLOCK) do not. Not sorted: BlastWaves does it.
+     */
+    private static final Function<ResourceLocation, RenderType> SMOOTH_LIT = Util.memoize(texture -> create("bastion_smooth_lit",
+            DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, false, smooth(texture, RENDERTYPE_TRANSLUCENT_SHADER, TRANSLUCENT_TRANSPARENCY)));
+
+    /** The same without that edge, additive and without fog (fog would add its own colour). */
+    private static final Function<ResourceLocation, RenderType> SMOOTH_GLOW = Util.memoize(texture -> create("bastion_smooth_glow",
+            DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, false, smooth(texture, RENDERTYPE_TRANSLUCENT_MOVING_BLOCK_SHADER, LIGHTNING_TRANSPARENCY)));
+
+    private static CompositeState smooth(ResourceLocation texture, ShaderStateShard shader, TransparencyStateShard transparency) {
+        return CompositeState.builder()
+                .setShaderState(shader)
+                .setTextureState(new TextureStateShard(texture, true, false))
+                .setTransparencyState(transparency)
+                .setLightmapState(LIGHTMAP)
+                .setCullState(NO_CULL)
+                .setWriteMaskState(COLOR_WRITE)
+                .setOutputState(PARTICLES_TARGET)
+                .createCompositeState(false);
+    }
+
     private static final RenderType GHOST_BOX = create("bastion_ghost_box", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
             256, false, true, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
@@ -99,6 +122,16 @@ public final class BastionRenderTypes extends RenderType {
     /** Vertex order as {@link #additiveGlow}; pass the world's light where the quad is (dark at night). */
     public static RenderType translucentLit(ResourceLocation texture) {
         return TRANSLUCENT_LIT.apply(texture);
+    }
+
+    /** Vertex order: position, colour, uv, light, normal. Soft edges; pass the world's light, or FULL_BRIGHT for fire. */
+    public static RenderType smoothLit(ResourceLocation texture) {
+        return SMOOTH_LIT.apply(texture);
+    }
+
+    /** Vertex order as {@link #smoothLit}; additive, use LightTexture.FULL_BRIGHT. */
+    public static RenderType smoothGlow(ResourceLocation texture) {
+        return SMOOTH_GLOW.apply(texture);
     }
 
     /** Placement hologram boxes: flat colour, translucent, both sides, no depth write. */

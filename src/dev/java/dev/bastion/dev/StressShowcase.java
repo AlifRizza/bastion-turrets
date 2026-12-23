@@ -2,9 +2,14 @@ package dev.bastion.dev;
 
 import com.mojang.logging.LogUtils;
 import dev.bastion.Bastion;
+import dev.bastion.client.BlastWaves;
+import dev.bastion.registry.BastionBlocks;
 import dev.bastion.registry.BastionItems;
+import dev.bastion.turret.BaseKind;
+import dev.bastion.turret.LargeTurretBaseBlock;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.TurretTier;
+import dev.bastion.weapon.WeaponModuleItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
@@ -30,14 +35,17 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
  * Dev-only load test (-Pshowcase=stress [-PstressCount=N], in a scratch copy of a world): a square grid of N T3 turrets
  * (Gun, Machine Gun, Shotgun, Sniper in turn, Creative Ammo) and a ring of walking 100k HP husks that never die, so
- * every turret keeps firing. Logs average server tick time (MSPT) and FPS for three phases: empty platform, turrets
- * idle, turrets in combat. Vsync and the frame cap are off during the run so FPS shows headroom.
+ * every turret keeps firing. Logs average server tick time (MSPT) and FPS for four phases: empty platform, turrets
+ * idle, turrets in combat, and the same combat with the blast effects (BlastWaves) wiped every tick, so the difference is
+ * what they cost. Frame times: median, 99th percentile and worst. Vsync and the frame cap are off during the run so FPS shows headroom.
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID, value = Dist.CLIENT)
 public final class StressShowcase {
@@ -47,7 +55,7 @@ public final class StressShowcase {
     /**
      * -PstressMobs=N (user 10-10, PC test "60 Machine Gun turrets, 400 zombies"): N zombies packed in one spiral as
      * /bastiondev spawns them, measured alone first ("mobs only"), then with the turrets; -PstressWeapon=machine_gun_turret
-     * arms every turret alike. Without them: the ring of husks after the turrets, as before.
+     * arms every turret alike, a comma list in turn (large ones on their own base). Without them: the ring of husks after the turrets, as before.
      */
     private static final int MOBS = Integer.getInteger("bastion.stressMobs", 0);
     private static final String WEAPON = System.getProperty("bastion.stressWeapon", "");
@@ -59,11 +67,35 @@ public final class StressShowcase {
 
     private static final List<Integer> FPS = new ArrayList<>();
     private static final List<Float> MSPT = new ArrayList<>();
+    private static final List<Double> FRAMES = new ArrayList<>();
+    private static long lastFrame;
+    private static int mostWaves;
     private static int tick = -1;
     private static boolean vsync;
     private static int frameLimit;
 
     private StressShowcase() {
+    }
+
+    private static boolean sampling() {
+        return tick > 200 && tick < 300 || tick > 400 && tick < 500 || tick > 600 && tick < 800 || tick > 840 && tick < 1000;
+    }
+
+    private static long serverTick;
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (!ON) return;
+        if (event.phase == TickEvent.Phase.START) serverTick = System.nanoTime();
+        else if (tick > 200 && System.nanoTime() - serverTick > 60_000_000L) LOG.info("[stress] slow server tick: {} ms at scene tick {}", (System.nanoTime() - serverTick) / 1_000_000, tick);
+    }
+
+    @SubscribeEvent
+    public static void onFrame(TickEvent.RenderTickEvent event) {
+        if (!ON || event.phase != TickEvent.Phase.START) return;
+        long now = System.nanoTime();
+        if (sampling() && lastFrame != 0) FRAMES.add((now - lastFrame) / 1e6);
+        lastFrame = now;
     }
 
     @SubscribeEvent
@@ -101,7 +133,8 @@ public final class StressShowcase {
             });
             case 620 -> Showcase.shot(Minecraft.getInstance(), "stress_" + COUNT);
             case 800 -> report(server, "combat");
-            case 802 -> {
+            case 1000 -> report(server, "combat without blasts");
+            case 1002 -> {
                 mc.options.enableVsync().set(vsync);
                 mc.options.framerateLimit().set(frameLimit);
                 mc.stop();
@@ -109,11 +142,22 @@ public final class StressShowcase {
             default -> {
             }
         }
+        mostWaves = Math.max(mostWaves, waves());
+        if (tick > 800) BlastWaves.clear();
         // Samples once a second inside each phase window (skips the first seconds after a change).
-        boolean sampling = (tick > 200 && tick < 300) || (tick > 400 && tick < 500) || (tick > 600 && tick < 800);
-        if (sampling && tick % 20 == 0) {
+        if (sampling() && tick % 20 == 0) {
             FPS.add(mc.getFps());
             MSPT.add(server.getAverageTickTime());
+        }
+    }
+
+    private static int waves() {
+        try {
+            Field field = BlastWaves.class.getDeclaredField("WAVES");
+            field.setAccessible(true);
+            return ((Collection<?>) field.get(null)).size();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -148,10 +192,16 @@ public final class StressShowcase {
         ServerLevel level = server.overworld();
         Item[] weapons = {BastionItems.GUN_TURRET.get(), BastionItems.MACHINE_GUN_TURRET.get(), BastionItems.SHOTGUN_TURRET.get(),
                 BastionItems.SNIPER_TURRET.get()};
-        Item only = WEAPON.isEmpty() ? null : ForgeRegistries.ITEMS.getValue(Bastion.id(WEAPON));
+        if (!WEAPON.isEmpty()) weapons = java.util.Arrays.stream(WEAPON.split(",")).map(id -> ForgeRegistries.ITEMS.getValue(Bastion.id(id))).toArray(Item[]::new);
         for (int i = 0; i < COUNT; i++) {
             BlockPos pos = origin.offset(i % side * SPACING, 0, i / side * SPACING);
-            Showcase.place(level, pos, Direction.UP, only != null ? only : weapons[i % weapons.length], TurretTier.T3);
+            Item weapon = weapons[i % weapons.length];
+            if (weapon instanceof WeaponModuleItem module && module.kind() == BaseKind.LARGE) {
+                LargeTurretBaseBlock.placeAt(level, pos, BastionBlocks.LARGE_TURRET_BASE.get());
+                Showcase.arm((TurretBaseBlockEntity) level.getBlockEntity(pos), weapon);
+            } else {
+                Showcase.place(level, pos, Direction.UP, weapon, TurretTier.T3);
+            }
         }
     }
 
@@ -194,8 +244,15 @@ public final class StressShowcase {
         // Block entities and entities are only readable on the server thread.
         List<Integer> fpsSamples = List.copyOf(FPS);
         List<Float> msptSamples = List.copyOf(MSPT);
+        List<Double> frames = FRAMES.stream().sorted().toList();
+        if (!frames.isEmpty()) {
+            LOG.info("[stress] {} | {} frames | median {} ms, 99% {} ms, worst {} ms | most blasts at once {}", phase, frames.size(), String.format("%.1f", frames.get(frames.size() / 2)),
+                    String.format("%.1f", frames.get(frames.size() * 99 / 100)), String.format("%.1f", frames.get(frames.size() - 1)), mostWaves);
+        }
         FPS.clear();
         MSPT.clear();
+        FRAMES.clear();
+        mostWaves = 0;
         Showcase.server(server, s -> log(s, phase, fpsSamples, msptSamples));
     }
 

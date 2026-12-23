@@ -53,6 +53,10 @@ public final class WeaponState {
     public int arcTarget = -1;
     public long arcCheckedAt;
     public boolean arcClear;
+    /** Cluster Battery: the volley that reaches {@link #arcTarget}, null when none does; checked with arcCheckedAt. */
+    public dev.bastion.weapon.types.ClusterBatteryWeapon.Volley volley;
+    /** Cluster Battery: searches in a row that found no way to any crowd they tried (the next one tries the ones after). */
+    public int missedSearches;
 
     // Laser Scythe: the sweep under way (tick, -1 = none), the bearing and elevation it is centred on, which way it goes
     // (flips every sweep), and how often it has hit each target this sweep (entity id -> hits; at most sweep_max_hits).

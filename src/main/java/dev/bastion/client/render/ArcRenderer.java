@@ -122,8 +122,8 @@ public final class ArcRenderer {
         return points;
     }
 
-    /** One unbroken strip through the points, each joint's width turned to face the camera; tapers at both tips. */
-    private static void strip(VertexConsumer buffer, Matrix4f pose, Vec3 cam, List<Vec3> points, float width, int argb, float alpha) {
+    /** One unbroken strip through the points, each joint's width turned to face the camera; tapers at both tips. Also shrapnel splinters (ShrapnelEffects). */
+    public static void strip(VertexConsumer buffer, Matrix4f pose, Vec3 cam, List<Vec3> points, float width, int argb, float alpha) {
         int n = points.size();
         Vec3[] sides = new Vec3[n];
         for (int i = 0; i < n; i++) {

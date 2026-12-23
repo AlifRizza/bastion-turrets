@@ -7,6 +7,7 @@ import dev.bastion.network.TurretImpactEvent;
 import dev.bastion.turret.TurretStun;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -27,19 +28,22 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * Thunderhead Static Fields (spec 2026-12-13): where a ground strike lands, a disc of radius blocks crackles on the ground
- * for ticks; every pulseTicks it hurts (turret_shock) and stuns (TurretStun) the turret's valid targets inside it, never
- * anyone else (unlike the Mortar's fire, FirePatches). Overlapping fields stack in full, each pulsing on its own (user
- * 2026-12-13 19:45); their stuns do not, TurretStun's immunity lets one through.
- * The target rule is taken when the field starts, so it runs out normally after its turret is gone. Not saved; clients
- * get one STATIC_FIELD event and draw it themselves.
+ * Areas on the ground that hurt for a while: a disc of radius blocks where a shot landed; every pulseTicks, for ticks, it
+ * hurts the turret's valid targets inside it, never anyone else (unlike the Mortar's fire, FirePatches). Two kinds: the
+ * Thunderhead's Static Field (spec 2026-12-13: turret_shock, and a stun, TurretStun) and the shrapnel of a Salvo Pod Mk2
+ * rocket (spec 2026-12-22: turret_shot, no stun). Overlapping areas stack in full, each pulsing on its own (user
+ * 2026-12-13 19:45); stuns do not, TurretStun's immunity lets one through.
+ * The target rule is taken when the area starts, so it runs out normally after its turret is gone. Not saved; clients
+ * get one STATIC_FIELD or SHRAPNEL event and draw it themselves.
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class StaticFields {
     private static final Map<ResourceKey<Level>, List<Active>> ACTIVE = new HashMap<>();
 
-    /** A field: its radius (blocks), how long it lasts and pulses (ticks), the damage and stun of each pulse, its colour (RGB). */
-    public record Field(double radius, int ticks, int pulseTicks, float damage, int stunTicks, int color) {
+    public enum Kind { STATIC, SHRAPNEL }
+
+    /** A field: its radius (blocks), how long it lasts and pulses (ticks), the damage and stun (STATIC only) of each pulse, its colour (RGB). */
+    public record Field(double radius, int ticks, int pulseTicks, float damage, int stunTicks, int color, Kind kind) {
     }
 
     private static final class Active {
@@ -65,8 +69,9 @@ public final class StaticFields {
         if (down.getType() != HitResult.Type.BLOCK) return; // no ground within 4 blocks: no field floating in the air
         Vec3 ground = down.getLocation();
         ACTIVE.computeIfAbsent(level.dimension(), k -> new ArrayList<>()).add(new Active(ground, field, canHit));
-        BastionNetwork.sendNear(level, ground, new TurretImpactEvent(ground, TurretImpactEvent.STATIC_FIELD, field.ticks() / 20f,
-                new Vec3(field.radius(), 0, 0), field.color()));
+        BastionNetwork.sendNear(level, ground, new TurretImpactEvent(ground,
+                field.kind() == Kind.SHRAPNEL ? TurretImpactEvent.SHRAPNEL : TurretImpactEvent.STATIC_FIELD, field.ticks() / 20f,
+                new Vec3(field.radius(), field.pulseTicks(), 0), field.color()));
     }
 
     @SubscribeEvent
@@ -82,11 +87,13 @@ public final class StaticFields {
 
     private static void pulse(ServerLevel level, Active field) {
         double r = field.field.radius();
+        boolean shrapnel = field.field.kind() == Kind.SHRAPNEL;
+        DamageSource source = BastionDamageTypes.of(level, shrapnel ? BastionDamageTypes.TURRET_SHOT : BastionDamageTypes.TURRET_SHOCK);
         AABB area = new AABB(field.centre, field.centre).inflate(r, 0, r).expandTowards(0, 2, 0).move(0, -0.5, 0);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && !e.isSpectator() && field.canHit.test(e))) {
             if (entity.position().subtract(field.centre).horizontalDistance() > r) continue;
-            Hitscan.damage(entity, BastionDamageTypes.of(level, BastionDamageTypes.TURRET_SHOCK), field.field.damage());
-            TurretStun.stun(entity, field.field.stunTicks(), field.field.color());
+            Hitscan.damage(entity, source, field.field.damage());
+            if (!shrapnel) TurretStun.stun(entity, field.field.stunTicks(), field.field.color());
         }
     }
 

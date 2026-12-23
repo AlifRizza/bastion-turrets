@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.1
+# Upload sheet: 0.6.2
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.1/bastion-1.20.1-0.6.1.jar` (built from its commit) |
-| Version number         | 0.6.1                                                     |
-| Version name           | Bastion Turrets 0.6.1                                     |
+| File                   | `build/upload/0.6.2/bastion-1.20.1-0.6.2.jar` (built from its commit) |
+| Version number         | 0.6.2                                                     |
+| Version name           | Bastion Turrets 0.6.2                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -66,6 +66,45 @@ and ships inside **0.6.0** (2026-12-12): turret upgrades Mk2/Mk3, the Intercepto
 description is replaced (`DESCRIPTION.curseforge.html`, Weapons table gone, user 2026-12-12); `DESCRIPTION_UPDATE_0.6.0.md`.
 0.6.1 (2026-12-13, user brainstorm): Tesla Coil Mk2 and the Thunderhead Obelisk; committed 2026-12-22, not uploaded.
 Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 line, Thunderhead Mk3 line, Overwatch line).
+
+0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
+2026-12-24, not uploaded.
+
+## Changelog: 0.6.2
+
+Committed 2026-12-24, not uploaded yet. Upload folder: `build/upload/0.6.2/`.
+Network protocol 17: 0.6.1 clients cannot join a 0.6.2 server.
+
+```
+New: Salvo Pod upgrades
+- Salvo Pod Mk2 (Augment Core Mk2 at the Module Workstation): 12 damage on impact and 16 of blast (was 8 and 12), blast
+  radius 4.5 (was 3.5), and a full salvo every 5.4 s (was 7.2). Each blast leaves shrapnel on the ground for 1.5 s that
+  cuts enemies in it; overlapping shrapnel adds up. It only hurts what the turret may shoot, and sets nothing on fire.
+- Devastator Cluster Battery (Mk3 of the Salvo Pod, Large Turret Base): fires four big rockets at once at the thickest
+  crowd on the ground within 56 blocks, over walls if need be. 12 blocks above it they split into 24 bomblets that cover
+  the area evenly, 80 damage each at the centre; blasts that overlap add up. Under a roof they split just below it, over a smaller
+  area; with less than 5 blocks of room it holds fire. Four Rockets per volley, one volley every 8 s.
+- Overwatch: the Cluster Battery shows its rockets' arcs and the area they will cover. The mark of where the barrel points
+  is gone for the Javelin and the Thunderhead Obelisk, whose shots come down from above.
+- Autoloader modules also work on the Salvo Pod Mk2.
+- Rockets, missiles and mortar shells stay visible at any distance they are tracked.
+- Research: the Augment Cores open both; the Salvo Pod's Codex page lists them.
+
+Improved
+- New explosions for everything that fires rockets: a white flash, a ball of rolling fire that cools into thick smoke, hot jets, a
+  front of flame that snaps over the ground out to the blast's real radius, and dust rolling out behind it. Smooth, no pixels.
+  Salvo Pods, Hydra Missile Pod, Cluster Battery, Javelin, Hellfire Mortar and the Hive Carrier's diving drones; bigger blasts are
+  bigger and slower. Looks only, damage is unchanged. Lighter on low VFX quality.
+- Plasma Cannon and Plasma Repeater: new explosion and impacts, a white-hot ball of plasma full of bright threads with
+  lightning crackling out of it.
+
+Fixed
+- With Oculus or ImmediatelyFast installed, explosions looked dull and scorch marks showed through the smoke: effects are now
+  always drawn in the right order, with or without a shader pack.
+
+Renamed
+- Salvo Pod -> Salvo Pod Mk1 (your turrets and configs are unchanged).
+```
 
 ## Changelog: 0.6.1
 

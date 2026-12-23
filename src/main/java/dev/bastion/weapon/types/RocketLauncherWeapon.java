@@ -9,7 +9,9 @@ import dev.bastion.weapon.FireProfile;
 import dev.bastion.weapon.LeadSolver;
 import dev.bastion.weapon.ShotReport;
 import dev.bastion.weapon.StatSheet;
+import dev.bastion.weapon.StaticFields;
 import dev.bastion.weapon.WeaponData;
+import dev.bastion.weapon.WeaponModuleItem;
 import dev.bastion.weapon.WeaponState;
 import dev.bastion.weapon.WeaponType;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +29,8 @@ import java.util.List;
  * Four tubes. Single mode fires one rocket per fire interval and reloads the spent tube right after the shot (the
  * fire interval is the limit). Salvo mode (user 10-14) waits until all four rockets sit in their tubes, fires them in
  * the same tick, side by side, at the current target, then reloads one tube per fire interval: a salvo every four
- * intervals, the same damage per second as single mode, delivered at once. A reloaded rocket slides into its tube over
+ * intervals, the same damage per second as single mode, delivered at once (the Mk2 reloads a salvo's tubes faster,
+ * salvo_reload_interval, and its rockets leave shrapnel on the ground, StaticFields). A reloaded rocket slides into its tube over
  * SLIDE_TICKS (the client animates exactly that and clanks when it seats); a salvo also waits for that, and the first
  * reload after a salvo comes early by the same amount, so the cycle stays four intervals.
  */
@@ -66,7 +69,7 @@ public class RocketLauncherWeapon extends WeaponType {
         state.salvoMode = turret.salvo();
         if (state.seatTimer > 0) state.seatTimer--;
         for (int tube = 0; tube < TUBES; tube++) if (state.slideTicks[tube] > 0) state.slideTicks[tube]--;
-        int interval = Math.max(1, Math.round(stats.fireInterval()));
+        int interval = Math.max(1, Math.round(state.salvoMode ? salvoInterval(stats) : stats.fireInterval()));
         if (state.spentTubes == 0) { // primed for the next shot
             state.reloadTimer = state.salvoMode ? Math.max(1, interval - SLIDE_TICKS - SALVO_HOLD) : SINGLE_RELOAD;
         } else if (--state.reloadTimer <= 0) {
@@ -80,6 +83,20 @@ public class RocketLauncherWeapon extends WeaponType {
             state.syncedTubes = state.spentTubes;
             BastionNetwork.sendNear(level, turret.getBlockPos(), new RackSync(turret.getBlockPos(), state.spentTubes));
         }
+    }
+
+    /** Salvo mode's ticks per tube: salvo_reload_interval, shortened by modules as the fire interval is; without one (Mk1) the fire interval. */
+    private static float salvoInterval(StatSheet stats) {
+        Float own = stats.data().params().get("salvo_reload_interval");
+        return own == null ? stats.fireInterval() : own * stats.fireInterval() / stats.data().fireInterval();
+    }
+
+    /** Shrapnel (Mk2): how many seconds it lies there, the damage of a pulse, the seconds between pulses. */
+    @Override
+    public Object[] abilityArgs(WeaponData data) {
+        if (!data.params().containsKey("shrapnel_ticks")) return super.abilityArgs(data);
+        return new Object[]{WeaponModuleItem.fmt(data.param("shrapnel_ticks") / 20f), WeaponModuleItem.fmt(data.param("shrapnel_damage")),
+                WeaponModuleItem.fmt(data.param("shrapnel_pulse_ticks") / 20f)};
     }
 
     /** Single: a loaded tube whose rocket has slid home (review 2026-10-22: clicks fired a half-seated one). Salvo: all four, the last one slid home. */
@@ -135,6 +152,11 @@ public class RocketLauncherWeapon extends WeaponType {
         TurretRocketEntity rocket = new TurretRocketEntity(context.level(), context.turret().getBlockPos(), context.stats().damage(),
                 data.param("splash_damage") * context.stats().damageScale(), data.param("splash_radius"), data.param("knockback"),
                 Math.round(context.stats().range() / data.param("rocket_speed")) + 10);
+        int shrapnel = Math.round(data.params().getOrDefault("shrapnel_ticks", 0f)); // none on the Mk1
+        if (shrapnel > 0) {
+            rocket.shrapnel(new StaticFields.Field(data.param("splash_radius"), shrapnel, Math.max(1, Math.round(data.param("shrapnel_pulse_ticks"))),
+                    data.param("shrapnel_damage") * context.stats().damageScale(), 0, data.energyColor(), StaticFields.Kind.SHRAPNEL));
+        }
         rocket.setPos(modelPoint(context.turret(), data, TUBE_MOUTHS[tube]));
         rocket.launch(context.direction().scale(data.param("rocket_speed")));
         context.level().addFreshEntity(rocket);
