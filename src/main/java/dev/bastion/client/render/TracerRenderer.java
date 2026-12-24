@@ -34,9 +34,11 @@ import java.util.function.Consumer;
  * instead ({@link #spawnPellet}).
  */
 public final class TracerRenderer {
-    private static final ResourceLocation TEXTURE = Bastion.id("textures/vfx/tracer.png"), ORB = Bastion.id("textures/vfx/orb.png");
+    private static final ResourceLocation ORB = Bastion.id("textures/vfx/orb.png");
     private static final int MAX_ACTIVE = 512;
     private static final int FADE_TICKS = 3;
+    /** Camera distance from which tracers are drawn ever wider (SoftBeam). */
+    private static final double WIDEN = 12;
     private static final List<Tracer> ACTIVE = new ArrayList<>();
     private static final Map<Integer, Tracer> BULLETS = new HashMap<>();
 
@@ -171,36 +173,28 @@ public final class TracerRenderer {
 
     public static void render(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float partialTick) {
         if (ACTIVE.isEmpty()) return;
-        VertexConsumer buffer = buffers.getBuffer(BastionRenderTypes.additiveGlow(TEXTURE));
         Matrix4f pose = poseStack.last().pose();
         Vec3 cam = camera.getPosition();
-        boolean orbs = false;
-        for (Tracer t : ACTIVE) {
-            float alpha = alpha(t, partialTick);
-            Vec3 head = t.head(t.age + partialTick);
-            if (t.orb > 0) orbs = true;
-            if (t.streak) {
-                // Streak length ~ one tick of travel; never longer than the path already flown (no streak behind the gun).
-                double length = Math.min(t.speed * 0.85, head.distanceTo(t.from));
-                Vec3 tail = head.subtract(t.direction.scale(length));
-                TrailRenderer.segment(buffer, pose, cam, tail, head, t.width * 2.4f, t.argb, alpha * 0.55f); // glow
-                TrailRenderer.segment(buffer, pose, cam, tail, head, t.width * 0.6f, 0xFFFFFF, alpha);       // white-hot core
+        boolean orbs = ACTIVE.stream().anyMatch(t -> t.orb > 0);
+        if (orbs) {
+            // Energy bolts (Ion Rifle): a deep halo round the streak and its ribbon, alpha-blended so it reads against a bright sky.
+            VertexConsumer deep = buffers.getBuffer(BastionRenderTypes.smoothLit(SoftBeam.GLOW));
+            for (Tracer t : ACTIVE) {
+                if (!t.streak || t.orb <= 0) continue;
+                int shade = ArcRenderer.deepen(t.argb);
+                ribbon(deep, pose, cam, t, partialTick, 0.9f, shade, 0.4f);
+                streak(deep, pose, cam, t, partialTick, 1.5f, shade, 0.6f);
             }
-            if (t.trail.size() > 1) TrailRenderer.ribbon(buffer, pose, cam, List.copyOf(t.trail), t.width * 1.2f, t.argb, alpha * 0.35f);
+        }
+        VertexConsumer buffer = buffers.getBuffer(BastionRenderTypes.smoothGlow(SoftBeam.GLOW));
+        for (Tracer t : ACTIVE) {
+            ribbon(buffer, pose, cam, t, partialTick, 0.7f, t.argb, 0.45f);
+            if (!t.streak) continue;
+            streak(buffer, pose, cam, t, partialTick, 1.4f, t.argb, 0.9f); // glow
+            streak(buffer, pose, cam, t, partialTick, 0.55f, 0xFFFFFF, 1); // white-hot core
         }
         pellets(poseStack, buffers, camera, partialTick);
         if (!orbs) return;
-        // Energy bolts (Ion Rifle): a deep halo round the streak and its ribbon, alpha-blended so it reads against a bright sky.
-        VertexConsumer deep = buffers.getBuffer(BastionRenderTypes.translucentGlow(TEXTURE));
-        for (Tracer t : ACTIVE) {
-            if (!t.streak || t.orb <= 0) continue;
-            float alpha = alpha(t, partialTick);
-            Vec3 head = t.head(t.age + partialTick);
-            double length = Math.min(t.speed * 0.85, head.distanceTo(t.from));
-            int shade = ArcRenderer.deepen(t.argb);
-            TrailRenderer.segment(deep, pose, cam, head.subtract(t.direction.scale(length)), head, t.width * 3.2f, shade, alpha * 0.45f);
-            if (t.trail.size() > 1) TrailRenderer.ribbon(deep, pose, cam, List.copyOf(t.trail), t.width * 1.8f, shade, alpha * 0.3f);
-        }
         // Plasma balls: a deep halo (reads by day), a coloured glow and a white core, breathing a little.
         Quaternionf facing = camera.rotation();
         VertexConsumer halo = buffers.getBuffer(BastionRenderTypes.translucentGlow(ORB));
@@ -218,6 +212,21 @@ public final class TracerRenderer {
             LaserChargeRenderer.billboard(glow, pose, cam, facing, head, r * 1.5f, r * 1.5f, t.argb, a);
             LaserChargeRenderer.billboard(glow, pose, cam, facing, head, r * 0.65f, r * 0.65f, 0xFFFFFF, a);
         }
+    }
+
+    /** About one tick of travel, never longer than the path already flown (no streak behind the gun): a long tail, a rounded nose. */
+    private static void streak(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Tracer t, float partialTick, float scale, int rgb, float alpha) {
+        Vec3 head = t.head(t.age + partialTick);
+        double length = Math.min(t.speed * 0.85, head.distanceTo(t.from)), nose = Math.min(0.12 * length, 6 * t.width);
+        SoftBeam.draw(buffer, pose, cam, head.subtract(t.direction.scale(length)), head, t.width * scale, rgb, alpha * alpha(t, partialTick), length - nose, nose, WIDEN);
+    }
+
+    /** Where it has been: a fainter tail behind the streak (bullets fly straight, so its ends are enough). */
+    private static void ribbon(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Tracer t, float partialTick, float scale, int rgb, float alpha) {
+        if (t.trail.size() < 2) return;
+        Vec3 newest = t.trail.peekFirst(), oldest = t.trail.peekLast();
+        double length = newest.distanceTo(oldest);
+        SoftBeam.draw(buffer, pose, cam, oldest, newest, t.width * scale, rgb, alpha * alpha(t, partialTick), 0.9 * length, 0.1 * length, WIDEN);
     }
 
     /**

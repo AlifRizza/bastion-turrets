@@ -53,6 +53,8 @@ public final class TargetFilter {
     private final boolean[] categories = {true, false, false, false, true};
     public PlayerMode playerMode = PlayerMode.ALL_EXCEPT_TRUSTED;
     public Priority priority = Priority.NEAREST;
+    /** Railguns only (RailgunWeapon#canTarget): the least max health worth a shot; 0 = everyone. */
+    public int minHealth;
     /** Lower-case player names. */
     public final Set<String> trusted = new TreeSet<>();
     public final Map<ResourceLocation, Rule> rules = new TreeMap<>();
@@ -102,6 +104,7 @@ public final class TargetFilter {
         for (Category c : Category.values()) tag.putBoolean(c.name(), category(c));
         tag.putString("PlayerMode", playerMode.name());
         tag.putString("Priority", priority.name());
+        tag.putInt("MinHealth", minHealth);
         ListTag names = new ListTag();
         trusted.forEach(n -> names.add(StringTag.valueOf(n)));
         tag.put("Trusted", names);
@@ -119,6 +122,7 @@ public final class TargetFilter {
         }
         f.playerMode = parse(PlayerMode.class, tag.getString("PlayerMode"), PlayerMode.ALL_EXCEPT_TRUSTED);
         f.priority = parse(Priority.class, tag.getString("Priority"), Priority.NEAREST);
+        f.minHealth = Math.max(0, tag.getInt("MinHealth"));
         tag.getList("Trusted", Tag.TAG_STRING).forEach(t -> f.trusted.add(t.getAsString()));
         CompoundTag ruleTag = tag.getCompound("Rules");
         for (String key : ruleTag.getAllKeys()) {

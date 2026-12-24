@@ -58,6 +58,15 @@ Final review Opus 5.6 xhigh 2026-12-24 19:14: 0 critical, 7 important, 9 minor, 
 TaCZ and Spore. User 19:43: mobs circle the storm for 2.5 s before they are flung (`WHIRL_TICKS`), knee-high flames, scorched ground with
 small embers instead of glowing cracks; 790/790 at 19:58. GameTests wait for their chunks with `gametest/Loaded.await` (entities are found only once a chunk ticks; two old tests failed that way on a busy Mac).
 
+**0.6.7: the Railgun's and the Hydra's paths, committed 2026-12-25 (not pushed, not uploaded), `mod_version` 0.6.7** (spec and plan `2026-12-24-railgun-hydra-upgrades*`, user "setuju, native" 20:40; ledger `.superpowers/sdd/2026-12-24-railgun-hydra-upgrades/progress.md`).
+`turret/Fracture` (in `DamageBonus`), `RailgunWeapon.giant/multiplier` (param `giant_health`; Mk1 has none: boss tag only), `OblivionWeapon` + `weapon/ThroughWalls` (a ray by the thickness of what it crosses; never loads a chunk), `TurretStun.stagger`
+(cancels the mob's tick, bosses too), `MissileLauncherWeapon.tubes` (param `tubes`; tubes 12-15 sit above the pods, `tools/blockout/hydra_mk2.py` adds them to the hand-edited geo), `HarbingerWeapon` + `TurretRocketEntity.swarm` (climb, weave, turn tighter close by).
+User adjustments 2026-12-24 22:53: the Harbinger never turns (turn_speed 0; the base then holds yaw 0, under Overwatch too), the Rail-Cannon's wave deals `shock_damage` (0.5) of the base damage to
+foes within 6 blocks of whoever is on the line (once a shot; full damage only on the line), `TargetFilter.minHealth` (Status tab, all three railguns: `RailgunWeapon.canTarget`; 0 = everyone; the two Railguns' slugs fly past
+smaller ones to their target, a controller's slug and the Rail-Cannon's line hit whoever is there), and `client/render/SoftBeam` draws every beam, tracer, bolt and the rails' trail (width per point, no edge, rounded ends; `TrailRenderer.segment` is left for the Overwatch arc and the charge streaks). Dev scene `-Pshowcase=beams`.
+PROTOCOL 22 (`FractureSync`, `RailBeamEvent`, 16 locks, MICRO_BLAST). Client `FractureEffects`, `OblivionEffects`, `SwarmEffects`. Dev scene `-Pshowcase=railhydra`.
+Two final reviews by Opus 5.6 xhigh (2026-12-24 22:02: 1 critical, 4 important, 9 minor; 2026-12-25 01:02 on the fixes, the adjustments and the rockets: 3 important, 5 minor), all fixed.
+
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,
 "native" 14:02; Mk3 blockout "setuju" 14:28), committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.2.** Ledger with rulings:
@@ -459,10 +468,10 @@ Client: model `design_weapons.py` `javelin_turret` (Kit 256; silo on root, still
 its own axis `JV_MAST`; `door_l`/`door_r` **procedural**: `WeaponAnimatable.doors`, opened by `ClientTurret` while
 engaged, kicked open by a launch in `TurretFireEffects`, eased in `WeaponModel`; `round` = the loaded missile, hidden by
 the fire clip until the next rises, and by no_ammo) and entity `turret_javelin` (cyan nose via `RocketRenderer<T>`,
-now generic with a glow colour); `client/JavelinEffects.java` (climb flame + `SmokeTrailRenderer.addColumn`, dive trail
+now generic with a glow colour); `client/JavelinEffects.java` (climb and dive trail with flame: `SmokeTrailRenderer` `COLUMN` and `ROCKET`, the dive
 under `diveTrail(id)`, roar and rising whistle `Follow` sounds, the mark: hologram double chevron `vfx/chevron.png` +
 a flat alpha-blended ring band (orb texture) shrinking from the blast radius, cyan → red blinking in the last 20
-ticks; Overwatch drop marker at the crosshair); presets `JAVELIN_LAUNCH/TRAIL/EXPLOSION`; `ClientPacketHandler.
+ticks; Overwatch drop marker at the crosshair); presets `JAVELIN_LAUNCH/EXPLOSION`; `ClientPacketHandler.
 rocketBlast(level, event, preset, dust)`; sounds `javelin.launch/fly/dive/explode` (placeholders, SOUND_SHEET 77–80).
 Parts `javelin_silo/radar/mount` (`gen_recipes.py` `HUGE` set: assembler 400 ticks / 25,000 FE, Missile Launcher tab),
 ammo recipe 4 iron + 2 TNT + 1 firework rocket + 2 redstone (100 ticks, 2,000 FE). Tests `JavelinTests` (17). Showcase
@@ -1575,7 +1584,9 @@ player per level tick.
 - **Smoke trails** (`SmokeTrailRenderer`, fed by `RocketEffects`): ribbon through tick positions; a flying rocket's own
   tick point is skipped (it lies ahead of the interpolated model) and the ribbon starts at the drawn nozzle; edges shared
   per point; `end(id, at)` on `TurretImpactEvent` (by id, never nearest) runs the trail into the blast, since the server
-  removes a rocket a tick before its hit point. Texture `vfx/smoke_trail.png` (`smoke_strip` in gen_textures.py).
+  removes a rocket a tick before its hit point. Since 0.6.7 (user 2026-12-25: "sama bagusnya" as the Harbinger's) each `Kind` has its engine: light and a flame
+  tongue along its own path, no flame particles; smoke is `blast_glow.png` shaded by the light where it hangs, bends rounded (Catmull-Rom). The flame's body needs a render
+  type of its own: in one with the smoke, the depth sort mixed the two in stripes. Dev scene `-Pshowcase=rockets`.
 - **Bullets** (`weapon/Bullets`): `Bullets.fire` steps once at once; stepped at LevelTickEvent START, `Hit.endTick` at END.
   Fire event shots carry the bullet id in `blockState`; `TracerRenderer.spawnBullet` flies until `BulletImpact` lands it.
 - **Baked base** (`BakedTurretBaseModel`, loader `bastion:turret_base`): built from `GeckoLibCache` per facing x tier x

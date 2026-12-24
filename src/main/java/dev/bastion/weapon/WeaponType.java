@@ -172,7 +172,7 @@ public abstract class WeaponType {
     }
 
     /** Overwatch, per-press weapons: locks a press-to-lock salvo needs before it launches; 0 when a press fires instead. */
-    public int manualLocks(WeaponState state) {
+    public int manualLocks(StatSheet stats, WeaponState state) {
         return 0;
     }
 

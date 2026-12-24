@@ -263,7 +263,7 @@ public final class OverwatchClient {
                 // a launcher with nothing ready to fire (spent, still seating, salvo not full) drops the press: red too (PLAN item 3);
                 // not a Missile Salvo, whose presses lock while the tubes load
                 && !(type.firesPerClick() && state == TurretState.AIMING && !locking(base, data));
-        if (aim != null) base.setPredictedAim(aim.yaw(), aim.pitch());
+        if (aim != null) base.setPredictedAim(data.aim().turnSpeed() > 0 ? aim.yaw() : 0, aim.pitch());
         else base.clearPredictedAim();
         // From the raised view the camera sees over what the barrel cannot, so the HUD also marks where the shot really
         // lands, along the barrel (user 2026-10-21: aim and shots looked out of sync). Not for arcs (the arc shows it) or
@@ -276,9 +276,9 @@ public final class OverwatchClient {
         }
     }
 
-    /** A Missile Launcher in Salvo: presses lock targets instead of firing. */
+    /** A Missile Launcher in Salvo and the Harbinger: presses lock targets instead of firing. */
     public static boolean locking(TurretBaseBlockEntity base, WeaponData data) {
-        return data.type().equals(BastionWeaponTypes.MISSILE_LAUNCHER.getId()) && base.salvo();
+        return data.type().equals(BastionWeaponTypes.MISSILE_LAUNCHER.getId()) && base.salvo() || data.type().equals(BastionWeaponTypes.HARBINGER.getId());
     }
 
     @Nullable

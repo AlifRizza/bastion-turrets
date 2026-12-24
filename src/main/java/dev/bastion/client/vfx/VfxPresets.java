@@ -146,17 +146,14 @@ public final class VfxPresets {
     /** Launch: flash out of the tube, backblast smoke behind the pod. */
     public static final VfxPreset ROCKET_LAUNCH = v -> v
             .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 2.6f, 3, Curve.PULSE, v.params().color())
-            .burst(BastionParticles.SMOKE_PUFF.get(), 6, v.direction(), 30, 0.06f, 1.8f, 35, Curve.EASE_OUT, 0xB0B8BCC2)
-            .burst(BastionParticles.SMOKE_PUFF.get(), 8, v.direction().reverse(), 35, 0.12f, 2.2f, 40, Curve.EASE_OUT, 0xA0A8ADB4)
+            .burst(BastionParticles.SMOKE_PUFF.get(), 6, v.direction(), 30, 0.06f, 5f, 35, Curve.EASE_OUT, 0x70B8BCC2)
+            .burst(BastionParticles.SMOKE_PUFF.get(), 8, v.direction().reverse(), 35, 0.12f, 6f, 40, Curve.EASE_OUT, 0x68A8ADB4)
             .burst(BastionParticles.SPARK.get(), 4, v.direction(), 20, 0.3f, 0.5f, 6, Curve.LINEAR, v.params().color())
             .light(13, 4)
             .shake(0.15f, 8);
 
-    /** Every tick behind a flying rocket: a flame tongue, puffs of smoke around the SmokeTrailRenderer ribbon, the odd ember. */
-    public static final VfxPreset ROCKET_TRAIL = v -> v
-            .burst(BastionParticles.FLAME.get(), 3, v.direction(), 10, 0.12f, 1.7f, 5, Curve.LINEAR, v.params().color())
-            .burst(BastionParticles.BLAST_SMOKE.get(), 2, v.direction(), 25, 0.015f, 2.1f, 50, Curve.EASE_OUT, 0xB0A6AAB0)
-            .burst(BastionParticles.EMBER.get(), 1, v.direction(), 30, 0.05f, 0.5f, 14, Curve.FLICKER, v.params().color());
+    /** Every tick behind a flying rocket: the odd ember; its flame and its smoke are SmokeTrailRenderer's. */
+    public static final VfxPreset ROCKET_TRAIL = v -> v.burst(BastionParticles.EMBER.get(), 1, v.direction(), 30, 0.05f, 0.5f, 14, Curve.FLICKER, v.params().color());
 
     /** Beside a rocket's blast (fire, smoke, waves: BlastWaves): sparks and drifting embers, a hard light, a shake and a flash on the screen. Scale = blast radius / 3.5. */
     public static final VfxPreset ROCKET_EXPLOSION = v -> v
@@ -172,17 +169,18 @@ public final class VfxPresets {
             .burst(BastionParticles.BLAST_SMOKE.get(), 2, v.direction().reverse(), 40, 0.08f, 1.4f, 30, Curve.BILLOW, 0xB0909498)
             .light(10, 2);
 
-    /** Every tick behind a flying missile: a small flame and a wisp around the ribbon (lighter than a rocket's, salvos are twelve). */
-    public static final VfxPreset MISSILE_TRAIL = v -> v
-            .burst(BastionParticles.FLAME.get(), 2, v.direction(), 8, 0.1f, 1.2f, 4, Curve.LINEAR, v.params().color())
-            .burst(BastionParticles.SMOKE_WISP.get(), 1, v.direction(), 15, 0.01f, 1.1f, 22, Curve.EASE_OUT, 0xA0B4B8BE);
-
     /** Beside a missile's blast (BlastWaves): the rocket's in miniature, fewer particles so a full salvo stays inside the budget. */
     public static final VfxPreset MISSILE_EXPLOSION = v -> v
             .burst(BastionParticles.SPARK.get(), 8, UP, 170, 0.6f, 1.0f, 12, Curve.LINEAR, v.params().color())
             .burst(BastionParticles.EMBER.get(), 5, UP, 100, 0.14f, 0.8f, 40, Curve.FLICKER, v.params().color())
             .light(14, 6)
             .shake(0.35f, 12);
+
+    /** One of a Harbinger's small missiles bursting, over SwarmEffects' flash: a few sparks, light from every one, hardly a shake (48 come at once). */
+    public static final VfxPreset MICRO_BLAST = v -> v
+            .burst(BastionParticles.SPARK.get(), 4, UP, 170, 0.5f, 0.8f, 10, Curve.LINEAR, v.params().color())
+            .light(10, 3)
+            .shake(0.12f, 8);
 
     /**
      * A Flak Cannon pellet blowing up where it stopped (0.6.0 explosive buckshot): a small hot flash, a puff of dark smoke and
@@ -200,13 +198,9 @@ public final class VfxPresets {
     /** One tube of a Cluster Battery's volley (four at once): flash and backblast; no light, its rocket carries one. */
     public static final VfxPreset CLUSTER_LAUNCH = v -> v
             .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 4.5f, 4, Curve.PULSE, v.params().color())
-            .burst(BastionParticles.BLAST_SMOKE.get(), 4, v.direction(), 35, 0.1f, 3.2f, 45, Curve.BILLOW, 0xC0B0B4BA)
-            .burst(BastionParticles.SMOKE_PUFF.get(), 5, v.direction().reverse(), 40, 0.18f, 3f, 45, Curve.EASE_OUT, 0xB0A8ADB4)
+            .burst(BastionParticles.BLAST_SMOKE.get(), 4, v.direction(), 35, 0.1f, 8f, 45, Curve.BILLOW, 0x70B0B4BA)
+            .burst(BastionParticles.SMOKE_PUFF.get(), 5, v.direction().reverse(), 40, 0.18f, 8f, 45, Curve.EASE_OUT, 0x70A8ADB4)
             .burst(BastionParticles.SPARK.get(), 3, v.direction(), 25, 0.4f, 0.7f, 8, Curve.LINEAR, v.params().color());
-
-    /** Every other tick behind a parent rocket: a long flame; its smoke is SmokeTrailRenderer's thick column. */
-    public static final VfxPreset CLUSTER_TRAIL = v -> v
-            .burst(BastionParticles.FLAME.get(), 1, v.direction(), 8, 0.14f, 3f, 6, Curve.LINEAR, v.params().color());
 
     /** The first bomblet of a volley: the one light and shake for all 24. */
     public static final VfxPreset CLUSTER_SHAKE = v -> v.light(14, 10).shake(0.5f, 18);
@@ -225,18 +219,12 @@ public final class VfxPresets {
 
     /** Cold launch out of the silo: a thick cloud of gas bursts up and rolls off the deck, a dull flash, a thump. */
     public static final VfxPreset JAVELIN_LAUNCH = v -> v
-            .burst(BastionParticles.SMOKE_PUFF.get(), 14, UP, 70, 0.12f, 3.2f, 50, Curve.EASE_OUT, 0xC0D4D8DC)
+            .burst(BastionParticles.SMOKE_PUFF.get(), 14, UP, 70, 0.12f, 9f, 50, Curve.EASE_OUT, 0x78D4D8DC)
             .ring(BastionParticles.MUZZLE_RING.get(), v.origin(), UP, 0.08f, 4f, 14, Curve.EASE_OUT, 0xB0E0E4E8)
-            .burst(BastionParticles.BLAST_SMOKE.get(), 8, UP, 100, 0.16f, 3.6f, 60, Curve.BILLOW, 0xA0B4B8BE)
+            .burst(BastionParticles.BLAST_SMOKE.get(), 8, UP, 100, 0.16f, 10f, 60, Curve.BILLOW, 0x68B4B8BE)
             .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 3f, 3, Curve.PULSE, v.params().color())
             .light(12, 4)
             .shake(0.3f, 16);
-
-    /** Every tick under a climbing missile: a long flame tongue, thick smoke round the column, the odd ember (5 a tick). */
-    public static final VfxPreset JAVELIN_TRAIL = v -> v
-            .burst(BastionParticles.FLAME.get(), 2, v.direction(), 8, 0.3f, 2.4f, 5, Curve.LINEAR, v.params().color())
-            .burst(BastionParticles.BLAST_SMOKE.get(), 2, v.direction(), 30, 0.03f, 3.0f, 70, Curve.BILLOW, 0xB0A6AAB0)
-            .burst(BastionParticles.EMBER.get(), 1, v.direction(), 25, 0.08f, 0.6f, 16, Curve.FLICKER, v.params().color());
 
     /** Beside the Javelin's blast (BlastWaves): the rocket's sparks, a harder shake and a longer flash. */
     public static final VfxPreset JAVELIN_EXPLOSION = v -> {
@@ -800,7 +788,6 @@ public final class VfxPresets {
         ALL.put("rocket_explosion", ROCKET_EXPLOSION);
         ALL.put("rocket_scorch", ROCKET_SCORCH);
         ALL.put("missile_launch", MISSILE_LAUNCH);
-        ALL.put("missile_trail", MISSILE_TRAIL);
         ALL.put("missile_explosion", MISSILE_EXPLOSION);
         ALL.put("tesla_discharge", TESLA_DISCHARGE);
         ALL.put("tesla_impact", TESLA_IMPACT);
@@ -810,6 +797,7 @@ public final class VfxPresets {
         ALL.put("laser_graze", LASER_GRAZE);
         ALL.put("laser_scorch", LASER_SCORCH);
         ALL.put("laser_sweep_end", LASER_SWEEP_END);
+        ALL.put("micro_blast", MICRO_BLAST);
         ALL.put("rail_muzzle", RAIL_MUZZLE);
         ALL.put("rail_ring", RAIL_RING);
         ALL.put("rail_impact", RAIL_IMPACT);
@@ -859,7 +847,6 @@ public final class VfxPresets {
         ALL.put("plasma_scorch_big", PLASMA_SCORCH_BIG);
         ALL.put("flak_pellet_blast", FLAK_PELLET_BLAST);
         ALL.put("cluster_launch", CLUSTER_LAUNCH);
-        ALL.put("cluster_trail", CLUSTER_TRAIL);
         ALL.put("cluster_shake", CLUSTER_SHAKE);
         ALL.put("cluster_split", CLUSTER_SPLIT);
         ALL.put("bomblet_explosion", BOMBLET_EXPLOSION);

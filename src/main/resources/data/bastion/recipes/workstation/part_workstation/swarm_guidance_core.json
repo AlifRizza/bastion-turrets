@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_workstation",
+  "category": "bastion:harbinger_turret",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:swarm_guidance_core"
+  },
+  "time": 160,
+  "energy": 6000
+}

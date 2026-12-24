@@ -270,7 +270,8 @@ public final class OverwatchHud {
         }
         if (locking) {
             int locked = OverwatchClient.locks().length;
-            bar(g, font, x, y, "hud.bastion.overwatch.lock", locked / (float) MissileLauncherWeapon.TUBES, AMBER, locked + "/" + MissileLauncherWeapon.TUBES);
+            int most = data.type().equals(BastionWeaponTypes.HARBINGER.getId()) ? dev.bastion.weapon.types.HarbingerWeapon.LOCKS : MissileLauncherWeapon.tubes(data);
+            bar(g, font, x, y, "hud.bastion.overwatch.lock", locked / (float) most, AMBER, locked + "/" + most);
         }
     }
 
@@ -287,7 +288,7 @@ public final class OverwatchHud {
     @Nullable
     private static int[] tubes(TurretBaseBlockEntity base, WeaponData data) {
         if (data.type().equals(BastionWeaponTypes.MISSILE_LAUNCHER.getId())) {
-            return new int[]{Integer.bitCount(base.clientTubes() & MissileLauncherWeapon.ALL_TUBES), MissileLauncherWeapon.TUBES};
+            return new int[]{Integer.bitCount(base.clientTubes() & MissileLauncherWeapon.full(data)), MissileLauncherWeapon.tubes(data)};
         }
         if (data.type().equals(BastionWeaponTypes.ROCKET_LAUNCHER.getId())) {
             int all = (1 << RocketLauncherWeapon.TUBES) - 1;

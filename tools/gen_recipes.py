@@ -121,7 +121,8 @@ MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_tu
        "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret",
        "tesla_turret_mk2": "tesla_turret", "rocket_launcher_turret_mk2": "rocket_launcher_turret",
        "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "repulsor_turret_mk2": "repulsor_turret",
-       "sniper_turret_mk2": "sniper_turret", "mortar_turret_mk2": "mortar_turret"}
+       "sniper_turret_mk2": "sniper_turret", "mortar_turret_mk2": "mortar_turret", "railgun_turret_mk2": "railgun_turret",
+       "missile_launcher_turret_mk2": "missile_launcher_turret"}
 # Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
 # Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
 MK3 = {"executioner_turret": ("gun_turret_mk2", {
@@ -132,6 +133,12 @@ MK3 = {"executioner_turret": ("gun_turret_mk2", {
     "dome_core": ({"diamond": 1, "redstone_block": 1, "piston": 2}, LARGE_PART),
     "dome_pylons": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
     "dome_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)}),
+       "oblivion_turret": ("railgun_turret_mk2", {
+    "oblivion_rails": ({"netherite_scrap": 1, "iron_block": 3, "copper_block": 3, "lightning_rod": 2}, LARGE_PART),
+    "flux_capacitor": ({"redstone_block": 3, "diamond": 2, "amethyst_shard": 4}, LARGE_PART)}),
+       "harbinger_turret": ("missile_launcher_turret_mk2", {
+    "swarm_silo": ({"iron_block": 4, "dispenser": 4, "firework_rocket": 4}, LARGE_PART),
+    "swarm_guidance_core": ({"netherite_scrap": 1, "observer": 2, "ender_eye": 2, "redstone_block": 1}, LARGE_PART)}),
        "firestorm_turret": ("mortar_turret_mk2", {
     "firestorm_barrel": ({"iron_block": 4, "copper_block": 1, "obsidian": 2}, LARGE_PART),
     "firestorm_furnace": ({"netherite_scrap": 1, "blast_furnace": 2, "blaze_rod": 3}, LARGE_PART)}),

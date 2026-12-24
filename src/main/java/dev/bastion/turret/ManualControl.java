@@ -11,10 +11,10 @@ import java.util.UUID;
 public final class ManualControl {
     /** Input older than this (ticks) lets go of the trigger: a client that stopped sending must not keep the turret firing. */
     public static final int INPUT_TIMEOUT = 20;
-    /** Presses of each key one input may carry (a launcher has 12 tubes; more is a client gone wrong); twice that wait at most. */
+    /** Presses of each key one input may carry (one tick's worth; more is a client gone wrong); twice that wait at most. */
     public static final int MAX_PENDING = 12;
     /** Locks at most: one per Missile Launcher tube. */
-    public static final int MAX_LOCKS = MissileLauncherWeapon.TUBES;
+    public static final int MAX_LOCKS = MissileLauncherWeapon.MAX_TUBES;
     /** A use press (undo the last lock) among the presses. */
     public static final int UNLOCK = Integer.MIN_VALUE;
     private final UUID player;

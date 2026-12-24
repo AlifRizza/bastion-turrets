@@ -3,6 +3,8 @@ package dev.bastion.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.bastion.Bastion;
+import dev.bastion.client.ImplosionEffects;
+import dev.bastion.client.MarkEffects;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -25,69 +27,75 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The smoke rockets and missiles leave behind (PLAN 5.2 ribbon): a camera-facing strip through the points each one
- * passed, widening, rising and fading as they age, so the trail hangs in the air for a moment after the rocket is
- * gone. Lit by the world (dark at night), the texture fixed in world space. Plus a hot exhaust glow at the nozzle.
+ * What rockets and missiles leave behind (PLAN 5.2 ribbon): a soft-edged, camera-facing strip of smoke through the points each
+ * one passed, widening, rising and fading as they age, so the trail hangs in the air for a moment after the rocket is gone.
+ * As dark as the world is where it hangs. At the nozzle burns its engine: a point of light and a tapering tongue of flame,
+ * the look of the Harbinger's small missiles (SwarmEffects) at each one's own size (user 2026-12-25).
  * Fed every tick by RocketEffects; the early game's turret arrows leave a thin pale wind streak through it (EarlyEffects),
- * without the glow.
+ * without an engine.
  */
 public final class SmokeTrailRenderer {
-    private static final ResourceLocation SMOKE = Bastion.id("textures/vfx/smoke_trail.png");
-    private static final ResourceLocation GLOW = Bastion.id("textures/vfx/orb.png");
-    /** Blocks of trail per texture repeat. */
-    private static final double TILE = 3;
-    private static final int MAX_TRAILS = 96;
+    private static final ResourceLocation SMOKE = SoftBeam.GLOW;
+    private static final int MAX_TRAILS = 192;
+    /** Pieces a bent stretch between two ticks is drawn in. */
+    private static final int BEND = 4;
+    private static final int FLAME = 0xFFB45A, HOT = 0xFFF3DC, EMBER = 0xFF7A1E;
     private static final Map<Integer, Trail> TRAILS = new HashMap<>();
 
-    private record Point(Vec3 pos, long born, double distance) {
+    /** What trails: ticks the smoke hangs, blocks across, its colour, and the size of the engine's light (0: none) and whether it burns with a tongue. */
+    public enum Kind {
+        ROCKET(50, 0.7f, 0xD2D6DB, 0.62f, true), MISSILE(34, 0.42f, 0xECEEF2, 0.5f, true), COLUMN(120, 1.7f, 0xC6CACF, 1.15f, true),
+        SHELL(28, 0.42f, 0xE2E5E9, 0.2f, false), WIND(7, 0.12f, 0xE8ECEF, 0, false);
+
+        final int life, rgb;
+        final float width, engine;
+        final boolean burns;
+
+        Kind(int life, float width, int rgb, float engine, boolean burns) {
+            this.life = life;
+            this.width = width;
+            this.rgb = rgb;
+            this.engine = engine;
+            this.burns = burns;
+        }
+    }
+
+    /** {@code light}: the packed light where it was left, asked once (a rounded trail asked for it thousands of times a frame). */
+    private record Point(Vec3 pos, double born, double distance, int light) {
     }
 
     private static final class Trail {
         final ArrayDeque<Point> points = new ArrayDeque<>(); // newest first
-        final int life;
-        final float width, glow;
-        final int argb;
+        final Kind kind;
+        final Entity from;
+        /** From its middle back to the nozzle. */
+        final double back;
         long fed;
         /** The rocket exploded: its last point is the blast, never draw it from the (vanishing) entity again. */
         boolean ended;
 
-        Trail(int life, float width, float glow, int argb) {
-            this.life = life;
-            this.width = width;
-            this.glow = glow;
-            this.argb = argb;
+        Trail(Kind kind, Entity from, double back) {
+            this.kind = kind;
+            this.from = from;
+            this.back = back;
         }
     }
 
     private SmokeTrailRenderer() {
     }
 
-    /** The rocket {@code id} passed {@code tail} this tick; missiles leave a thinner, shorter trail. */
-    public static void add(int id, Vec3 tail, boolean missile, long gameTime) {
-        add(id, tail, gameTime, missile ? 28 : 50, missile ? 0.32f : 0.62f, missile ? 0.2f : 0.32f, missile ? 0xE2E5E9 : 0xA4A8AE);
-    }
-
-    /** The Javelin missile {@code id} passed {@code tail} climbing: a thick column of smoke that hangs for seconds. */
-    public static void addColumn(int id, Vec3 tail, long gameTime) {
-        add(id, tail, gameTime, 120, 1.3f, 0.4f, 0xA4A8AE);
-    }
-
-    /** The turret arrow {@code id} passed {@code tail} this tick: a short, thin, pale streak of air, no glow (early game). */
-    public static void addWind(int id, Vec3 tail, long gameTime) {
-        add(id, tail, gameTime, 7, 0.08f, 0, 0xE8ECEF);
-    }
-
-    private static void add(int id, Vec3 tail, long gameTime, int life, float width, float glow, int rgb) {
+    /** {@code from} passed {@code tail} this tick; {@code id}: its trail (ended with {@link #end}). */
+    public static void add(int id, Entity from, Vec3 tail, Kind kind, long gameTime) {
         Trail trail = TRAILS.get(id);
         if (trail != null && trail.ended) return; // exploded: the entity may linger a tick on the client
         if (trail == null) {
-            if (TRAILS.size() >= MAX_TRAILS) return;
-            trail = new Trail(life, width, glow, rgb);
+            if (TRAILS.size() >= MAX_TRAILS && !dropOldest()) return;
+            trail = new Trail(kind, from, tail.distanceTo(from.getBoundingBox().getCenter()));
             TRAILS.put(id, trail);
         }
         Point last = trail.points.peekFirst();
         double distance = last == null ? 0 : last.distance + last.pos.distanceTo(tail);
-        trail.points.addFirst(new Point(tail, gameTime, distance));
+        trail.points.addFirst(new Point(tail, gameTime, distance, LevelRenderer.getLightColor(from.level(), BlockPos.containing(tail))));
         trail.fed = gameTime;
     }
 
@@ -99,14 +107,27 @@ public final class SmokeTrailRenderer {
         Trail trail = TRAILS.get(id);
         if (trail == null || trail.ended || trail.points.isEmpty()) return;
         Point last = trail.points.peekFirst();
-        trail.points.addFirst(new Point(at, gameTime, last.distance + last.pos.distanceTo(at)));
+        trail.points.addFirst(new Point(at, gameTime, last.distance + last.pos.distanceTo(at), last.light));
         trail.ended = true;
+    }
+
+    /** At the limit the smoke of the rocket gone longest makes room; false when all of them are flying. */
+    private static boolean dropOldest() {
+        Integer oldest = null;
+        long fed = Long.MAX_VALUE;
+        for (Map.Entry<Integer, Trail> entry : TRAILS.entrySet()) {
+            Trail trail = entry.getValue();
+            if (!trail.ended && trail.from.isAlive() || trail.fed >= fed) continue;
+            oldest = entry.getKey();
+            fed = trail.fed;
+        }
+        return oldest != null && TRAILS.remove(oldest) != null;
     }
 
     public static void tick(long gameTime) {
         for (Iterator<Trail> it = TRAILS.values().iterator(); it.hasNext(); ) {
             Trail trail = it.next();
-            while (!trail.points.isEmpty() && gameTime - trail.points.peekLast().born > trail.life) trail.points.removeLast();
+            while (!trail.points.isEmpty() && gameTime - trail.points.peekLast().born > trail.kind.life) trail.points.removeLast();
             if (trail.points.isEmpty() && gameTime - trail.fed > 2) it.remove();
         }
     }
@@ -119,30 +140,92 @@ public final class SmokeTrailRenderer {
         if (TRAILS.isEmpty()) return;
         Matrix4f pose = poseStack.last().pose();
         Vec3 cam = camera.getPosition();
-        float now = level.getGameTime() + partialTick;
-        VertexConsumer smoke = buffers.getBuffer(BastionRenderTypes.translucentLit(SMOKE));
-        Map<Vec3, Float> heads = new HashMap<>();
+        double now = level.getGameTime() + (double) partialTick;
+        float day = level.getSkyDarken(partialTick);
+        VertexConsumer smoke = buffers.getBuffer(BastionRenderTypes.translucentGlow(SMOKE));
+        List<Engine> engines = new ArrayList<>();
         for (Map.Entry<Integer, Trail> entry : TRAILS.entrySet()) {
             Trail trail = entry.getValue();
             if (trail.points.isEmpty()) continue;
             // A flying rocket is drawn between its last two tick positions: start the ribbon at its nozzle as drawn
             // and leave out this tick's point, which already lies ahead of it.
-            Entity rocket = level.getEntity(entry.getKey());
-            boolean flying = !trail.ended && rocket != null && rocket.isAlive();
+            Entity rocket = trail.from;
+            boolean flying = !trail.ended && rocket.isAlive() && now - trail.fed < 2; // a Javelin out of sight at the top is fed no more, and moves far off a tick later
             List<Point> points = new ArrayList<>(trail.points.size() + 1);
             if (flying) {
                 Point newest = trail.points.peekFirst();
-                Vec3 tail = rocket.getPosition(partialTick).add(newest.pos.subtract(rocket.position()));
-                points.add(new Point(tail, (long) now, newest.distance - newest.pos.distanceTo(tail)));
-                if (trail.glow > 0) heads.put(tail, trail.glow);
+                // Where its model is drawn now, turned as it is: the last tick's nozzle lay beside it in a bend.
+                Vec3 tail = trail.kind.engine > 0 ? rocket.getPosition(partialTick).add(0, rocket.getBbHeight() / 2, 0).subtract(rocket.getDeltaMovement().normalize().scale(trail.back))
+                        : rocket.getPosition(partialTick).add(newest.pos.subtract(rocket.position()));
+                points.add(new Point(tail, now, newest.distance - newest.pos.distanceTo(tail), newest.light));
             }
             for (Point point : trail.points) if (!flying || point.born < level.getGameTime()) points.add(point);
-            ribbon(smoke, pose, cam, level, trail, spaced(points, trail.width), now);
+            List<Point> path = rounded(spaced(points, trail.kind.width));
+            ribbon(smoke, pose, cam, trail.kind, path, now, flying && trail.kind.burns, day);
+            if (flying && trail.kind.engine > 0) engines.add(new Engine(path, trail.kind, entry.getKey()));
         }
-        // Write the smoke pass completely before asking for the glow buffer (switching ends the batch).
-        VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.additiveGlow(GLOW));
+        // Each pass is written completely before the next buffer is asked for (switching ends the batch). The flame's body first
+        // covers what is behind it: light alone turned white against a bright sky. (Its own render type: one with the smoke, the
+        // two were sorted into each other in stripes.)
+        VertexConsumer body = buffers.getBuffer(BastionRenderTypes.smoothLit(SoftBeam.GLOW));
+        for (Engine engine : engines) flame(body, pose, cam, engine, now, 1.15f, 1.1f, EMBER, 0.85f);
+        VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.smoothGlow(SoftBeam.GLOW));
         Vector3f left = camera.getLeftVector(), up = camera.getUpVector();
-        heads.forEach((head, size) -> billboard(glow, pose, head.subtract(cam), left, up, size, 0xFFA048));
+        for (Engine engine : engines) {
+            flame(glow, pose, cam, engine, now, 1, 0.8f, FLAME, 0.5f);
+            flame(glow, pose, cam, engine, now, 0.5f, 0.45f, HOT, 0.85f);
+            Vec3 at = engine.path.get(0).pos.subtract(cam);
+            float size = engine.kind.engine * (float) Mth.clamp(at.length() / 32, 1, 1.8); // still a point of light far off
+            MarkEffects.card(glow, pose, at, left, up, size, FLAME, 0.7f);
+            MarkEffects.card(glow, pose, at, left, up, size * 0.4f, HOT, 1);
+        }
+    }
+
+    /** A rocket's flame as drawn this frame: from the nozzle back along {@code path}. */
+    private record Engine(List<Point> path, Kind kind, int id) {
+    }
+
+    /** One layer of the flame: a flickering tongue that tapers off along the way the rocket came, round its bends too. */
+    private static void flame(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Engine engine, double now, float longer, float wider, int rgb, float alpha) {
+        if (!engine.kind.burns || engine.path.size() < 2) return;
+        float size = engine.kind.engine, flicker = 1 + (float) (0.1 * Math.sin(now * 2.7 + engine.id) + 0.07 * Math.sin(now * 4.9 + engine.id * 1.7));
+        double length = (1.2 + 2.6 * size) * longer * flicker, done = 0;
+        Vec3 last = engine.path.get(0).pos;
+        List<Vec3> line = new ArrayList<>();
+        line.add(last);
+        for (int i = 1; i < engine.path.size() && done < length; i++) {
+            Vec3 next = engine.path.get(i).pos, step = next.subtract(last);
+            double far = step.length();
+            if (far < 1e-3) continue;
+            double use = Math.min(far, length - done);
+            int parts = (int) Math.ceil(use / 0.4); // fine enough for it to taper roundly
+            for (int p = 1; p <= parts; p++) line.add(last.add(step.scale(use * p / parts / far)));
+            done += use;
+            last = next;
+        }
+        SoftBeam.line(buffer, pose, cam, line, size * 0.5f * wider, rgb, alpha, Math.min(size * 0.3, done * 0.2), done * 0.8, 40);
+    }
+
+    /** {@code points} with the bends rounded: a turning missile's ticks lie blocks apart, and its trail showed the corners. */
+    private static List<Point> rounded(List<Point> points) {
+        int n = points.size();
+        if (n < 3) return points;
+        List<Point> round = new ArrayList<>(n * 2);
+        for (int i = 0; i + 1 < n; i++) {
+            Point a = points.get(Math.max(i - 1, 0)), b = points.get(i), c = points.get(i + 1), d = points.get(Math.min(i + 2, n - 1));
+            round.add(b);
+            Vec3 way = c.pos.subtract(b.pos).normalize();
+            boolean straight = (a == b || way.dot(b.pos.subtract(a.pos).normalize()) > 0.9995) && (d == c || way.dot(d.pos.subtract(c.pos).normalize()) > 0.9995);
+            if (straight) continue;
+            for (int k = 1; k < BEND; k++) { // Catmull-Rom
+                double t = (double) k / BEND, t2 = t * t, t3 = t2 * t;
+                Vec3 at = a.pos.scale(-0.5 * t3 + t2 - 0.5 * t).add(b.pos.scale(1.5 * t3 - 2.5 * t2 + 1))
+                        .add(c.pos.scale(-1.5 * t3 + 2 * t2 + 0.5 * t)).add(d.pos.scale(0.5 * t3 - 0.5 * t2));
+                round.add(new Point(at, Mth.lerp(t, b.born, c.born), Mth.lerp(t, b.distance, c.distance), k * 2 < BEND ? b.light : c.light));
+            }
+        }
+        round.add(points.get(n - 1));
+        return round;
     }
 
     /**
@@ -169,13 +252,14 @@ public final class SmokeTrailRenderer {
      * bent trail seen along its length turns its sideways from point to point and twisted into a fan of dark spikes: it
      * thins out where it turns that fast. A straight one keeps its sideways at any angle and stays whole.
      */
-    private static void ribbon(VertexConsumer buffer, Matrix4f pose, Vec3 cam, ClientLevel level, Trail trail, List<Point> points, float now) {
+    private static void ribbon(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Kind kind, List<Point> points, double now, boolean burning, float day) {
         int n = points.size();
         if (n < 2) return;
         Vec3[] at = new Vec3[n], side = new Vec3[n]; // side: the unit sideways, null looking right along it
-        float[] age = new float[n], shown = new float[n];
+        float[] age = new float[n], shown = new float[n], half = new float[n];
+        int[] colour = new int[n];
         for (int i = 0; i < n; i++) {
-            age[i] = Math.max(0, now - points.get(i).born);
+            age[i] = (float) Math.max(0, now - points.get(i).born);
             at[i] = rise(points.get(i).pos, age[i]);
         }
         for (int i = 0; i < n; i++) {
@@ -186,20 +270,22 @@ public final class SmokeTrailRenderer {
         }
         for (int i = 0; i < n; i++) {
             double turn = Math.min(together(side, i, i - 1), together(side, i, i + 1));
-            shown[i] = alpha(trail, age[i]) * (float) Mth.clamp((turn - 0.5) / 0.4, 0, 1); // whole up to 25 degrees, gone at 60
+            shown[i] = alpha(kind, age[i]) * (float) Mth.clamp((turn - 0.5) / 0.4, 0, 1); // whole up to 25 degrees, gone at 60
+            double seen = 0.011 * at[i].distanceTo(cam); // a thin one stays a line far off
+            half[i] = 0.5f * (float) Math.max(width(kind, age[i], points.get(i).distance), Math.min(seen, 2.2 * kind.width));
+            int smoke = shade(kind.rgb, points.get(i).light, day);
+            colour[i] = burning && age[i] < 3 ? ImplosionEffects.mix(FLAME, smoke, age[i] / 3) : smoke;
         }
         for (int i = 0; i + 1 < n; i++) {
             if (side[i] == null || side[i + 1] == null) continue;
             Vec3 a = at[i], b = at[i + 1];
-            Vec3 sa = side[i].scale(width(trail, age[i]) * 0.5), sb = side[i + 1].scale(width(trail, age[i + 1]) * 0.5);
-            float uA = (float) (points.get(i).distance / TILE), uB = (float) (points.get(i + 1).distance / TILE);
+            Vec3 sa = side[i].scale(half[i]), sb = side[i + 1].scale(half[i + 1]);
             float alphaA = shown[i], alphaB = shown[i + 1];
             if (alphaA <= 0 && alphaB <= 0) continue;
-            int lightA = LevelRenderer.getLightColor(level, BlockPos.containing(a)), lightB = LevelRenderer.getLightColor(level, BlockPos.containing(b));
-            vertex(buffer, pose, b.add(sb).subtract(cam), trail.argb, alphaB, uB, 0, lightB);
-            vertex(buffer, pose, b.subtract(sb).subtract(cam), trail.argb, alphaB, uB, 1, lightB);
-            vertex(buffer, pose, a.subtract(sa).subtract(cam), trail.argb, alphaA, uA, 1, lightA);
-            vertex(buffer, pose, a.add(sa).subtract(cam), trail.argb, alphaA, uA, 0, lightA);
+            vertex(buffer, pose, b.add(sb).subtract(cam), colour[i + 1], alphaB, 0);
+            vertex(buffer, pose, b.subtract(sb).subtract(cam), colour[i + 1], alphaB, 1);
+            vertex(buffer, pose, a.subtract(sa).subtract(cam), colour[i], alphaA, 1);
+            vertex(buffer, pose, a.add(sa).subtract(cam), colour[i], alphaA, 0);
         }
     }
 
@@ -214,29 +300,26 @@ public final class SmokeTrailRenderer {
         return pos.add(0, age * 0.012, 0);
     }
 
-    /** Thin at the nozzle, billowing out to about two and a half times as wide. */
-    private static float width(Trail trail, float age) {
-        return trail.width * (0.7f + 1.8f * Mth.sqrt(Mth.clamp(age / trail.life, 0, 1)));
+    /** Thin at the nozzle, billowing out to about two and a half times as wide; a thick one swells and narrows a little along its way. */
+    private static float width(Kind kind, float age, double distance) {
+        float t = Mth.clamp(age / kind.life, 0, 1);
+        float billow = 1 + 0.16f * Math.min(1, kind.width) * Mth.sqrt(t) * (float) (Math.sin(distance * 1.3) + Math.sin(distance * 0.57 + 2));
+        return kind.width * (0.7f + 1.8f * Mth.sqrt(t)) * billow;
     }
 
     /** Fades in over the first two ticks (the flame is there), then thins out to nothing. */
-    private static float alpha(Trail trail, float age) {
-        float t = Mth.clamp(age / trail.life, 0, 1);
-        return 0.8f * Mth.clamp(age / 2f, 0.25f, 1) * (1 - t) * (1 - t);
+    private static float alpha(Kind kind, float age) {
+        float t = Mth.clamp(age / kind.life, 0, 1);
+        return 0.95f * Mth.clamp(age / 2f, 0.3f, 1) * (1 - t) * Mth.sqrt(1 - t);
     }
 
-    private static void billboard(VertexConsumer buffer, Matrix4f pose, Vec3 at, Vector3f left, Vector3f up, float size, int rgb) {
-        float lx = left.x() * size, ly = left.y() * size, lz = left.z() * size;
-        float ux = up.x() * size, uy = up.y() * size, uz = up.z() * size;
-        vertex(buffer, pose, at.add(-lx - ux, -ly - uy, -lz - uz), rgb, 0.9f, 0, 1, LightTexture.FULL_BRIGHT);
-        vertex(buffer, pose, at.add(lx - ux, ly - uy, lz - uz), rgb, 0.9f, 1, 1, LightTexture.FULL_BRIGHT);
-        vertex(buffer, pose, at.add(lx + ux, ly + uy, lz + uz), rgb, 0.9f, 1, 0, LightTexture.FULL_BRIGHT);
-        vertex(buffer, pose, at.add(-lx + ux, -ly + uy, -lz + uz), rgb, 0.9f, 0, 0, LightTexture.FULL_BRIGHT);
+    /** The smoke's colour in this light: never quite black, bluish at night. */
+    private static int shade(int rgb, int light, float day) {
+        float sky = LightTexture.sky(light) / 15f * day, lit = Math.max(LightTexture.block(light) / 15f, sky);
+        return ImplosionEffects.mix(0x34363E, rgb, Mth.clamp(lit, 0, 1));
     }
 
-    private static void vertex(VertexConsumer buffer, Matrix4f pose, Vec3 p, int rgb, float alpha, float u, float v, int light) {
-        buffer.vertex(pose, (float) p.x, (float) p.y, (float) p.z)
-                .color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha)
-                .uv(u, v).uv2(light).endVertex();
+    private static void vertex(VertexConsumer buffer, Matrix4f pose, Vec3 p, int rgb, float alpha, float v) {
+        ImplosionEffects.glow(buffer, pose, p.x, p.y, p.z, rgb, alpha, 0.5f, v);
     }
 }

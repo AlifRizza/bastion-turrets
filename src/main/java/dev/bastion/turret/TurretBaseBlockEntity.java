@@ -372,6 +372,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         // A Thunderhead cycle under way picked its strikes by the filter: under a controller's rule they would fall on villagers.
         weaponState.strikesLeft = 0;
         weaponState.volleySpots.clear(); // nor the rest of a Mortar's volley
+        weaponState.swarm = null; // or a Harbinger's: those missiles would hunt by the new rule too
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
@@ -631,6 +632,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
                 pitch = limited;
                 pitchVelocity = 0;
             }
+            if (data.aim().turnSpeed() == 0) yaw = 0; // never turns (Tesla Coil, Harbinger): square on its base, whatever stood there before
         }
         // Overwatch overrides the switch and redstone: a controller can fire a switched-off turret (user 2026-10-21).
         if (data == null || type == null || (!active(level) && !steering())) {
@@ -729,7 +731,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         aimLockTicks = 0;
         ManualAim.Aim aim = manual.point() == null ? null : ManualAim.solve(this, type, stats, manual.point());
         if (aim != null && !type.busy(weaponState)) { // mid-sweep the Laser Scythe turns the barrel, not the controller
-            yaw = Mth.wrapDegrees(aim.yaw());
+            if (stats.data().aim().turnSpeed() > 0) yaw = Mth.wrapDegrees(aim.yaw());
             pitch = aim.pitch();
         }
         boolean armed = hasAmmo(stats) && !type.outOfAmmo(this, weaponState);
@@ -781,7 +783,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
      * crosshair instead (use undoes the last), and the salvo launches at the last lock once every tube is loaded.
      */
     private void tickPerClick(ServerLevel level, StatSheet stats, WeaponType type, @Nullable ManualAim.Aim aim, boolean armed) {
-        int need = Math.min(type.manualLocks(weaponState), ManualControl.MAX_LOCKS);
+        int need = Math.min(type.manualLocks(stats, weaponState), ManualControl.MAX_LOCKS);
         IntArrayList pressed = new IntArrayList(); // the attack presses' creatures, for the shots
         for (int press : manual.takePresses()) { // in arrival order, each with the creature its input named
             if (press == ManualControl.UNLOCK) {

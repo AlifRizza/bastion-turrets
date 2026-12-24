@@ -20,6 +20,9 @@ import dev.bastion.client.ControlHubEffects;
 import dev.bastion.client.HiveEffects;
 import dev.bastion.client.JavelinEffects;
 import dev.bastion.client.FirestormEffects;
+import dev.bastion.client.FractureEffects;
+import dev.bastion.client.OblivionEffects;
+import dev.bastion.client.SwarmEffects;
 import dev.bastion.client.MortarEffects;
 import dev.bastion.client.overwatch.OverwatchArc;
 import dev.bastion.client.DeflectEffects;
@@ -118,6 +121,7 @@ public final class VfxManager {
             FirestormEffects.preload();
         }
         VfxParticle.pruneBudget();
+        OblivionEffects.beforeTurrets();
         ClientTurret.tickAll(mc.level);
         TurretHolograms.tick(mc.level);
         TracerRenderer.tick();
@@ -135,6 +139,9 @@ public final class VfxManager {
         SuperheatEffects.tick(mc.level);
         SearEffects.tick(mc.level);
         MarkEffects.tick(mc.level);
+        FractureEffects.tick(mc.level);
+        OblivionEffects.tick();
+        SwarmEffects.tick();
         RicochetEffects.tick(mc.level);
         ImplosionEffects.tick(mc.level);
         ThunderEffects.tick(mc.level);
@@ -163,6 +170,7 @@ public final class VfxManager {
         SuperheatEffects.renderBursts(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) SearEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         ImplosionEffects.render(poseStack, buffers, camera, partialTick);
+        if (Minecraft.getInstance().level != null) SwarmEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
         RicochetEffects.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
@@ -171,6 +179,8 @@ public final class VfxManager {
         ShrapnelEffects.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) LaserChargeRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) RailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        OblivionEffects.render(poseStack, buffers, camera, partialTick);
+        if (Minecraft.getInstance().level != null) FractureEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) MortarEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) FirestormEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level); // over its trail
         if (Minecraft.getInstance().level != null) RepulsorEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
@@ -218,6 +228,9 @@ public final class VfxManager {
         SuperheatEffects.clear();
         SearEffects.clear();
         MarkEffects.clear();
+        FractureEffects.clear();
+        OblivionEffects.clear();
+        SwarmEffects.clear();
         RicochetEffects.clear();
         ImplosionEffects.clear();
         ThunderEffects.clear();

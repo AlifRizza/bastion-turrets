@@ -540,6 +540,7 @@ public class BroodTests {
         capsule.setPos(at);
         capsule.launch(new Vec3(0, -0.3, 0));
         helper.getLevel().addFreshEntity(capsule);
+        Loaded.await(helper, at);
         return capsule;
     }
 

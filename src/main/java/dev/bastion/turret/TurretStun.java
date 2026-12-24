@@ -29,7 +29,8 @@ import java.util.WeakHashMap;
  * Static Shock (spec 2026-12-13): the stun of the Tesla Coil Mk2's bolts, the Thunderhead's strikes and its Static Field.
  * Bastion's own, not a vanilla MobEffect (no effect icon, milk does not clear it). A stunned entity does not walk (its
  * movement speed is cut to nothing; gravity and knockback still move it), holds no target (so it neither chases nor
- * shoots, and a creeper's fuse falls back) and its own blows land nowhere. Bosses (forge:bosses) are never stunned. A
+ * shoots, and a creeper's fuse falls back) and its own blows land nowhere. Bosses (forge:bosses) are never stunned, only
+ * staggered, by the Oblivion Rail-Cannon ({@link #stagger}). A
  * stun never stacks or lengthens a running one, and once it ends the entity is immune for stunImmunityTicks, so a ring
  * of coils cannot hold a mob forever. Server side; clients only learn who is stunned for how long (StunSync).
  */
@@ -43,6 +44,9 @@ public final class TurretStun {
 
     private static final class Stun {
         int ticks, immune, color;
+        /** Ticks until it can be staggered again, the stagger under way included; frozen: it is staggered, not merely stunned. */
+        int staggerLock;
+        boolean frozen;
     }
 
     private TurretStun() {
@@ -58,6 +62,27 @@ public final class TurretStun {
         if (ticks <= 0 || entity.level().isClientSide || !entity.isAlive() || entity.getType().is(Tags.EntityTypes.BOSSES)) return false;
         Stun stun = STUNS.computeIfAbsent(entity, e -> new Stun());
         if (stun.ticks > 0 || stun.immune > 0) return false;
+        begin(entity, stun, ticks, color);
+        return true;
+    }
+
+    /**
+     * Holds {@code entity} for {@code ticks}, bosses too, then lets no turret stagger it for {@code immuneTicks} (Oblivion
+     * Rail-Cannon; user 2026-12-24). It does not tick at all meanwhile: bosses that attack or fly by their own code stop as
+     * well, and nothing is left on them when the world is saved or closed in the middle of it. A boss bar its owner updates in
+     * its own tick (the Wither's) stands still too and shows the hit only when the stagger ends.
+     */
+    public static boolean stagger(LivingEntity entity, int ticks, int immuneTicks, int color) {
+        if (ticks <= 0 || entity.level().isClientSide || !entity.isAlive() || entity instanceof net.minecraft.world.entity.player.Player) return false;
+        Stun stun = STUNS.computeIfAbsent(entity, e -> new Stun());
+        if (stun.staggerLock > 0) return false;
+        stun.staggerLock = ticks + immuneTicks;
+        stun.frozen = true;
+        begin(entity, stun, Math.max(ticks, stun.ticks), color);
+        return true;
+    }
+
+    private static void begin(LivingEntity entity, Stun stun, int ticks, int color) {
         stun.ticks = ticks;
         stun.color = color;
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -67,7 +92,6 @@ public final class TurretStun {
         entity.setDeltaMovement(0, entity.getDeltaMovement().y, 0);
         hold(entity);
         sync(entity, ticks, color);
-        return true;
     }
 
     public static boolean isStunned(LivingEntity entity) {
@@ -101,7 +125,16 @@ public final class TurretStun {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         // Every living entity every tick: skip the lookup while no one is stunned.
-        if (!STUNS.isEmpty() && !event.getEntity().level().isClientSide && isStunned(event.getEntity())) hold(event.getEntity());
+        if (STUNS.isEmpty() || event.getEntity().level().isClientSide) return;
+        LivingEntity entity = event.getEntity();
+        Stun stun = STUNS.get(entity);
+        if (stun == null || stun.ticks <= 0) return;
+        hold(entity);
+        if (stun.frozen && entity.isAlive()) {
+            event.setCanceled(true);
+            if (entity.invulnerableTime > 0) entity.invulnerableTime--; // what its own tick counts down: blows still land on it
+            if (entity.hurtTime > 0) entity.hurtTime--;
+        }
     }
 
     /** A stunned entity's own blows (it is the direct attacker) land nowhere. */
@@ -128,11 +161,13 @@ public final class TurretStun {
                 if (--stun.ticks == 0) {
                     release(entity); // no "free again" packet: clients count the stun down themselves (StunEffects)
                     stun.immune = BastionConfig.STUN_IMMUNITY_TICKS.get();
-                    if (stun.immune <= 0) it.remove();
+                    stun.frozen = false;
                 }
-            } else if (--stun.immune <= 0) {
-                it.remove();
+            } else if (stun.immune > 0) {
+                stun.immune--;
             }
+            if (stun.staggerLock > 0) stun.staggerLock--;
+            if (stun.ticks <= 0 && stun.immune <= 0 && stun.staggerLock <= 0) it.remove();
         }
     }
 

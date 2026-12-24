@@ -80,8 +80,15 @@ public final class Hitscan {
     public static Trace trace(Level level, Vec3 from, Vec3 direction, double range, Predicate<Entity> canHit, int pierce) {
         Vec3 to = from.add(direction.scale(range));
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
-        Vec3 blockEnd = block.getLocation();
+        List<Hit> hits = along(level, from, block.getLocation(), canHit);
+        List<EntityHitResult> taken = List.copyOf(hits.size() > pierce + 1 ? hits.subList(0, pierce + 1) : hits);
+        // Out of pierce budget: the ray stops in the last target; otherwise it flies on to the block or max range.
+        HitResult end = taken.size() == pierce + 1 ? taken.get(pierce) : block;
+        return new Trace(taken, end);
+    }
 
+    /** Everything {@code canHit} the straight line meets, nearest first, whatever blocks are in the way (the caller looked for those). */
+    static List<Hit> along(Level level, Vec3 from, Vec3 blockEnd, Predicate<Entity> canHit) {
         List<Hit> hits = new ArrayList<>();
         for (Entity entity : level.getEntities((Entity) null, new AABB(from, blockEnd).inflate(1), throughParts(canHit))) {
             AABB box = entity.getBoundingBox().inflate(0.1);
@@ -96,10 +103,7 @@ public final class Hitscan {
             Set<Entity> seen = new HashSet<>();
             hits.removeIf(h -> !seen.add(h.getEntity()));
         }
-        List<EntityHitResult> taken = List.copyOf(hits.size() > pierce + 1 ? hits.subList(0, pierce + 1) : hits);
-        // Out of pierce budget: the ray stops in the last target; otherwise it flies on to the block or max range.
-        HitResult end = taken.size() == pierce + 1 ? taken.get(pierce) : block;
-        return new Trace(taken, end);
+        return hits;
     }
 
     /** First block or entity on the ray; a MISS result still carries the end point for the tracer. */

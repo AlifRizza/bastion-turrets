@@ -2,6 +2,7 @@ package dev.bastion.weapon.types;
 
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.damage.BastionExplosion;
+import dev.bastion.turret.Fracture;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.weapon.Bullets;
 import dev.bastion.weapon.FireContext;
@@ -10,6 +11,7 @@ import dev.bastion.weapon.Hitscan;
 import dev.bastion.weapon.LeadSolver;
 import dev.bastion.weapon.StatSheet;
 import dev.bastion.weapon.WeaponData;
+import dev.bastion.weapon.WeaponModuleItem;
 import dev.bastion.weapon.WeaponState;
 import dev.bastion.weapon.WeaponType;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,9 +43,10 @@ public class RailgunWeapon extends WeaponType {
         return Math.round(stats.data().param("charge_ticks"));
     }
 
+    /** Slugs are dear: nothing below the max health set in the turret's GUI is worth one (the slug flies past them, the Rail-Cannon's line hits them all the same). */
     @Override
     public boolean canTarget(Entity entity, TurretBaseBlockEntity turret) {
-        return outsideMinRange(entity, turret);
+        return outsideMinRange(entity, turret) && (!(entity instanceof LivingEntity living) || living.getMaxHealth() >= turret.filter().minHealth);
     }
 
     /** Boss first: the highest max health in range; the GUI priority only breaks ties. */
@@ -68,25 +71,56 @@ public class RailgunWeapon extends WeaponType {
         if (!context.turret().useEnergy(cost(context.turret()))) return;
         StatSheet stats = context.stats();
         WeaponData data = stats.data();
-        Predicate<Entity> valid = Bullets.validTargets(context, this);
+        Predicate<Entity> around = ClusterBatteryWeapon.rule(context.turret());
+        // By itself its slug flies past those under the least max health, on to the one it is for; a controller hits whatever they shoot at.
+        Predicate<Entity> valid = context.manualPoint() == null ? Bullets.validTargets(context, this) : around;
         DamageSource rail = BastionDamageTypes.of(context.level(), BastionDamageTypes.TURRET_RAIL);
-        float radius = data.param("shock_radius"), knockback = data.param("shock_knockback"), bossMultiplier = data.param("boss_multiplier");
+        float radius = data.param("shock_radius"), knockback = data.param("shock_knockback"), fracture = data.params().getOrDefault("fracture_bonus", 0f);
+        int fractureTicks = Math.round(data.params().getOrDefault("fracture_ticks", 0f));
         Bullets.fire(context, this, 0, List.of(context.direction()), data.param("slug_speed"), stats.pierce(), valid, new Bullets.Hit() {
             @Override
             public void hit(Bullets.Bullet bullet, EntityHitResult hit) {
                 Entity target = hit.getEntity();
-                Hitscan.damage(bullet, hit, rail, stats.damage() * (target.getType().is(Tags.EntityTypes.BOSSES) ? bossMultiplier : 1));
-                BastionExplosion.detonate(context.level(), hit.getLocation(), radius, 0, knockback, valid, null);
+                boolean hurt = Hitscan.damage(bullet, hit, rail, stats.damage() * multiplier(target, data));
+                if (hurt && fracture > 0 && target instanceof LivingEntity living) Fracture.apply(living, fracture, fractureTicks);
+                BastionExplosion.detonate(context.level(), hit.getLocation(), radius, 0, knockback, around, null);
             }
 
             @Override
             public void blocked(Bullets.Bullet bullet, Vec3 at) {
-                BastionExplosion.detonate(context.level(), at, radius, 0, knockback, valid, null);
+                BastionExplosion.detonate(context.level(), at, radius, 0, knockback, around, null);
             }
         });
     }
 
-    private static int cost(TurretBaseBlockEntity turret) {
+    /** Bosses, and with giant_health (Mk2, Mk3) everything with more max health than that. */
+    public static boolean giant(Entity target, WeaponData data) {
+        if (target.getType().is(Tags.EntityTypes.BOSSES)) return true;
+        float health = data.params().getOrDefault("giant_health", 0f);
+        return health > 0 && target instanceof LivingEntity living && living.getMaxHealth() > health;
+    }
+
+    static float multiplier(Entity target, WeaponData data) {
+        return giant(target, data) ? multiplier(target instanceof LivingEntity living ? living.getMaxHealth() : 0, data) : 1;
+    }
+
+    /** A giant's multiplier: boss_multiplier, for the Rail-Cannon growing by multiplier_step for every multiplier_per_health of max health over giant_health. */
+    public static float multiplier(float maxHealth, WeaponData data) {
+        float base = data.param("boss_multiplier"), step = data.params().getOrDefault("multiplier_step", 0f), per = data.params().getOrDefault("multiplier_per_health", 0f);
+        if (step <= 0 || per <= 0) return base;
+        float grown = base + step * Math.max(0, maxHealth - data.params().getOrDefault("giant_health", 0f)) / per;
+        return Math.max(base, Math.min(grown, data.params().getOrDefault("max_multiplier", Float.MAX_VALUE)));
+    }
+
+    /** Charge in seconds, FE a shot, the giants' multiplier, Fractured in percent and seconds, the max health of a giant. */
+    @Override
+    public Object[] abilityArgs(WeaponData data) {
+        return new Object[]{WeaponModuleItem.fmt(data.param("charge_ticks") / 20), String.format(java.util.Locale.ROOT, "%,d", Math.round(data.param("energy_per_shot"))),
+                WeaponModuleItem.fmt(data.param("boss_multiplier")), WeaponModuleItem.fmt(100 * data.params().getOrDefault("fracture_bonus", 0f)),
+                WeaponModuleItem.fmt(data.params().getOrDefault("fracture_ticks", 0f) / 20), WeaponModuleItem.fmt(data.params().getOrDefault("giant_health", 0f))};
+    }
+
+    static int cost(TurretBaseBlockEntity turret) {
         WeaponData data = turret.inventory().weaponData();
         return data == null ? Integer.MAX_VALUE : Math.round(data.param("energy_per_shot"));
     }

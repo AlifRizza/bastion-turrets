@@ -163,7 +163,7 @@ public final class MarkEffects {
         return at.add(left.x() * x + up.x() * y, left.y() * x + up.y() * y, left.z() * x + up.z() * y);
     }
 
-    static void card(VertexConsumer buffer, Matrix4f pose, Vec3 at, Vector3f left, Vector3f up, float size, int rgb, float alpha) {
+    public static void card(VertexConsumer buffer, Matrix4f pose, Vec3 at, Vector3f left, Vector3f up, float size, int rgb, float alpha) {
         for (int i = 0; i < 4; i++) {
             float l = i == 0 || i == 3 ? -size : size, u = i < 2 ? -size : size;
             Vec3 p = on(at, l, u, left, up);

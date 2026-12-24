@@ -53,6 +53,14 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     public static final WeaponFx ROCKET_LAUNCHER = new WeaponFx(VfxPresets.ROCKET_LAUNCH, v -> {}, v -> {},
             0, 1f, 70f, false, false, BastionSounds.ROCKET_LAUNCH, BastionSounds.ROCKET_LAUNCH_TAIL);
 
+    /** The line itself comes as a RailBeamEvent (OblivionEffects); the heaviest kick of all. */
+    public static final WeaponFx OBLIVION = new WeaponFx(v -> {}, v -> {}, v -> {},
+            0, 1f, 170f, false, false, BastionSounds.OBLIVION_FIRE, BastionSounds.OBLIVION_FIRE_TAIL);
+
+    /** Forty-eight missiles, one event: each flashes as it leaves its cell (SwarmEffects). */
+    public static final WeaponFx HARBINGER = new WeaponFx(v -> {}, v -> {}, v -> {},
+            0, 1f, 0f, false, false, BastionSounds.HARBINGER_LAUNCH, BastionSounds.HARBINGER_LAUNCH_TAIL);
+
     /** Four rockets at once, one event (ClusterEffects). */
     public static final WeaponFx CLUSTER_BATTERY = new WeaponFx(VfxPresets.CLUSTER_LAUNCH, v -> {}, v -> {},
             0, 1f, 25f, false, false, BastionSounds.CLUSTER_FIRE, BastionSounds.CLUSTER_TAIL);
@@ -149,7 +157,7 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("reaper"), REAPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
             Map.entry(Bastion.id("cluster_battery"), CLUSTER_BATTERY), Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA), Map.entry(Bastion.id("thunderhead"), THUNDERHEAD),
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
-            Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR), Map.entry(Bastion.id("firestorm"), FIRESTORM),
+            Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("oblivion"), OBLIVION), Map.entry(Bastion.id("harbinger"), HARBINGER), Map.entry(Bastion.id("mortar"), MORTAR), Map.entry(Bastion.id("firestorm"), FIRESTORM),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),
             Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER), Map.entry(Bastion.id("hyperion_array"), HYPERION_ARRAY),
             Map.entry(Bastion.id("plasma_cannon"), PLASMA_CANNON), Map.entry(Bastion.id("supernova_cannon"), SUPERNOVA_CANNON), Map.entry(Bastion.id("cobblestone"), COBBLESTONE),

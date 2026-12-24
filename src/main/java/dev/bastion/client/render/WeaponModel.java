@@ -25,13 +25,19 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
     /** Railgun coil bands along the channel, breech 0 to muzzle 1 (design_weapons.py RG_COILS). */
     private static final float[] RAIL_COILS = {0.128f, 0.299f, 0.470f, 0.642f, 0.813f};
     static final String[] TRACKED = {"muzzle_0", "muzzle_1", "muzzle_2", "muzzle_3", "muzzle_4", "muzzle_5", "muzzle_6", "muzzle_7",
-            "muzzle_8", "muzzle_9", "muzzle_10", "muzzle_11", "eject_0", "eject_1", "eject_2", "sensor"};
+            "muzzle_8", "muzzle_9", "muzzle_10", "muzzle_11", "muzzle_12", "muzzle_13", "muzzle_14", "muzzle_15", "eject_0", "eject_1", "eject_2", "sensor"};
     /** How far the Javelin's blast doors swing up about their outer hinges, radians. */
     private static final float DOOR_OPEN = 115 * Mth.DEG_TO_RAD;
     /** How far the Reaper's steering vanes swing out from its barrel, radians. */
     private static final float VANE_OPEN = 34 * Mth.DEG_TO_RAD;
     /** How far the flaps on the Firestorm's smokestacks swing up, radians. */
     private static final float FLAP_OPEN = 68 * Mth.DEG_TO_RAD;
+
+    /** How far the Oblivion Rail-Cannon's claws swing out from its mouth, and the Harbinger's lids from their cells, radians. */
+    private static final float CLAW_OPEN = 13 * Mth.DEG_TO_RAD, LID_OPEN = 100 * Mth.DEG_TO_RAD;
+    /** The Harbinger's lids in the order they open, tower first. */
+    private static final String[] LIDS = {"lid_t0", "lid_t3", "lid_t1", "lid_t2", "lid_0_1", "lid_2_1", "lid_1_1", "lid_3_1", "lid_0_0", "lid_2_0", "lid_1_0", "lid_3_0"};
+    private static final String[] CELLS = {"t", "0", "2", "1", "3"};
 
     private static WeaponModuleItem item(GeoAnimatable animatable) {
         return animatable instanceof WeaponAnimatable weapon ? weapon.item() : (WeaponModuleItem) animatable;
@@ -119,8 +125,8 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         // first spin, so the deploy clip's twist still plays on a fresh Machine Gun.
         if (spinRad != 0) getBone("barrel_cluster").ifPresent(bone -> bone.setRotZ(spinRad));
         // Missile Launcher: a missile shows in each loaded tube (server-synced; always full in hand).
-        int missiles = animatable instanceof WeaponAnimatable weapon ? weapon.missiles : MissileLauncherWeapon.ALL_TUBES;
-        for (int i = 0; i < MissileLauncherWeapon.TUBES; i++) {
+        int missiles = animatable instanceof WeaponAnimatable weapon ? weapon.missiles : -1;
+        for (int i = 0; i < MissileLauncherWeapon.MAX_TUBES; i++) {
             boolean loaded = (missiles & 1 << i) != 0;
             getBone("missile_" + i).ifPresent(bone -> bone.setHidden(!loaded));
         }
@@ -135,6 +141,21 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         float flap = vane * vane * (3 - 2 * vane) * FLAP_OPEN; // Cataclysm Firestorm: the same, for its smokestacks
         getBone("flap_l").ifPresent(bone -> bone.setRotZ(flap));
         getBone("flap_r").ifPresent(bone -> bone.setRotZ(-flap));
+        float claw = vane * vane * (3 - 2 * vane) * CLAW_OPEN; // Oblivion Rail-Cannon: up, down, left, right of its mouth
+        getBone("claw_0").ifPresent(bone -> bone.setRotX(claw));
+        getBone("claw_1").ifPresent(bone -> bone.setRotX(-claw));
+        getBone("claw_2").ifPresent(bone -> bone.setRotY(-claw));
+        getBone("claw_3").ifPresent(bone -> bone.setRotY(claw));
+        getBone("capacitor").ifPresent(bone -> bone.setRotZ(focus));
+        for (int i = 0; i < LIDS.length; i++) { // Harbinger: row after row; the tower's two front ones fold the other way
+            float t = Mth.clamp(vane * 1.7f - 0.7f * i / (LIDS.length - 1), 0, 1), lid = t * t * (3 - 2 * t) * LID_OPEN * (i == 0 || i == 2 ? 1 : -1);
+            getBone(LIDS[i]).ifPresent(bone -> bone.setRotX(lid));
+        }
+        int launched = animatable instanceof WeaponAnimatable weapon ? weapon.cellsEmpty : 0;
+        for (int i = 0; i < CELLS.length; i++) {
+            boolean empty = i < launched;
+            getBone("missiles_" + CELLS[i]).ifPresent(bone -> bone.setHidden(empty));
+        }
         getBone("vane_0").ifPresent(bone -> bone.setRotX(-open));
         getBone("vane_1").ifPresent(bone -> bone.setRotX(open));
         getBone("vane_2").ifPresent(bone -> bone.setRotY(-open));
@@ -159,8 +180,9 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         }
         // Railgun: while it charges, each coil band stays dark until the light reaches it (always lit in hand).
         float coilFill = animatable instanceof WeaponAnimatable weapon ? weapon.coilFill : -1;
-        for (int i = 0; i < RAIL_COILS.length; i++) {
-            boolean dark = coilFill >= 0 && coilFill < RAIL_COILS[i];
+        boolean six = name(animatable).equals("oblivion_turret"); // its rings stand evenly
+        for (int i = 0; i < (six ? 6 : RAIL_COILS.length); i++) {
+            boolean dark = coilFill >= 0 && coilFill < (six ? (i + 0.5f) / 6 : RAIL_COILS[i]);
             getBone("glow_coil_" + i).ifPresent(bone -> bone.setHidden(dark));
         }
         // Rocket Launcher: each tube shows its own rocket, slid back into the pod while it reloads (always full in hand).

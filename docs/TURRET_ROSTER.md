@@ -1,4 +1,4 @@
-# Daftar turret (2026-12-24, 0.6.6)
+# Daftar turret (2026-12-24, 0.6.7)
 
 Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata singkat + Mk, Mk3 = [codename] [tipe], tanpa kata "Turret"; sama di en_us dan id_id. ID item tidak berubah; di 0.6.x tooltip menulis "Formerly: <nama lama>".
 
@@ -21,10 +21,10 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 15 | Ion Projector | Ion Rifle Turret | `ion_rifle_turret` | 1x1 | bolt ion 8 dmg tiap 0,8 dtk, 32 blok, pakai FE | medan ion: target lain dalam 3 blok kena 5 dmg (tembus tembok) |
 | 16 | Plasma Repeater Mk1 | Plasma Repeater Turret | `plasma_repeater_turret` | 1x1 | bola plasma beruntun 5 dmg, 4 per dtk, 24 blok | splash 3 dmg radius 1,2; panas; Superheated maks 5 stack: tiap stack armor −8% dan semua damage ke target +5%, hilang 5 dtk setelah hit terakhir |
 | 17 | Hellfire Mortar Mk1 | Mortar Turret | `mortar_turret` | Large 2x2 | peluru melengkung tinggi 20 dmg radius 1,5, tiap 3 dtk, 40 blok, hanya target darat, tanpa lead | api bundar radius 2 selama 5 dtk yang membakar siapa pun di dalamnya (3 dmg/dtk, 3 dtk) |
-| 18 | Railgun | Railgun Turret | `railgun_turret` | Large 2x2 | charge 3 dtk, slug 60 dmg, 80 blok, pakai Rail Slug + FE, selalu memilih target terbesar | abaikan armor, ×2 ke boss, gelombang kejut melempar target dalam 4 blok |
+| 18 | Railgun Mk1 | Railgun Turret | `railgun_turret` | Large 2x2 | charge 3 dtk, slug 60 dmg, 80 blok, pakai Rail Slug + FE, selalu memilih target terbesar | abaikan armor, ×2 ke boss, gelombang kejut melempar target dalam 4 blok |
 | 19 | Tesla Coil Mk1 | Tesla Coil Turret | `tesla_turret` | Large 2x2 | charge 0,6 dtk, 5 petir 10 dmg ke target acak dalam 16 blok (maks 2 per target), tidak berputar, pakai FE | – |
 | 20 | Plasma Cannon Mk1 | Plasma Cannon Turret | `plasma_cannon_turret` | Large 2x2 | charge 1 dtk, bola plasma lambat 18 dmg, tiap 2,5 dtk, 40 blok (min 4) | di titik kena medannya runtuh: semua target sah dalam 4 blok disedot jadi satu selama 0,4 dtk, lalu ledakan 14 dmg radius 4 (7 di tepi); Ionized Searing: 3 dmg/dtk menembus armor 3 dtk, gerak −30%; boss tidak ditarik |
-| 21 | Hydra Missile Pod | Missile Launcher Turret | `missile_launcher_turret` | Large 2x2 | 12 rudal pelacak dari 2 pod, 7 dmg + splash 6 radius 2,2, 48 blok; mode tunggal atau salvo 12 yang dibagi ke semua target | homing; knockback |
+| 21 | Hydra Missile Pod Mk1 | Missile Launcher Turret | `missile_launcher_turret` | Large 2x2 | 12 rudal pelacak dari 2 pod, 7 dmg + splash 6 radius 2,2, 48 blok; mode tunggal atau salvo 12 yang dibagi ke semua target | homing; knockback |
 | 22 | Repulsor Dome *(Mk3 Repulsor)* | – | `repulsor_dome_turret` | Large 2x2 | kubah dorong ke segala arah, 9 blok, tanpa damage, pakai FE, maks 64 target | knockback 6 blok di tepi, makin dekat makin kuat; tembus tembok; memantulkan proyektil musuh dalam 9 blok (8 muatan, 8 per dtk, 200 FE) |
 | 23 | Vulcan Autocannon *(Mk3 Gatling)* | Autocannon Turret | `autocannon_turret` | Large 2x2 | 3 laras putar berat, 8 dmg, 8,5 per dtk, 32 blok | Slowness II; panas |
 | 24 | Hellstorm Flak Cannon *(Mk3 Scattergun)* | Flak Cannon Turret | `flak_cannon_turret` | Large 2x2 | 12 pelet 5 dmg, tiap 1,5 dtk, 20 blok | tiap pelet meledak kecil 6 dmg radius 1,5 (hanya target sah) |
@@ -53,17 +53,21 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 47 | Reaper Marksman *(Mk3 Longshot)* | – | `reaper_turret` | Large 2x2 | satu peluru 40 dmg, 80 blok, tiap 3 dtk, berbelok ke target paling sehat dalam 12 blok: 55 lalu 70 dmg (Penetrator: +1 target per tingkat, 70 dmg) | abaikan 50% armor dan Hunter's Mark di tiap target; target sendirian kena sekali |
 | 48 | Hellfire Mortar Mk2 | – | `mortar_turret_mk2` | Large 2x2 | salvo 3 peluru melengkung tinggi, 28 dmg radius 2 masing-masing, tiap 3 dtk, 40 blok; tiap peluru ke mob lain di kerumunan | api bundar radius 3 selama 7 dtk yang membakar siapa pun di dalamnya (4 dmg/dtk); api bertumpuk tidak menambah damage |
 | 49 | Cataclysm Firestorm *(Mk3 Hellfire Mortar)* | – | `firestorm_turret` | Fortress 3x3 | charge 1 dtk, satu peluru raksasa ke kerumunan terpadat, 50 dmg radius 5 (25 di tepi), tiap 10 dtk, 56 blok (min 8), 4 Mortar Shell | tornado api 6 dtk yang berjalan dari mob ke mob: 8 dmg tiap 0,5 dtk dalam 2,5 blok (mob kebal api juga), mob ringan terlempar sampai 7 blok, yang berat terhuyung, golem dan boss tetap di tempat; jejak apinya hanya membakar target sah |
+| 50 | Railgun Mk2 | – | `railgun_turret_mk2` | Large 2x2 | seperti Railgun Mk1: charge 2,4 dtk, 85 dmg, 100 blok, tiap 4,4 dtk, 1 Rail Slug + 10.000 FE | abaikan armor, ×2,2 ke giant (boss atau max HP di atas 150); Fractured: yang selamat menerima +20% damage dari semua serangan, juga pemain, selama 6 dtk |
+| 51 | Oblivion Rail-Cannon *(Mk3 Railgun)* | – | `oblivion_turret` | Fortress 3x3 | charge 6 dtk, garis instan 120 dmg menembus semua target dan sampai 8 blok tembok, 120 blok (min 7), tiap 6,5 dtk, 4 Rail Slug + 30.000 FE; giant dibidik juga dari balik tembok | abaikan armor; giant ×2,5 + 0,1 tiap 400 max HP (maks ×10); ×2 di bawah 25% darah; musuh lain dalam 6 blok dari target kena 50% base damage; menghapus buff dan absorption; giant berhenti 2,5 dtk (lalu kebal 8 dtk); Fractured 12 dtk; gelombang kejut 6 blok |
+| 52 | Hydra Missile Pod Mk2 | – | `missile_launcher_turret_mk2` | Large 2x2 | seperti Hydra Missile Pod Mk1: 16 rudal pelacak, 10 dmg + splash 8 radius 2,8, 56 blok, satu tabung terisi tiap 1,1 dtk | homing; rudal yang targetnya mati mencari target baru dalam 16 blok |
+| 53 | Harbinger Swarm Array *(Mk3 Hydra Missile Pod)* | – | `harbinger_turret` | Fortress 3x3 | 48 misil mikro tiap 12 dtk, 8 dmg + splash 6 radius 2,2, 64 blok (min 6), darat dan udara, 16 Missiles; sampai 24 target, masing-masing 2; satu target mendapat semuanya | menaranya diam, tidak pernah berputar; misil meliuk lewat atas tembok; kalau ada giant, minimal separuhnya ke dia; targetnya mati: berbalik ke yang terdekat dalam 24 blok; butuh 5 blok kosong di atasnya |
 
 Angka = nilai bawaan JSON (`data/bastion/turret_weapons/*.json`); server bisa mengubahnya lewat `config/bastion-turrets.toml`.
 
-## Jumlah per base (49)
+## Jumlah per base (53)
 
 | Base | Jumlah | Turret |
 |---|---|---|
 | Makeshift | 4 | #1–4 |
 | 1x1 | 19 | #5–16, #29, #31, #33, #39, #41, #45, #46 |
-| Large 2x2 | 19 | #17–25, #30, #32, #34, #35, #37, #40, #42, #43, #47, #48 |
-| Fortress 3x3 | 7 | #26–28, #36, #38, #44, #49 |
+| Large 2x2 | 21 | #17–25, #30, #32, #34, #35, #37, #40, #42, #43, #47, #48, #50, #52 |
+| Fortress 3x3 | 9 | #26–28, #36, #38, #44, #49, #51, #53 |
 
 ## Jalur upgrade (Mk1 → Mk2 → Mk3)
 
@@ -82,5 +86,7 @@ Mk2 dibuat di Module Workstation dari Mk1; Mk3 dirakit di Part Assembler dari Mk
 | Plasma Repeater Mk1 (#16) | Plasma Repeater Mk2 (#41) | Hyperion Plasma Array (#42, Large) |
 | Plasma Cannon Mk1 (#20, Large) | Plasma Cannon Mk2 (#43, Large) | Supernova Cannon (#44, Fortress) |
 | Repulsor Mk1 (#14) | Repulsor Mk2 (#45) | Repulsor Dome (#22, Large) |
+| Railgun Mk1 (#18, Large) | Railgun Mk2 (#50, Large) | Oblivion Rail-Cannon (#51, Fortress) |
+| Hydra Missile Pod Mk1 (#21, Large) | Hydra Missile Pod Mk2 (#52, Large) | Harbinger Swarm Array (#53, Fortress) |
 | Hellfire Mortar Mk1 (#17, Large) | Hellfire Mortar Mk2 (#48, Large) | Cataclysm Firestorm (#49, Fortress) |
 | Tesla Coil Mk1 (#19, Large) | Tesla Coil Mk2 (#37, Large) | Thunderhead Obelisk (#38, Fortress) |

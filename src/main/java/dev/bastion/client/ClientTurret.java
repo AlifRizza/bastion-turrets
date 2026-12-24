@@ -17,10 +17,13 @@ import dev.bastion.weapon.WeaponData;
 import dev.bastion.weapon.WeaponModuleItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,8 +53,8 @@ public final class ClientTurret {
     private boolean seen;
     boolean removed;
     /** World positions captured during the last weapon render; null until first drawn. */
-    /** World positions of muzzle_0..11 (Missile Launcher tubes; other weapons use up to four). */
-    public final Vec3[] muzzles = new Vec3[12];
+    /** World positions of muzzle_0..15 (Missile Launcher tubes; other weapons use up to four). */
+    public final Vec3[] muzzles = new Vec3[16];
     @Nullable
     public Vec3 eject, sensor;
     /** World positions of eject_0..2 (the Skyguard's three pods' casing ports; eject is eject_0). */
@@ -267,20 +270,47 @@ public final class ClientTurret {
                     : BastionWeaponTypes.LASER_SCYTHE.getId().equals(type) ? BastionSounds.LASER_SCYTHE_CHARGE
                     : BastionWeaponTypes.LASER_RIFLE.getId().equals(type) ? BastionSounds.LASER_CHARGE
                     : BastionWeaponTypes.RAILGUN.getId().equals(type) ? BastionSounds.RAILGUN_CHARGE
+                    : BastionWeaponTypes.OBLIVION.getId().equals(type) ? BastionSounds.OBLIVION_CHARGE
+                    : BastionWeaponTypes.HARBINGER.getId().equals(type) ? BastionSounds.HARBINGER_OPEN
                     : BastionWeaponTypes.REPULSOR.getId().equals(type) ? BastionSounds.REPULSOR_CHARGE
                     : BastionWeaponTypes.REPULSOR_DOME.getId().equals(type) ? BastionSounds.DOME_CHARGE
                     : BastionWeaponTypes.PLASMA_CANNON.getId().equals(type) ? BastionSounds.PLASMA_CANNON_CHARGE
                     : BastionWeaponTypes.FIRESTORM.getId().equals(type) ? BastionSounds.FIRESTORM_CHARGE
                     : BastionWeaponTypes.SUPERNOVA_CANNON.getId().equals(type) ? BastionSounds.SUPERNOVA_CHARGE : BastionSounds.SNIPER_CHARGE;
-            // The Longshot's, the laser charges and the Supernova's are cut to a default charge (30, Laser Rifle 50, the others 40 ticks): another charge_ticks
+            boolean rail = sound == BastionSounds.OBLIVION_CHARGE || sound == BastionSounds.RAILGUN_CHARGE;
+            // The Longshot's, the rails', the laser charges and the Supernova's are cut to a default charge (30, Rail-Cannon 120, Railgun 60, Laser Rifle 50, the others 40 ticks): another charge_ticks
             // (config) plays them faster or slower so they still end on the shot.
-            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.SNIPER_CHARGE ? 30 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
+            float made = sound == BastionSounds.OBLIVION_CHARGE ? 120 : sound == BastionSounds.RAILGUN_CHARGE ? 60 : sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.SNIPER_CHARGE ? 30 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
             float speed = made > 0 && data != null ? Mth.clamp(made / Math.max(1f, data.params().getOrDefault("charge_ticks", made)), 0.5f, 2f) : 1f;
-            level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
+            if (rail) Minecraft.getInstance().getSoundManager().play(new WindUp(level, at, sound.get(), sound == BastionSounds.OBLIVION_CHARGE ? 1.6f : 1f, speed));
+            else level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
         } else if (state != TurretState.CHARGING) {
             chargeStart = -1;
         }
         lastState = state;
+    }
+
+    /** A rail gun's long wind-up: it dies away when the charge ends, with the shot or without one. */
+    private final class WindUp extends AbstractTickableSoundInstance {
+        private final ClientLevel level;
+        private int fading;
+
+        WindUp(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+            super(sound, SoundSource.HOSTILE, RandomSource.create());
+            this.level = level;
+            this.volume = volume;
+            this.pitch = pitch;
+            this.x = at.x;
+            this.y = at.y;
+            this.z = at.z;
+        }
+
+        @Override
+        public void tick() {
+            if (fading == 0 && lastState == TurretState.CHARGING && level.getBlockEntity(pos) instanceof TurretBaseBlockEntity) return;
+            volume *= 0.55f;
+            if (++fading > 6) stop();
+        }
     }
 
     /** Per-tick looks of weapons that live between shots: Tesla and Railgun arcs while charging, the Flamethrower's pilot light. */
@@ -332,6 +362,28 @@ public final class ClientTurret {
                 if (ejects[i] == null || level.random.nextFloat() > (weapon.vanes > 0.3f ? 0.7f : 0)) continue;
                 VfxManager.play(VfxPresets.FIRESTORM_STACK, ejects[i], new Vec3(0, 1, 0), VfxParams.of().color(color).seed(level.random.nextLong()));
             }
+        } else if (data.type().equals(BastionWeaponTypes.OBLIVION.getId())) {
+            // The capacitor drum winds up through the whole charge, the rings light up breech to muzzle, the claws open; then it all runs down.
+            int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
+            float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : -1;
+            weapon.chargeColor = color & 0xFFFFFF;
+            weapon.coilFill = progress < 0 ? -1 : Math.min(1, progress / RailRenderer.FILL);
+            weapon.chargeGlow = progress < 0 ? Math.max(0, weapon.chargeGlow - 0.05f) : Math.min(1, 0.3f + progress);
+            weapon.prevVanes = weapon.vanes;
+            weapon.vanes = progress < 0 ? Math.max(0, weapon.vanes - 0.05f) : Math.max(weapon.vanes, Math.min(1, progress * 1.5f));
+            weapon.prevFocusAngle = weapon.focusAngle;
+            weapon.focusSpeed += ((progress < 0 ? 0.015f : 0.06f + 0.8f * progress * progress) - weapon.focusSpeed) * (progress < 0 ? 0.05f : 0.2f);
+            weapon.focusAngle += weapon.focusSpeed;
+            if (progress >= 0) OblivionEffects.charging(level, this, turret, progress, color);
+        } else if (data.type().equals(BastionWeaponTypes.HARBINGER.getId())) {
+            // The lids swing open before a volley and stay so while it leaves; the cells empty tower first and are full again once the lids are shut.
+            long since = level.getGameTime() - lastShotTick;
+            int launch = Math.round(data.params().getOrDefault("launch_ticks", 24f));
+            boolean leaving = lastShotTick > 0 && since >= 0 && since < launch + 12;
+            weapon.prevVanes = weapon.vanes;
+            weapon.vanes = state == TurretState.CHARGING ? Math.min(1, weapon.vanes + 0.085f) : leaving ? Math.min(1, weapon.vanes + 0.25f) : Math.max(0, weapon.vanes - 0.04f);
+            if (leaving) weapon.cellsEmpty = (int) Math.min(5, 1 + 5 * since / launch);
+            else if (weapon.vanes <= 0) weapon.cellsEmpty = 0;
         } else if (data.type().equals(BastionWeaponTypes.RAILGUN.getId())) {
             // The glow turns violet as it charges and the coil bands light up breech to muzzle; it fades after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));

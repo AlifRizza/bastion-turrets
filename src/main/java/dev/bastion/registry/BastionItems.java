@@ -119,6 +119,9 @@ public final class BastionItems {
     // Big modules: Large Turret Base only.
     public static final RegistryObject<WeaponModuleItem> MISSILE_LAUNCHER_TURRET = REGISTER.register("missile_launcher_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("missile_launcher"), true));
+    /** Hydra Missile Pod Mk2 (0.6.7): sixteen stronger missiles that look farther for a new target. Same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> MISSILE_LAUNCHER_TURRET_MK2 = REGISTER.register("missile_launcher_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("missile_launcher_mk2"), BaseKind.LARGE, "missile_launcher_turret"));
     /** Runs on Forge Energy fed into the base, no ammo. */
     public static final RegistryObject<WeaponModuleItem> TESLA_TURRET = REGISTER.register("tesla_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("tesla"), true));
@@ -131,12 +134,21 @@ public final class BastionItems {
     /** Anti-boss gun: a Rail Slug and FE per shot. */
     public static final RegistryObject<WeaponModuleItem> RAILGUN_TURRET = REGISTER.register("railgun_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("railgun"), true));
+    /** Railgun Mk2 (0.6.7): hits harder and farther, and what survives is fractured. Same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> RAILGUN_TURRET_MK2 = REGISTER.register("railgun_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("railgun_mk2"), BaseKind.LARGE, "railgun_turret"));
     /** Lobs shells that leave fire patches; ground targets only. */
     public static final RegistryObject<WeaponModuleItem> MORTAR_TURRET = REGISTER.register("mortar_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("mortar"), true));
     /** Hellfire Mortar Mk2 (0.6.6): volleys of three shells and wider, longer fires. Same model as the Mk1. */
     public static final RegistryObject<WeaponModuleItem> MORTAR_TURRET_MK2 = REGISTER.register("mortar_turret_mk2",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("mortar_mk2"), BaseKind.LARGE, "mortar_turret"));
+    /** Oblivion Rail-Cannon (0.6.7, Mk3 of the Railgun): shoots through walls, the bigger the target the harder; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> OBLIVION_TURRET = REGISTER.register("oblivion_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("oblivion"), BaseKind.FORTRESS));
+    /** Harbinger Swarm Array (0.6.7, Mk3 of the Hydra): volleys of 48 small homing missiles; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> HARBINGER_TURRET = REGISTER.register("harbinger_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("harbinger"), BaseKind.FORTRESS));
     /** Cataclysm Firestorm (0.6.6, Mk3 of the Hellfire Mortar): a shell that lets a fire tornado loose; Fortress Turret Base. */
     public static final RegistryObject<WeaponModuleItem> FIRESTORM_TURRET = REGISTER.register("firestorm_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("firestorm"), BaseKind.FORTRESS));
@@ -280,7 +292,7 @@ public final class BastionItems {
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
             "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
-            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core", "firestorm_barrel", "firestorm_furnace",
+            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core", "firestorm_barrel", "firestorm_furnace", "oblivion_rails", "flux_capacitor", "swarm_silo", "swarm_guidance_core",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -313,6 +325,8 @@ public final class BastionItems {
         if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
         if (module == PLASMA_REPEATER_TURRET.get()) return List.of(PLASMA_REPEATER_TURRET_MK2.get(), HYPERION_ARRAY_TURRET.get());
         if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
+        if (module == RAILGUN_TURRET.get()) return List.of(RAILGUN_TURRET_MK2.get(), OBLIVION_TURRET.get());
+        if (module == MISSILE_LAUNCHER_TURRET.get()) return List.of(MISSILE_LAUNCHER_TURRET_MK2.get(), HARBINGER_TURRET.get());
         if (module == MORTAR_TURRET.get()) return List.of(MORTAR_TURRET_MK2.get(), FIRESTORM_TURRET.get());
         if (module == SNIPER_TURRET.get()) return List.of(SNIPER_TURRET_MK2.get(), REAPER_TURRET.get());
         if (module == REPULSOR_TURRET.get()) return List.of(REPULSOR_TURRET_MK2.get(), REPULSOR_DOME_TURRET.get());

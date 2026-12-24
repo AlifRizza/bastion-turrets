@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.bastion.Bastion;
 import dev.bastion.client.render.ArcRenderer;
 import dev.bastion.client.render.BastionRenderTypes;
+import dev.bastion.client.render.SoftBeam;
 import dev.bastion.client.render.TracerRenderer;
 import dev.bastion.client.vfx.VfxManager;
 import dev.bastion.client.vfx.VfxParams;
@@ -216,10 +217,10 @@ public final class RicochetEffects {
         }
         VertexConsumer lines = buffers.getBuffer(BastionRenderTypes.additiveGlow(STREAK));
         for (Shown s : shown) if (s.flying) fins(lines, pose, cam, s.points, s.rgb, now);
-        for (Slash slash : SLASHES) slash(lines, pose, cam, slash, now);
-        for (Flash flash : FLASHES) tongues(lines, pose, cam, flash, now);
         Vector3f left = camera.getLeftVector(), up = camera.getUpVector();
         VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.smoothGlow(GLOW));
+        for (Slash slash : SLASHES) slash(glow, pose, cam, slash, now);
+        for (Flash flash : FLASHES) tongues(glow, pose, cam, flash, now);
         for (Shown s : shown) {
             if (!s.flying) continue;
             Vec3 at = s.points.get(0).subtract(cam);
@@ -290,20 +291,18 @@ public final class RicochetEffects {
     }
 
     private static void tongue(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Vec3 from, Vec3 way, float width, float alpha) {
-        List<Vec3> line = new ArrayList<>(6);
-        for (int i = 0; i <= 5; i++) line.add(from.add(way.scale(i / 5.0)));
-        ArcRenderer.strip(buffer, pose, cam, line, width, HEAT[0], alpha);
-        ArcRenderer.strip(buffer, pose, cam, line, width * 0.4f, WHITE, alpha);
+        double length = way.length();
+        SoftBeam.draw(buffer, pose, cam, from, from.add(way), width * 0.75f, HEAT[0], alpha, 0.2 * length, 0.75 * length, 16);
+        SoftBeam.draw(buffer, pose, cam, from, from.add(way.scale(0.85)), width * 0.32f, WHITE, alpha, 0.2 * length, 0.6 * length, 16);
     }
 
     private static void slash(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Slash slash, float now) {
         float t = (now - slash.born + 1) / SLASH;
         if (t < 0 || t > 1) return;
         double back = 0.7 + 0.2 * slash.step, on = (1.3 + 0.45 * slash.step) * (0.45 + 0.55 * Math.sqrt(t));
-        List<Vec3> line = new ArrayList<>(7);
-        for (int i = 0; i <= 6; i++) line.add(slash.at.add(slash.direction.scale(Mth.lerp(i / 6.0, -back * (1 - t), on))));
+        Vec3 from = slash.at.subtract(slash.direction.scale(back * (1 - t))), to = slash.at.add(slash.direction.scale(on));
         float left = 1 - t;
-        ArcRenderer.strip(buffer, pose, cam, line, (0.34f + 0.08f * slash.step) * left, heat(slash.step), left);
-        ArcRenderer.strip(buffer, pose, cam, line, 0.13f * left, WHITE, left);
+        SoftBeam.draw(buffer, pose, cam, from, to, (0.3f + 0.07f * slash.step) * left, heat(slash.step), left, 0.3, on, 16);
+        SoftBeam.draw(buffer, pose, cam, from, to, 0.12f * left, WHITE, left, 0.3, on, 16);
     }
 }

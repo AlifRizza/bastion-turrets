@@ -88,7 +88,8 @@ public final class TargetSelector {
 
     /** As above for a shot fired under {@code controller}'s control (null: the filter's), whoever steers the turret now. */
     public static boolean isCandidate(TurretBaseBlockEntity turret, LivingEntity entity, StatSheet stats, WeaponType type, @Nullable UUID controller) {
-        return entity.isAlive() && !entity.isSpectator() && !entity.isInvulnerable() && !(entity instanceof TurretHitboxEntity)
+        // Not pickable = no shot ever hits it (Hitscan.canHit): the ender dragon.
+        return entity.isAlive() && entity.isPickable() && !entity.isSpectator() && !entity.isInvulnerable() && !(entity instanceof TurretHitboxEntity)
                 && turret.hits(entity, controller) && type.canTarget(entity, turret)
                 && entity.distanceToSqr(turret.pivot(stats.data())) <= stats.range() * stats.range();
     }

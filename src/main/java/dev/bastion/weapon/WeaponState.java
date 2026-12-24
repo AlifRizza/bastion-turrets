@@ -31,6 +31,10 @@ public final class WeaponState {
     /** Entity ids a running salvo spreads its missiles over, and how many it has fired. */
     public int[] salvoTargets = new int[0];
     public int salvoFired;
+    /** Harbinger: the volley under way, whom each of its missiles hunts (entity ids; -1 = nobody yet), and how many have left; null between volleys. */
+    @org.jetbrains.annotations.Nullable
+    public int[] swarm;
+    public int swarmFired;
     /** Whether the turret still holds ammo to load more tubes (a salvo fires a partial load once it runs out). */
     public boolean ammoLeft;
 

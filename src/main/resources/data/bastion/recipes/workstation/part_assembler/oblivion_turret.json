@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:railgun_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:oblivion_rails",
+      "count": 1
+    },
+    {
+      "item": "bastion:flux_capacitor",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:oblivion_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

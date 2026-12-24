@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:missile_launcher_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:swarm_silo",
+      "count": 1
+    },
+    {
+      "item": "bastion:swarm_guidance_core",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:harbinger_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

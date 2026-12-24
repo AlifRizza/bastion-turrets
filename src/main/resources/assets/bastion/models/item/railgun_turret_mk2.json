@@ -1,0 +1,142 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "side",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        135,
+        0
+      ],
+      "translation": [
+        3.74,
+        -0.47,
+        -4.72
+      ],
+      "scale": [
+        0.173,
+        0.173,
+        0.173
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.11,
+        -1.15,
+        2.62
+      ],
+      "scale": [
+        0.082,
+        0.082,
+        0.082
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        4.92,
+        -2.16,
+        -0.22
+      ],
+      "scale": [
+        0.154,
+        0.154,
+        0.154
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.23,
+        -2.28,
+        -5.21
+      ],
+      "scale": [
+        0.163,
+        0.163,
+        0.163
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        -0.15,
+        2.97,
+        -2.38
+      ],
+      "scale": [
+        0.109,
+        0.109,
+        0.109
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        -0.15,
+        2.97,
+        -2.38
+      ],
+      "scale": [
+        0.109,
+        0.109,
+        0.109
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        170,
+        0
+      ],
+      "translation": [
+        0.53,
+        -1.78,
+        -4.03
+      ],
+      "scale": [
+        0.127,
+        0.127,
+        0.127
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        190,
+        0
+      ],
+      "translation": [
+        -0.88,
+        -1.78,
+        -3.97
+      ],
+      "scale": [
+        0.127,
+        0.127,
+        0.127
+      ]
+    }
+  }
+}

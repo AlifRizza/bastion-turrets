@@ -8,6 +8,7 @@ import dev.bastion.projectile.JavelinMissileEntity;
 import dev.bastion.projectile.TurretArrowEntity;
 import dev.bastion.projectile.TurretRocketEntity;
 import dev.bastion.turret.targeting.TargetFilter;
+import dev.bastion.turret.targeting.TargetSelector;
 import net.minecraft.world.item.Items;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.registry.BastionBlocks;
@@ -338,6 +339,48 @@ public class PartEntityTests {
         helper.runAtTickTime(40, () -> {
             rec.close();
             helper.assertTrue(rec.hits.isEmpty(), "the rocket hit an unpickable mob through its part: " + rec.hits.size() + " events");
+            helper.succeed();
+        });
+    }
+
+    /** Nor do turrets aim at it: every shot at it would be wasted. */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "partUnpickableMobIsNoTarget")
+    public static void unpickableMobIsNoTarget(GameTestHelper helper) {
+        helper.setBlock(BASE, BastionBlocks.MAKESHIFT_TURRET_BASE.get());
+        TurretBaseBlockEntity turret = (TurretBaseBlockEntity) helper.getBlockEntity(BASE);
+        turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(BastionItems.ARROW_LAUNCHER.get()));
+        PartedZombie zombie = PartedZombie.spawn(helper, FAR, BESIDE);
+        helper.runAtTickTime(5, () -> {
+            StatSheet stats = StatSheet.of(turret.inventory().weaponData(), turret.tier(), turret.inventory().modifierEffect());
+            WeaponType type = BastionWeaponTypes.REGISTRY.get().getValue(turret.inventory().weaponData().type());
+            helper.assertTrue(TargetSelector.isCandidate(turret, zombie, stats, type), "a common parted zombie is no target");
+            zombie.bodyPickable = false;
+            helper.assertTrue(!TargetSelector.isCandidate(turret, zombie, stats, type), "it aims at a mob it cannot hit");
+            helper.succeed();
+        });
+    }
+
+    /** Nor do missiles that lost their target turn to it, nor drones shoot at it. */
+    @GameTest(template = ARENA, timeoutTicks = 80, batch = "partMissilesLeaveAnUnpickableMob")
+    public static void missilesLeaveAnUnpickableMob(GameTestHelper helper) {
+        PartedZombie zombie = PartedZombie.spawn(helper, FAR, BESIDE);
+        var drone = HiveTests.drone(helper, new BlockPos(2, 4, 2), BASE, new dev.bastion.turret.targeting.TargetFilter(), 10);
+        TurretRocketEntity missile = new TurretRocketEntity(dev.bastion.registry.BastionEntities.TURRET_MISSILE.get(), helper.getLevel(), helper.absolutePos(BASE), 1, 0, 0.5f, 0, 90)
+                .homing(null, 11, 0.12f, 0.01f, 0).retargetRange(16);
+        helper.runAtTickTime(5, () -> {
+            boolean before = drone.canShoot(zombie);
+            zombie.bodyPickable = false;
+            boolean after = drone.canShoot(zombie);
+            drone.discard();
+            helper.assertTrue(before && !after, "a drone shoots at a common parted zombie: " + before + ", at one nothing hits: " + after);
+            missile.setPos(zombie.position().add(-3, 1, 0));
+            missile.launch(new Vec3(-0.05, 0.02, 0));
+            helper.getLevel().addFreshEntity(missile);
+        });
+        helper.runAtTickTime(35, () -> {
+            double east = missile.getDeltaMovement().x;
+            missile.discard();
+            helper.assertTrue(east <= 0, "the missile turned to it: " + east);
             helper.succeed();
         });
     }

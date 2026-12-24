@@ -168,9 +168,9 @@ public class HiveDroneEntity extends PathfinderMob implements TurretUnit, GeoEnt
         });
     }
 
-    /** What it shoots and what its dive hurts: its carrier's valid targets, flyers too; never a unit or a turret. */
+    /** What it shoots and what its dive hurts: its carrier's valid targets, flyers too; never a unit or a turret, nor what no shot hits (the ender dragon). */
     public boolean canShoot(LivingEntity entity) {
-        return entity.isAlive() && !(entity instanceof TurretUnit) && !(entity instanceof TurretHitboxEntity) && filter.test(entity, owner);
+        return entity.isAlive() && entity.isPickable() && !(entity instanceof TurretUnit) && !(entity instanceof TurretHitboxEntity) && filter.test(entity, owner);
     }
 
     private boolean affects(Entity entity) {

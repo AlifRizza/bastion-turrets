@@ -168,6 +168,15 @@ MODEL_MATERIALS = {
                       "glow_lens": "emitter", "axle": "steel", "body": "frame", "barrel_0": "steel", "glow_barrel": "emitter",
                       "bore": "bore", "mk2_drums": "steel", "glow_mk2_noses": "emitter", "mk2_muzzle": "frame", "glow_mk2_muzzle": "emitter",
                       "mk2_armor": "armor", "mk2_stripe": "hazard"},
+    "oblivion_turret": {"yaw_pivot": "armor", "yaw_frame": "frame", "glow_strips": "emitter", "axle": "steel", "body": "armor", "bands": "steel", "vent_l": "vent", "vent_r": "vent",
+                        "sensor": "steel", "glow_lens": "emitter", "glow_body": "emitter", "capacitor": "frame", "cans": "steel", "glow_capacitor": "emitter", "barrel_0": "steel",
+                        "spines": "frame", "glow_channel": "emitter", "coils": "hex", "coil_rims": "steel", "coil_spokes": "frame", **{f"glow_coil_{i}": "emitter" for i in range(6)},
+                        **{f"claw_{i}": "armor" for i in range(4)}, **{f"glow_claw_{i}": "emitter" for i in range(4)}},
+    "harbinger_turret": {"yaw_pivot": "armor", "tower": "hex", "tower_bands": "steel", "glow_tower": "emitter", "radar": "steel", "glow_radar": "emitter",
+                         **{f"lid_t{r}": "armor" for r in range(4)}, **{f"lid_{p}_{r}": "armor" for p in range(4) for r in range(2)},
+                         **{f"{b}_{n}": m for n in "t0123" for b, m in (("wells", "bore"), ("missiles", "armor"), ("tips", "warhead"))},
+                         **{f"{b}_{n}": m for n in range(4) for b, m in (("pod", "hex"), ("pod_bands", "steel"), ("glow_pod", "emitter"), ("corner", "frame"), ("mast", "steel"),
+                            ("glow_corner", "emitter"), ("glow_warn", "emitter"))}},
     "firestorm_turret": {"yaw_pivot": "armor", "yaw_frame": "frame", "glow_strips": "emitter", "axle": "steel", "body": "armor", "bands": "steel", "wheel": "warhead",
                          "glow_furnace": "emitter", "barrel_0": "frame", "bell": "steel", "fins": "hex", "glow_barrel": "emitter", "bore": "bore", "glow_bore": "emitter", "rams": "steel",
                          **{f"{b}_{n}": m for n in "lr" for b, m in (("stack", "frame"), ("stackbands", "steel"), ("glow_stack", "emitter"), ("flap", "vent"))}},
@@ -179,8 +188,9 @@ MODEL_MATERIALS = {
                              "armor_t2": "hex", "vents_t2": "vent", "fins_t3": "frame", "glow_fins_t3": "status"},
     "missile_launcher_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "pod_l": "armor", "pod_r": "armor",
                                 "pod_l_bores": "bore", "pod_r_bores": "bore", "glow_pod_l": "emitter", "glow_pod_r": "emitter",
-                                **{f"missile_{i}": "steel" for i in range(12)}, "sensor": "steel", "glow_lens": "emitter",
-                                "glow_strips": "emitter"},
+                                **{f"missile_{i}": "steel" for i in range(16)}, "sensor": "steel", "glow_lens": "emitter",
+                                "glow_strips": "emitter", **{f"{b}_{n}": m for n in "lr" for b, m in (("mk2_pod", "hex"), ("mk2_stripe", "hazard"),
+                                   ("glow_mk2_pod", "emitter"), ("mk2_bores", "bore"))}},
     "blue_inferno_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "tanks": "steel",
                             "glow_tanks": "emitter", "feed": "frame", "barrel_0": "frame", "heatshield": "hex", "glow_barrel": "emitter",
                             "nozzle": "steel", "bore": "bore", "glow_guides": "emitter", "igniter": "frame", "glow_igniter": "emitter",
@@ -200,7 +210,8 @@ MODEL_MATERIALS = {
     "railgun_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "hex", "drum": "steel", "drum_mount": "frame",
                        "glow_drum": "emitter", "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel",
                        "glow_lens": "emitter", "barrel_0": "frame", "coils": "armor", **{f"glow_coil_{i}": "emitter" for i in range(5)},
-                       "glow_channel": "emitter"},
+                       "glow_channel": "emitter", "mk2_armor": "hex", "mk2_brake": "steel", "mk2_bottles": "steel", "glow_mk2_bottles": "emitter",
+                       "mk2_stripe": "hazard"},
     # workstations (PLAN Fase 9)
     "part_workstation": {"frame": "frame", "body": "armor", "top": "hex", "tools": "steel", "glow_drawers": "emitter",
                          "screen": "frame", "glow_screen": "emitter", "carriage": "steel", "spindle": "frame",
@@ -1638,15 +1649,6 @@ def wrapped_noise(w, h, cells_u, cells_v, seed):
     a = lat[np.ix_(iv, iu)]; b = lat[np.ix_(iv, iu + 1)]; c = lat[np.ix_(iv + 1, iu)]; d = lat[np.ix_(iv + 1, iu + 1)]
     return (a * (1 - fu) + b * fu) * (1 - fv[:, None]) + (c * (1 - fu) + d * fu) * fv[:, None]
 
-def beam_strip():
-    """Laser beam energy (BeamRenderer), tileable along u: bright streaks flowing along a soft shaft."""
-    w, h = 64, 32
-    n = 0.6 * wrapped_noise(w, h, 6, 3, 820) + 0.4 * wrapped_noise(w, h, 12, 5, 821)
-    x, y = grid(w, h)
-    img = white(np.clip(np.exp(-(y / 0.4) ** 2) * (0.45 + 0.9 * (n - 0.3)), 0, 1))
-    img[..., :3] = np.clip(0.6 + 0.4 * np.exp(-(y / 0.15) ** 2), 0, 1)[..., None]
-    return img
-
 def orb():
     """Gathering light at the Laser Rifle's emitter: a hot centre in a wide soft glow."""
     x, y = grid(32)
@@ -1659,18 +1661,6 @@ def flare():
     """Lens flare streak: a thin horizontal line of light, brightest in the middle."""
     x, y = grid(64, 16)
     return white(np.clip(np.exp(-(y / 0.18) ** 2) * soft(np.abs(x), 1.4) * 1.3, 0, 1))
-
-def smoke_strip():
-    """Rocket and missile smoke trail (SmokeTrailRenderer), tileable along u: billowy puffs, dense in the middle and
-    ragged at the edges across v, with soft light and shade the vertex colour tints."""
-    w, h = 64, 32
-    n = 0.5 * wrapped_noise(w, h, 4, 4, 830) + 0.3 * wrapped_noise(w, h, 8, 8, 831) + 0.2 * wrapped_noise(w, h, 16, 12, 832)
-    x, y = grid(w, h)
-    edge = 0.7 + 0.45 * (n - 0.5)  # puffy outline across the trail
-    a = soft(np.abs(y) / np.maximum(edge, 0.2), 0.7) * (0.75 + 0.6 * (n - 0.5))
-    img = white(np.clip(a * 1.5, 0, 1))
-    img[..., :3] = np.clip(0.78 + 0.3 * (n - 0.5) - 0.12 * y, 0, 1)[..., None]  # lit from above
-    return img
 
 # --- bomb blasts (BlastWaves): high-resolution, soft-edged, drawn with linear filtering --------------------------
 
@@ -2036,8 +2026,8 @@ VFX_SPRITES = {
     "vfx/plasma_body.png": lambda: plasma_sheets()[0], "vfx/plasma_core.png": lambda: plasma_sheets()[1],
     **{f"vfx/superheat_{i}.png": (lambda i=i: superheat(i)) for i in range(5)},
     "vfx/deflect_cells.png": deflect_cells, "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
-    "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/flame_tongue.png": flame_sheet, "vfx/fire_char.png": lambda: fire_ground(False), "vfx/fire_embers.png": lambda: fire_ground(True),
-    "vfx/storm_fire.png": lambda: storm_wall(True), "vfx/storm_smoke.png": lambda: storm_wall(False), "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
+    "vfx/arc.png": arc, "vfx/flame_jet.png": flame_strip, "vfx/flame_tongue.png": flame_sheet, "vfx/fire_char.png": lambda: fire_ground(False), "vfx/fire_embers.png": lambda: fire_ground(True),
+    "vfx/storm_fire.png": lambda: storm_wall(True), "vfx/storm_smoke.png": lambda: storm_wall(False), "vfx/orb.png": orb, "vfx/flare.png": flare,
 }
 
 
@@ -2124,7 +2114,7 @@ TEXTURES = {
     "entity/turret_mortar_shell.png": lambda: paint_model("entity/turret_mortar_shell")[0],
     "entity/turret_mortar_shell_e.png": lambda: paint_model("entity/turret_mortar_shell")[1],
     **{f"item/{name}{suffix}.png": (lambda name=name, i=i: paint_model(name)[i])
-       for name in ("ion_rifle_turret", "plasma_repeater_turret", "hyperion_array_turret", "plasma_cannon_turret", "supernova_cannon_turret", "reaper_turret", "firestorm_turret") for i, suffix in ((0, ""), (1, "_e"))},
+       for name in ("ion_rifle_turret", "plasma_repeater_turret", "hyperion_array_turret", "plasma_cannon_turret", "supernova_cannon_turret", "reaper_turret", "firestorm_turret", "oblivion_turret", "harbinger_turret") for i, suffix in ((0, ""), (1, "_e"))},
     "item/hive_carrier_turret.png": lambda: paint_model("hive_carrier_turret")[0],
     "item/hive_carrier_turret_e.png": lambda: paint_model("hive_carrier_turret")[1],
     "item/brood_cannon_turret.png": lambda: paint_model("brood_cannon_turret")[0],

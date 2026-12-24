@@ -13,10 +13,12 @@ import dev.bastion.weapon.FireProfile;
 import dev.bastion.weapon.ShotReport;
 import dev.bastion.weapon.StatSheet;
 import dev.bastion.weapon.WeaponData;
+import dev.bastion.weapon.WeaponModuleItem;
 import dev.bastion.weapon.WeaponState;
 import dev.bastion.weapon.WeaponType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -25,16 +27,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Missile Launcher Turret (Large Turret Base): two pods of six tubes at a fixed upward angle, turning only left and
+ * Missile Launcher Turret (Large Turret Base): two pods of six tubes (Mk2: eight) at a fixed upward angle, turning only left and
  * right. Tubes load one at a time (one Missiles item each, every reload_ticks). Single mode fires a missile whenever
- * one is loaded, alternating pods; salvo mode waits for all twelve and ripples them out in pairs, spread evenly over
+ * one is loaded, alternating pods; salvo mode waits for all of them and ripples them out in pairs, spread evenly over
  * the valid targets in range (all on one if it is alone). Missiles fly up and home in (TurretRocketEntity#homing).
  */
 public class MissileLauncherWeapon extends WeaponType {
-    public static final int TUBES = 12;
-    /** Every tube loaded. */
+    /** The Mk1's tubes, and the most any launcher has (Mk2: a fourth row on top of each pod, tubes 12-13 and 14-15). */
+    public static final int TUBES = 12, MAX_TUBES = 16;
+    /** Every tube of the Mk1 loaded. */
     public static final int ALL_TUBES = (1 << TUBES) - 1;
-    private static final int FULL = ALL_TUBES, PER_POD = 6;
+    private static final int PER_POD = 6;
     // Tube layout in model pixels (tools/blockout/design_weapons.py missile_launcher): pod centre, column and row
     // offsets around the pitch pivot, and how far forward the tube mouths are.
     private static final float POD_X = 11.75f, COLUMN = 2.9f, ROW = 5.2f, MOUTH = 12.4f;
@@ -49,21 +52,41 @@ public class MissileLauncherWeapon extends WeaponType {
         return true;
     }
 
+    /** How many tubes this launcher has (param tubes, 12 without it). */
+    public static int tubes(WeaponData data) {
+        return Mth.clamp(Math.round(data.params().getOrDefault("tubes", (float) TUBES)), 1, MAX_TUBES);
+    }
+
+    /** Every one of its tubes loaded. */
+    public static int full(WeaponData data) {
+        return (1 << tubes(data)) - 1;
+    }
+
+    private static int pod(int tube) {
+        return tube < TUBES ? tube / PER_POD : (tube - TUBES) / 2;
+    }
+
+    /** Tubes, and how far a missile looks for another target in blocks. */
+    @Override
+    public Object[] abilityArgs(WeaponData data) {
+        return new Object[]{tubes(data), WeaponModuleItem.fmt(data.params().getOrDefault("retarget_range", (float) TurretRocketEntity.RETARGET_RANGE))};
+    }
+
     /** Under control, salvo mode: one lock per tube before the salvo launches (user 2026-10-22). */
     @Override
-    public int manualLocks(WeaponState state) {
-        return state.salvoMode ? TUBES : 0;
+    public int manualLocks(StatSheet stats, WeaponState state) {
+        return state.salvoMode ? tubes(stats.data()) : 0;
     }
 
     /** Every tube loaded: a controlled salvo never launches a partial load, even once the ammo has run out. */
     @Override
     public boolean manualSalvoReady(StatSheet stats, WeaponState state) {
-        return !state.salvoActive && state.tubes == FULL;
+        return !state.salvoActive && state.tubes == full(stats.data());
     }
 
-    /** Tube i: pod i / 6 (0 = the model's -X side), then row (top first) and column (inner first) inside the pod. */
+    /** Tube i: its pod (0 = the model's -X side), then row (top first; -1 = the Mk2's extra one above them) and column (inner first) inside the pod. */
     public static Vec3 tubeOffsetPx(int tube) {
-        int pod = tube / PER_POD, k = tube % PER_POD, row = k / 2, col = k % 2;
+        int pod = pod(tube), row = tube < TUBES ? tube % PER_POD / 2 : -1, col = tube % 2;
         float x = (pod == 0 ? -1 : 1) * (POD_X + (col == 0 ? -COLUMN : COLUMN));
         return new Vec3(x, (1 - row) * ROW, -MOUTH);
     }
@@ -96,13 +119,15 @@ public class MissileLauncherWeapon extends WeaponType {
         if (!(turret.getLevel() instanceof ServerLevel level)) return;
         state.salvoMode = turret.salvo();
         if (!state.salvoMode) state.salvoActive = false; // switched to Single mid-salvo: the rest stay in their tubes
+        int full = full(stats.data());
+        state.tubes &= full;
         int reloadTicks = Math.round(stats.data().param("reload_ticks") / stats.reloadRate());
-        if (state.tubes == FULL) {
+        if (state.tubes == full) {
             state.reloadTimer = reloadTicks; // primed: the first reload comes a full interval after a shot
         } else if (state.reloadTimer > 0) {
             state.reloadTimer--;
         } else if (turret.takeOneAmmo(stats, level)) {
-            state.tubes |= Integer.lowestOneBit(~state.tubes & FULL);
+            state.tubes |= Integer.lowestOneBit(~state.tubes & full);
             state.reloadTimer = reloadTicks;
             level.playSound(null, turret.getBlockPos(), BastionSounds.MISSILE_RELOAD.get(), SoundSource.BLOCKS, 0.5f,
                     0.9f + level.random.nextFloat() * 0.2f);
@@ -114,11 +139,11 @@ public class MissileLauncherWeapon extends WeaponType {
         }
     }
 
-    /** Single: any loaded tube. Salvo: all twelve, or whatever is loaded once the ammo has run out. */
+    /** Single: any loaded tube. Salvo: all of them, or whatever is loaded once the ammo has run out. */
     @Override
     public boolean ready(StatSheet stats, WeaponState state) {
         if (!state.salvoMode) return state.tubes != 0;
-        return state.salvoActive ? state.tubes != 0 : state.tubes == FULL || (!state.ammoLeft && state.tubes != 0);
+        return state.salvoActive ? state.tubes != 0 : state.tubes == full(stats.data()) || (!state.ammoLeft && state.tubes != 0);
     }
 
     @Override
@@ -151,7 +176,7 @@ public class MissileLauncherWeapon extends WeaponType {
             state.salvoFired = 0;
             // A controlled salvo goes where the controller locked, not over the filter's targets.
             state.salvoTargets = context.manualPoint() != null ? context.turret().manual().lockIds()
-                    : TargetSelector.findAll(context.turret(), context.stats(), this, TUBES).stream().mapToInt(Entity::getId).toArray();
+                    : TargetSelector.findAll(context.turret(), context.stats(), this, tubes(context.stats().data())).stream().mapToInt(Entity::getId).toArray();
         }
         for (int pod = 0; pod < 2; pod++) { // one from each pod per volley
             int tube = firstLoaded(state.tubes, pod);
@@ -192,8 +217,8 @@ public class MissileLauncherWeapon extends WeaponType {
     }
 
     private static int firstLoaded(int tubes, int pod) {
-        for (int i = pod * PER_POD; i < (pod + 1) * PER_POD; i++) {
-            if ((tubes & 1 << i) != 0) return i;
+        for (int i = 0; i < MAX_TUBES; i++) {
+            if (pod(i) == pod && (tubes & 1 << i) != 0) return i;
         }
         return -1;
     }
@@ -207,13 +232,14 @@ public class MissileLauncherWeapon extends WeaponType {
                 data.param("splash_radius"), data.param("knockback"), Math.round(data.param("fuel_ticks")))
                 .homing(target, data.param("turn_rate"), data.param("cruise_speed"), data.param("acceleration"),
                         Math.round(data.param("homing_delay")));
+        missile.retargetRange(data.params().getOrDefault("retarget_range", (float) TurretRocketEntity.RETARGET_RANGE));
         if (context.manualPoint() != null) missile.randomRetarget();
         if (filter) missile.underFilter();
         missile.setPos(mouth(context.turret(), data, tube));
         missile.launch(context.direction().scale(data.param("launch_speed")));
         context.level().addFreshEntity(missile);
         context.state().tubes &= ~(1 << tube);
-        context.state().muzzle = tube / PER_POD;
+        context.state().muzzle = pod(tube);
         ShotReport.send(context, this, tube, List.of());
     }
 }

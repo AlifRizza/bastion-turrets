@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_workstation",
+  "category": "bastion:oblivion_turret",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_block",
+      "count": 3
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 3
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "bastion:oblivion_rails"
+  },
+  "time": 160,
+  "energy": 6000
+}

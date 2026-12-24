@@ -110,6 +110,7 @@ src/main/java/dev/bastion/
 │   ├── HologramRenderer.java        # reticle, angka ammo, cincin status
 │   ├── CasingRenderer.java          # casing/shell yang terlempar
     │   ├── TrailRenderer.java
+    │   ├── SoftBeam.java
     │   └── projectile/              # renderer per proyektil
     ├── vfx/
     │   ├── VfxManager.java          # titik masuk: VfxManager.play(preset, pos, dir, params)
@@ -295,7 +296,8 @@ Model GeckoLib memakai `AutoGlowingGeoLayer` (atau layer emissive sendiri) denga
 
 - **Billboard core+glow**: dua quad menghadap kamera. Inti kecil putih-terang, glow besar berwarna. Sedikit pulsasi skala (sin waktu).
 - **Stretched tracer**: quad memanjang searah gerak, panjang ∝ kecepatan. Dipakai tracer ketiga turret MVP (lihat 5.3).
-- **Ribbon trail** (`TrailRenderer`): simpan 8–16 posisi terakhir di client, render strip quad yang menghadap kamera dengan lebar dan alpha mengecil ke ekor.
+- **Garis tembakan** (`SoftBeam`, user 2026-12-24: "smooth ga kaya gambar, ga persegi panjang"): beam, tracer, dan jejak Railgun tidak pernah berupa satu quad. Lebar dihitung per titik, tepinya memudar, kedua ujungnya tumbuh dari nol dan menutup membulat, juga di sisi tembok.
+- **Ribbon trail** (`SmokeTrailRenderer` untuk roket dan asap, `SoftBeam` untuk garis cahaya): simpan posisi terakhir di client, render strip yang menghadap kamera, tepinya halus dan memudar ke ekor.
 - **Model GeckoLib**: (post-MVP) untuk proyektil bermodel seperti misil dan drone.
 
 ### 5.3 Tracer, Hologram, Casing, Decal (MVP)
@@ -1829,6 +1831,11 @@ Jalur Mortar (0.6.6, user 2026-12-24 17:32, spec `docs/superpowers/specs/2026-12
 4 peluru): ledakan 50 dmg radius 5 yang melahirkan **tornado api** (`weapon/Firestorm`): 6 dtk, berjalan 3 blok/dtk ke kerumunan terdekat, 8 dmg tiap 0,5 dtk, jejak api hanya untuk target sah.
 Mob dilempar menurut ukuran dan berat (`Repulsion.lift` = 1,8 / volume badan × (1 − knockback resistance)): ≥ 50% terangkat dan terlempar, 15–50% terhuyung, sisanya, boss, dan
 `repulsorHeavyMobs` tidak bergerak.
+Jalur Railgun dan Hydra (0.6.7, user 2026-12-24 20:18–20:40, spec `docs/superpowers/specs/2026-12-24-railgun-hydra-upgrades-design.md`): **Railgun Mk2** (85 dmg, ×2,2 ke giant = tag boss atau max HP > 150,
+charge 2,4 dtk, 100 blok; **Fractured**: +20% damage dari semua sumber 6 dtk, `turret/Fracture`, dijumlahkan di `DamageBonus`) → **Oblivion Rail-Cannon** (Fortress Base, 120 blok, charge 6 dtk + jeda 0,5 dtk, 4 Rail Slug + 30.000 FE):
+garis instan menembus semua target dan sampai 8 blok tembok (`weapon/ThroughWalls`), giant dibidik dari balik tembok, ×2,5 + 0,1 tiap 400 max HP (maks ×10), ×2 di bawah 25% darah, buff dan absorption hilang, stagger 2,5 dtk
+(kebal 8 dtk; satu-satunya yang menghentikan boss), Fractured 12 dtk; gelombang kejut radius 6 di sekitar tiap target memberi 50% base damage ke musuh lain, sekali per tembakan (param `shock_damage`). **Hydra Missile Pod Mk2** (16 misil 10 + 8 dmg, 56 blok, mencari target baru dalam 16 blok) → **Harbinger Swarm Array** (Fortress Base, 64 blok, 48 misil mikro 8 + 6 dmg
+tiap 12 dtk, 16 Missiles): sampai 24 target × 2, giant minimal separuh, lewat atas tembok, misil yang targetnya mati berbalik dalam 24 blok.
 
 ---
 

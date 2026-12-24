@@ -17,7 +17,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
  * Javelin missile (its sensor nose glows cyan; JavelinEffects).
  */
 public class RocketRenderer<T extends Entity & GeoAnimatable> extends GeoEntityRenderer<T> {
-    private static final int EXHAUST = 0xFF8A3C;
+    private static final int EXHAUST = 0xFFB45A;
 
     public RocketRenderer(EntityRendererProvider.Context context) {
         this(context, "turret_rocket");
@@ -33,6 +33,12 @@ public class RocketRenderer<T extends Entity & GeoAnimatable> extends GeoEntityR
         super(context, new DefaultedEntityGeoModel<>(Bastion.id(model)));
         addRenderLayer(new EmissiveLayer<>(this, rocket -> glow));
         shadowRadius = 0;
+    }
+
+    /** As above, {@code scale} of the model's size (the Harbinger's small missiles). */
+    public RocketRenderer(EntityRendererProvider.Context context, String model, float scale) {
+        this(context, model);
+        withScale(scale);
     }
 
     /** Not drawn while invisible (a Javelin out of sight at the top of its climb). */

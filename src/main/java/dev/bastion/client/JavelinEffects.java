@@ -57,7 +57,7 @@ public final class JavelinEffects {
     private static final int FLAME = 0xFFFF7A2E, RED = 0xFFFF3A30;
     /** The mark turns red and blinks this many ticks before impact. */
     private static final int LAST_SECOND = 20;
-    private static final Vec3 UP = new Vec3(0, 1, 0), DOWN = new Vec3(0, -1, 0);
+    private static final Vec3 DOWN = new Vec3(0, -1, 0);
     /** Missiles seen held over their silo (they get the ignition burst), whose engine has lit (its roar started), whose dive whistle has started. */
     private static final Set<Integer> HELD = new HashSet<>(), ROARING = new HashSet<>(), WHISTLING = new HashSet<>();
 
@@ -91,13 +91,12 @@ public final class JavelinEffects {
                     }
                     Minecraft.getInstance().getSoundManager().play(new Follow(missile, BastionSounds.JAVELIN_FLY.get(), 1.4f));
                 }
-                VfxManager.play(VfxPresets.JAVELIN_TRAIL, tail, DOWN, params);
-                SmokeTrailRenderer.addColumn(id, tail, now);
+                VfxManager.play(VfxPresets.ROCKET_TRAIL, tail, DOWN, params);
+                SmokeTrailRenderer.add(id, missile, tail, SmokeTrailRenderer.Kind.COLUMN, now);
                 DynamicLightManager.add(missile, tail, 14, 2);
             } else if (missile.phase() == JavelinMissileEntity.DIVE) {
                 Vec3 tail = missile.position().add(0, missile.getBbHeight(), 0);
-                VfxManager.play(VfxPresets.MISSILE_TRAIL, tail, UP, params);
-                SmokeTrailRenderer.add(diveTrail(id), tail, true, now);
+                SmokeTrailRenderer.add(diveTrail(id), missile, tail, SmokeTrailRenderer.Kind.ROCKET, now);
                 DynamicLightManager.add(missile, missile.position(), 10, 2);
                 if (WHISTLING.add(id)) Minecraft.getInstance().getSoundManager().play(new Follow(missile, BastionSounds.JAVELIN_DIVE.get(), 1.6f));
             }

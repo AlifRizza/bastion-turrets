@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -27,14 +28,15 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class BastionNetwork {
-    private static final String PROTOCOL = "21"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds; 19 (0.6.4): DeflectEvent; 20 (0.6.5): MarkSync, RicochetLeg; 21 (0.6.6): StormSync, round fires, the Firestorm's blast
+    private static final String PROTOCOL = "22"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds; 19 (0.6.4): DeflectEvent; 20 (0.6.5): MarkSync, RicochetLeg; 21 (0.6.6): StormSync, round fires, the Firestorm's blast; 22 (0.6.7): FractureSync, RailBeamEvent, 16 locks
     /** Every S->C turret packet only reaches players this close (PLAN 4.8). */
     public static final double BROADCAST_RADIUS = 96;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Bastion.id("main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
-    private record Queued(Vec3 pos, Object message) {
+    /** For whoever is near the line from {@code from} to {@code end} (one point for most messages). */
+    private record Queued(Vec3 from, Vec3 end, Object message) {
     }
 
     private static final Map<ResourceKey<Level>, List<Queued>> QUEUE = new HashMap<>();
@@ -80,6 +82,8 @@ public final class BastionNetwork {
                 .encoder(SearSync::encode).decoder(SearSync::decode).consumerMainThread(SearSync::handle).add();
         CHANNEL.messageBuilder(MarkSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(MarkSync::encode).decoder(MarkSync::decode).consumerMainThread(MarkSync::handle).add();
+        CHANNEL.messageBuilder(FractureSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FractureSync::encode).decoder(FractureSync::decode).consumerMainThread(FractureSync::handle).add();
     }
 
     /** Queues a turret message (one of TurretEvents' kinds) for players within BROADCAST_RADIUS of {@code pos}. */
@@ -88,7 +92,19 @@ public final class BastionNetwork {
     }
 
     public static void sendNear(ServerLevel level, Vec3 pos, Object message) {
-        QUEUE.computeIfAbsent(level.dimension(), k -> new ArrayList<>()).add(new Queued(pos, message));
+        sendAlong(level, pos, pos, message);
+    }
+
+    /** As sendNear, for something as long as a Rail-Cannon's shot: players within BROADCAST_RADIUS of any point of the line. */
+    public static void sendAlong(ServerLevel level, Vec3 from, Vec3 end, Object message) {
+        QUEUE.computeIfAbsent(level.dimension(), k -> new ArrayList<>()).add(new Queued(from, end, message));
+    }
+
+    /** Whether {@code player} is within BROADCAST_RADIUS of the line (public for the GameTests). */
+    public static boolean inReach(Vec3 player, Vec3 from, Vec3 end) {
+        Vec3 way = end.subtract(from);
+        double along = way.lengthSqr() < 1e-9 ? 0 : Mth.clamp(player.subtract(from).dot(way) / way.lengthSqr(), 0, 1);
+        return from.add(way.scale(along)).distanceToSqr(player) < BROADCAST_RADIUS * BROADCAST_RADIUS;
     }
 
     /** End of each level tick: everything queued this tick, in order, one packet per player (more past MAX_MESSAGES). */
@@ -97,10 +113,9 @@ public final class BastionNetwork {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
         List<Queued> queued = QUEUE.remove(level.dimension());
         if (queued == null) return;
-        double radius = BROADCAST_RADIUS * BROADCAST_RADIUS;
         for (ServerPlayer player : level.players()) {
             List<Object> near = new ArrayList<>();
-            for (Queued q : queued) if (q.pos.distanceToSqr(player.position()) < radius) near.add(q.message);
+            for (Queued q : queued) if (inReach(player.position(), q.from, q.end)) near.add(q.message);
             for (int i = 0; i < near.size(); i += TurretEvents.MAX_MESSAGES) {
                 TurretEvents packet = new TurretEvents(List.copyOf(near.subList(i, Math.min(near.size(), i + TurretEvents.MAX_MESSAGES))));
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);

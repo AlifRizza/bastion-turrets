@@ -600,6 +600,73 @@ def firestorm_sfx():
         write(f"firestorm/throw_{v}.ogg", level(finish(x, 0.3), -21.0, peak_cap=-4.0))
 
 
+def railhydra_sfx():
+    """Oblivion Rail-Cannon, Fractured and Harbinger (0.6.7, spec 2026-12-24 railgun-hydra). Charge (6 s = charge_ticks 120): the Railgun take's hum
+    wound up like an electromagnetic top: played ever faster, beating ever quicker, air drawn in over it and a riser at the end; it
+    breaks off on the shot. Fire: the Railgun's discharge six semitones down under a thunder crack and a huge explosion's front
+    (catalogue), then plasma hissing out. Impact: the Railgun's slug landing five semitones down, a clank and a boom. Crack: a block of ice
+    (catalogue) and struck metal, short: armoured glass giving way. Open: twelve lids, latches and shutters rippling over a servo. Launch: the Missile Launcher take's
+    launches, twenty-four of them at different pitches over 1.2 s: a volley, not one shot; far: that, muffled."""
+    rng = np.random.default_rng(67)
+    down = lambda x, st: pitch(x, 2 ** (-st / 12))
+    rail, slug, missile = load("railgun_generated.wav"), load("railgun_impact_generated.wav"), load("missile_launcher_generated.wav")
+    ear = lambda n: load(f"earshot/{n}.wav")
+    front = lambda x, lead=0.004: x[max(0, int(np.argmax(np.abs(x))) - int(lead * RATE)):]
+    seconds = 6.0
+    n = int(seconds * RATE)
+    t = np.arange(n) / RATE
+    hum = texture(rail, ((0.9, 3.2),), 13.0, grain=0.7, seed=61)
+    speed = 0.5 * 2 ** (1.75 * (t / seconds) ** 1.6)
+    pos = np.cumsum(speed)
+    spun = np.interp(pos % (len(hum) - 2), np.arange(len(hum)), hum)
+    low = np.interp((0.5 * pos) % (len(hum) - 2), np.arange(len(hum)), hum)
+    beat = 1 - 0.3 * (0.5 + 0.5 * np.cos(2 * np.pi * np.cumsum(4 * 2 ** (3.2 * (t / seconds) ** 1.3)) / RATE))
+    rise = 0.10 + 0.90 * (t / seconds) ** 1.7
+    gale = peaked(highpass(ear("wind_gale_3"), 250))[int(4 * RATE):int(4 * RATE) + n]
+    riser = peaked(ear("charge_riser"))
+    riser = riser[max(0, int(np.argmax(np.abs(muffle(np.abs(riser), 12)))) - int(3.3 * RATE)):][:int(3.3 * RATE)]
+    turn = np.cumsum(70 * 2 ** (3.1 * (t / seconds) ** 1.25)) / RATE  # the top itself: a tone of a few harmonics climbing three octaves, a second one a little off
+    top = sum(np.sin(2 * np.pi * turn * h * d) / h ** 1.2 for h in (1, 2, 3, 5) for d in (1, 1.006))
+    x = stack(seconds, (peaked(top) * beat * rise ** 1.15, 0, -5), (peaked(spun) * beat * rise, 0, 0), (peaked(muffle(low, 500)) * beat * rise, 0, -2), (gale * rise ** 1.4, 0, -9), (riser, seconds - len(riser) / RATE, -7),
+              (peaked(down(ear("clank"), 5)), 0.01, -10), (peaked(down(ear("latch_1"), 3)), 0.12, -14))
+    write("oblivion/charge.ogg", level(finish(x, 0.05), -18.5, peak_cap=-2.5))
+    hiss = highpass(rng.standard_normal(int(2.2 * RATE)), 2600)
+    k = np.arange(len(hiss)) / RATE
+    hiss = hiss * np.exp(-k / 0.55) * (0.55 + 0.45 * np.abs(muffle(rng.standard_normal(len(hiss)), 22) / 0.03).clip(0, 1))
+    for v, (t0, t1) in enumerate(((3.405, 5.25), (8.143, 10.0))):
+        shot = peaked(down(cut(rail, t0, t1, fade_in=0.001, fade_out=0.4), 6 + v))
+        crack = peaked(cut(front(ear(f"thunder_crack_{v + 1}")), 0, 2.4, fade_in=0.001, fade_out=1.4))
+        huge = peaked(cut(front(highpass(ear(f"explosion_huge_{(3, 7)[v]}"), 30)), 0, 1.8, fade_in=0.001, fade_out=1.1))
+        dry = stack(2.8, (shot, 0, 0), (crack, 0, -3), (huge, 0.004, -4), (peaked(ear("sub_kick")), 0, -3), (peaked(ear("boom_deep_2")), 0, -5), (peaked(front(ear("shot_heavy_1"))), 0, -7), (peaked(hiss), 0.12, -15))
+        full = stack(3.6, (dry, 0, 0), (outdoor(dry[:int(0.9 * RATE)], 2.6, 0.75, 2200, 81 + v), 0.05, -8))
+        write(f"oblivion/fire_{v}.ogg", level(finish(full, 1.2, ring=0.95), -16.5, peak_cap=-2.0))
+        if v == 0: write("oblivion/fire_tail.ogg", level(finish(muffle(full, 750), 1.2, ring=1.0), -18.0, peak_cap=-2.0))
+    for v, t0 in enumerate((0.515, 5.303)):
+        hit = peaked(down(cut(slug, t0, t0 + 1.6, fade_in=0.001, fade_out=0.5), 5 - v))
+        x = stack(2.0, (hit, 0, 0), (peaked(down(ear("clank"), 7 - 2 * v)), 0, -8), (peaked(cut(front(highpass(ear("explosion_huge_7"), 35)), 0, 1.4, fade_in=0.001, fade_out=0.9)), 0, -5), (peaked(ear("sub_punch")), 0, -4))
+        write(f"oblivion/impact_{v}.ogg", level(finish(x, 0.8, ring=0.42), -17.0, peak_cap=-1.5))
+    for v in range(3):
+        ice = peaked(cut(front(highpass(ear(f"ice_crack_{v + 1}"), 220), 0.002), 0, 0.62, fade_in=0.001, fade_out=0.35))
+        metal = peaked(cut(highpass(pitch(ear("hit_metal_1"), 1.35 + 0.1 * v), 900), 0, 0.35, fade_in=0.001, fade_out=0.25))
+        glass = peaked(cut(highpass(pitch(ear(f"shield_block_{v + 1}"), 1.9), 1500), 0, 0.3, fade_in=0.001, fade_out=0.2))
+        x = stack(0.68, (ice, 0, 0), (metal, 0, -2), (glass, 0.002, -3), (peaked(pitch(ice, 1.5))[:int(0.3 * RATE)], 0.03, -5))
+        write(f"fracture/crack_{v}.ogg", level(finish(x, 0.25, ring=0.2), -19.0, peak_cap=-2.5))
+    snap, latch, servo = ear("shutter_snap_1"), ear("latch_1"), ear("charge_air")
+    lids = [(peaked(cut(servo, 0, 0.6, fade_in=0.05, fade_out=0.25)), 0, -9)]
+    for i in range(12):
+        lids += [(peaked(down(snap, 5 + rng.uniform(-1.5, 1.5))), 0.03 + 0.043 * i + rng.uniform(0, 0.012), -2 - 0.25 * i), (peaked(down(latch, 6 + rng.uniform(-2, 2))), 0.035 + 0.043 * i, -7)]
+    write("harbinger/open.ogg", level(finish(stack(0.95, *lids), 0.2), -20.0, peak_cap=-3.0))
+    launches = [peaked(cut(missile, t0, t0 + 0.75, fade_in=0.002, fade_out=0.4)) for t0 in (0.49, 3.79)]
+    for v in range(2):
+        lay = [(peaked(ear("sub_kick")), 0, -5), (peaked(down(launches[v], 4)), 0, -1)]
+        for i in range(24):
+            lay.append((pitch(launches[i % 2], 2 ** (rng.uniform(-1, 7) / 12)), 0.02 + 0.049 * i + rng.uniform(0, 0.02), -4 - 3 * rng.random()))
+        dry = stack(2.6, *lay)
+        full = stack(3.2, (dry, 0, 0), (outdoor(dry[:int(1.4 * RATE)], 1.8, 0.5, 2000, 91 + v), 0.05, -12))
+        write(f"harbinger/launch_{v}.ogg", level(finish(full, 1.0), -17.0, peak_cap=-1.5))
+        if v == 0: write("harbinger/launch_tail.ogg", level(finish(muffle(full, 800), 1.0), -19.5, peak_cap=-2.5))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -622,6 +689,10 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "deflector":
     deflector_sfx()
+    sys.exit()
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "railhydra":
+    railhydra_sfx()
     sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "firestorm":
@@ -932,3 +1003,4 @@ if __name__ == "__main__":
     deflector_sfx()
     reaper_sfx()
     firestorm_sfx()
+    railhydra_sfx()

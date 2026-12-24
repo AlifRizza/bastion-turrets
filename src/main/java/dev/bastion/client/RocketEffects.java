@@ -49,24 +49,26 @@ public final class RocketEffects {
             Vec3 velocity = rocket.getDeltaMovement();
             if (velocity.lengthSqr() < 1e-6) continue;
             Vec3 back = velocity.normalize().reverse();
-            boolean missile = rocket.getType() == BastionEntities.TURRET_MISSILE.get();
+            boolean micro = rocket.getType() == BastionEntities.TURRET_MICRO_MISSILE.get();
+            if (micro) SwarmEffects.follow(rocket, rocket.getBoundingBox().getCenter().add(back.scale(0.15)));
+            boolean missile = micro || rocket.getType() == BastionEntities.TURRET_MISSILE.get();
             boolean storm = rocket.getType() == BastionEntities.TURRET_FIRESTORM_SHELL.get(), shell = storm || rocket.getType() == BastionEntities.TURRET_MORTAR_SHELL.get();
             boolean cluster = storm || rocket.getType() == BastionEntities.TURRET_CLUSTER_ROCKET.get(); // the Firestorm's big shell trails a thick column too
             Vec3 tail = rocket.getBoundingBox().getCenter().add(back.scale(cluster ? 0.5 : missile ? 0.2 : 0.3));
             VfxParams params = VfxParams.of().color(EXHAUST).seed(level.getGameTime() * 31 + rocket.getId());
-            if (cluster) { // four fly a volley of 24 blasts: few particles, the thick ribbon does the work
-                if (level.getGameTime() % 2 == 0) VfxManager.play(VfxPresets.CLUSTER_TRAIL, tail, back, params);
-                SmokeTrailRenderer.addColumn(rocket.getId(), tail, level.getGameTime());
+            if (micro) { // its thread is all it trails
             } else {
-                VfxManager.play(shell ? VfxPresets.MORTAR_TRAIL : missile ? VfxPresets.MISSILE_TRAIL : VfxPresets.ROCKET_TRAIL, tail, back, params);
-                SmokeTrailRenderer.add(rocket.getId(), tail, missile || shell, level.getGameTime());
+                if (shell && !storm) VfxManager.play(VfxPresets.MORTAR_TRAIL, tail, back, params);
+                else if (!missile) VfxManager.play(VfxPresets.ROCKET_TRAIL, tail, back, params);
+                SmokeTrailRenderer.add(rocket.getId(), rocket, tail, cluster ? SmokeTrailRenderer.Kind.COLUMN : shell ? SmokeTrailRenderer.Kind.SHELL
+                        : missile ? SmokeTrailRenderer.Kind.MISSILE : SmokeTrailRenderer.Kind.ROCKET, level.getGameTime());
             }
-            DynamicLightManager.add(rocket, tail, shell ? 8 : missile ? 9 : 12, 2);
+            if (!micro || rocket.getId() % 6 == 0) DynamicLightManager.add(rocket, tail, shell ? 8 : missile ? 9 : 12, 2);
             // Missiles roar quieter than rockets, and only MAX_MISSILE_ROARS at a time (one waiting its turn starts
             // mid-flight); before 10-14 they had none, so their flight went silent right after the launch.
             boolean roar = !shell && (!missile || missileRoars(level) < MAX_MISSILE_ROARS);
             if (roar && ROARING.add(rocket.getId())) {
-                Minecraft.getInstance().getSoundManager().play(new Roar(rocket, missile ? 0.6f : 0.9f));
+                Minecraft.getInstance().getSoundManager().play(new Roar(rocket, micro ? 0.4f : missile ? 0.6f : 0.9f));
             }
         }
         ROARING.retainAll(alive);
@@ -75,7 +77,7 @@ public final class RocketEffects {
     private static int missileRoars(ClientLevel level) {
         int roaring = 0;
         for (int id : ROARING) {
-            if (level.getEntity(id) instanceof TurretRocketEntity r && r.getType() == BastionEntities.TURRET_MISSILE.get()) roaring++;
+            if (level.getEntity(id) instanceof TurretRocketEntity r && (r.getType() == BastionEntities.TURRET_MISSILE.get() || r.getType() == BastionEntities.TURRET_MICRO_MISSILE.get())) roaring++;
         }
         return roaring;
     }

@@ -92,7 +92,7 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 - [ ] Sniper: locks on, a green laser sight grows thicker for ~1.5 s (with a charging whine), then one heavy crack; two mobs in a line both get hit.
 - [ ] Sniper re-charges from zero when its target moves out of the sights or dies mid-charge.
 - [ ] Rocket Launcher: rockets fly visibly (glow, motor roar), lead running mobs, and explode on impact without breaking blocks.
-- [ ] Smoke trails: rockets leave a thick grey trail, missiles a thinner white one that follows their curve; it starts right at the glowing nozzle (no gap), runs straight into the explosion, which happens where the rocket meets the mob's body (not at its feet), widens, drifts up and fades over ~2 s; smooth bends, no flat shards; dark at night.
+- [ ] Smoke trails: every rocket and missile (Salvo Pod, Hydra, Cluster Battery, Javelin climbing and diving) has a bright engine and a tapering orange flame that bends with its path (0.6.7), and behind it a soft trail, thick for rockets, thinner and whiter for missiles; it starts right at the glowing nozzle (no gap), runs straight into the explosion, which happens where the rocket meets the mob's body (not at its feet), widens, drifts up and fades over ~2 s; smooth bends, no flat shards; dark at night.
 - [ ] Several mobs in range: when a target dies, the turret takes the next one at once. The Flamethrower's flame stays on while it swings to the next mob and only stops when nothing is left in range; the Machine Gun keeps firing through short swings (up to ~30°).
 - [ ] Explosion: white flash, a front of fire snapping over the ground to the blast's edge, a rolling ball of fire that cools into smoke (up to ~5 s), hot jets, a ring of dust, a scorch mark on the floor/wall that was hit (0.6.2: details in "Shockwaves").
 - [ ] Tubes: four rockets sit in the tubes; each shot empties only its own tube, a new rocket slides in ~1 s later; with no ammo the tubes run empty.
@@ -1295,3 +1295,28 @@ about 20 blocks away. Look at everything once by day and once by night.
 15. **Multiplayer**: a 0.6.5 client cannot join a 0.6.6 server (network protocol 21).
 16. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 5 Firestorms 99 -> 55 FPS, 10 Mortar Mk2 80 -> 44.
 17. GameTests: `MortarUpgradeTests`, `FirestormTests`. Dev scene: `-Pshowcase=firestorm`.
+
+## Railgun and Hydra paths (0.6.7)
+
+Take them with `/bastiondev turret railgun_mk2`, `oblivion_rail_cannon`, `hydra_missile_pod_mk2` and `harbinger_swarm_array` (the first and third on a Large base, the others on a Fortress base). Targets: `/bastiondev spawn minecraft:zombie 100 30`
+about 25 blocks away, a giant: `/bastiondev spawn minecraft:ravager 1000 1`. Look at everything once by day and once by night.
+
+1. **Railgun Mk2**: armour, two bottles on its side, a heavy muzzle, a hazard band. What survives its slug is **Fractured**: ice-white cracks like broken armoured glass over the body for 6 s; your own blows hurt it 20 % more too. Milk does not help it.
+2. **Oblivion Rail-Cannon, charging** (6 s): the drum of capacitors spins up, the rings light up one after another, the claws open, air is drawn into the mouth, a white light swells there.
+3. **Its shot**: a thick blue-white line through every mob on it, rings running along it, glowing holes where it went through a wall, plasma that hangs in the air a moment. No block is broken.
+4. **Through walls**: put a giant behind a wall up to 8 blocks thick: it is aimed at, and glows through the wall while the gun charges. Behind 9 blocks it is not. Small mobs behind a wall are not aimed at, but are hit when they stand in the line. Other foes within 6 blocks of a target are thrown and take half the base damage (60), once a shot; friends nothing.
+5. **Bosses**: a Wither loses its effects, stands still for 2.5 s (a second gun cannot hold it again within 8 s; its boss bar stands still too and drops when it moves again), and dies in one or two shots. While a Wither still charges up, a shot does nothing to it. Turrets still never shoot the Ender Dragon, nor aim at it.
+6. **Friends**: villagers, pets, you and trusted players in the line are not hurt, behind a wall neither. Under Overwatch it hits whoever stands before the first wall, like every gun; behind that wall the turret's own filter decides.
+7. **Hydra Mk2**: a fourth row on both pods: sixteen missiles show, reload one by one, and leave in one salvo. Under Overwatch 16 locks.
+8. **Harbinger Swarm Array**: the tower stands square on its base and never turns, not under Overwatch either; the lids open row by row, 48 missiles climb, weave and dive, two for each mob; the cells stand empty until the lids are shut again. At a lone giant all of them go for it.
+9. **Turning back**: kill their targets while they fly: they turn to the next mob, or burst after a second when nobody is left. Taking control in the middle of a volley ends the volley.
+10. **Walls and roofs**: it shoots over walls. Under a ceiling the missiles climb less; with less than 5 free blocks above the tower it does not fire.
+11. **Overwatch**: the Harbinger takes 16 locks by click (one mob can take several), three missiles each. The Rail-Cannon fires along your crosshair.
+12. **HP field**: Status tab of a Railgun Mk1, Mk2 or Rail-Cannon, under the modules: type 300 and it leaves everything under 300 max health alone, 0 and it shoots at all again. It survives a reload and goes along with the Turret Configurator. No other turret shows it.
+   **Shots**: Laser Rifle, Laser Scythe, Railguns, Longshot, Reaper, Ion, bullets: no flat end at the gun, the target or a wall, no edge along the line, near and far.
+12a. **Upgrade**: Mk1 + Augment Core Mk2 at the Module Workstation; Mk2 + Augment Core Mk3 + Oblivion Rails and Flux Capacitor, or Swarm Silo and Swarm Guidance Core, at the Part Assembler.
+13. **Sounds**: listen first to `build/sfx-sheets/068_oblivion_schedule.wav` and `069_harbinger_schedule.wav`.
+14. **Multiplayer**: a 0.6.6 client cannot join a 0.6.7 server (network protocol 22).
+15. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 5 Harbingers 59 -> 51 FPS, 5 Rail-Cannons 70 -> 46.
+16. GameTests: `RailgunUpgradeTests`, `HydraUpgradeTests`, `OblivionTests`, `HarbingerTests`. Dev scenes: `-Pshowcase=railhydra`, `-Pshowcase=rockets` (every rocket in flight, by day and night).
+    Load on the M4 (2026-12-25), 10 Hydra Mk2 against 300 zombies: 126 FPS with the zombies alone, 88 in combat, 117 without the blasts.

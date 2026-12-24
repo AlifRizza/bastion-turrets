@@ -29,7 +29,6 @@ import java.util.Set;
  * faint aiming laser runs from the sensor to the target while the turret engages.
  */
 public final class TurretHolograms {
-    private static final ResourceLocation LASER = Bastion.id("textures/vfx/tracer.png");
     private static final Set<Long> LOCKED = new HashSet<>();
 
     /** One reticle to draw. */
@@ -84,8 +83,8 @@ public final class TurretHolograms {
             if (target != null) lasers.add(new Laser(client.sensor, target.getEyePosition(partialTick), 0.012f, color, 0.22f));
         }
         if (!lasers.isEmpty()) {
-            VertexConsumer buffer = buffers.getBuffer(BastionRenderTypes.additiveGlow(LASER));
-            for (Laser l : lasers) TrailRenderer.segment(buffer, poseStack.last().pose(), camera.getPosition(), l.from, l.to, l.width, l.rgb, l.alpha);
+            VertexConsumer buffer = buffers.getBuffer(BastionRenderTypes.smoothGlow(SoftBeam.GLOW));
+            for (Laser l : lasers) SoftBeam.draw(buffer, poseStack.last().pose(), camera.getPosition(), l.from, l.to, l.width, l.rgb, l.alpha, 0.4, 0.3, 12);
         }
         for (Sign s : signs) HologramRenderer.image(poseStack, buffers, camera, HologramRenderer.RETICLE, s.at, s.size, s.roll, s.argb, s.alpha, time);
         for (Sign s : signs) HologramRenderer.scanlines(poseStack, buffers, camera, s.at, s.size, s.roll, s.argb, s.alpha, time);

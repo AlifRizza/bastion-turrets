@@ -75,6 +75,15 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> THUNDERHEAD_CHARGE = register("thunderhead.charge");
     public static final RegistryObject<SoundEvent> THUNDERHEAD_STRIKE = register("thunderhead.strike");
     public static final RegistryObject<SoundEvent> THUNDERHEAD_STRIKE_TAIL = register("thunderhead.strike_tail");
+    /** Oblivion Rail-Cannon: the 6 s wind-up, the shot, where it hits; Fractured: a body cracks. Harbinger: its lids, the volley leaving. */
+    public static final RegistryObject<SoundEvent> OBLIVION_CHARGE = register("oblivion.charge");
+    public static final RegistryObject<SoundEvent> OBLIVION_FIRE = register("oblivion.fire");
+    public static final RegistryObject<SoundEvent> OBLIVION_FIRE_TAIL = register("oblivion.fire_tail");
+    public static final RegistryObject<SoundEvent> OBLIVION_IMPACT = register("oblivion.impact");
+    public static final RegistryObject<SoundEvent> FRACTURE_CRACK = register("fracture.crack");
+    public static final RegistryObject<SoundEvent> HARBINGER_OPEN = register("harbinger.open");
+    public static final RegistryObject<SoundEvent> HARBINGER_LAUNCH = register("harbinger.launch");
+    public static final RegistryObject<SoundEvent> HARBINGER_LAUNCH_TAIL = register("harbinger.launch_tail");
     public static final RegistryObject<SoundEvent> RAILGUN_CHARGE = register("railgun.charge");
     public static final RegistryObject<SoundEvent> RAILGUN_FIRE = register("railgun.fire");
     public static final RegistryObject<SoundEvent> RAILGUN_FIRE_TAIL = register("railgun.fire_tail");

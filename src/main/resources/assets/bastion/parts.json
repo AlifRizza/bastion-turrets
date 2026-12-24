@@ -875,6 +875,26 @@
       "band_3"
     ]
   },
+  "oblivion_rails": {
+    "model": "oblivion_turret",
+    "texture": "item/oblivion_turret",
+    "bones": ["barrel_0", "spines", "glow_channel", "coils", "coil_rims", "coil_spokes", "glow_coil_0", "glow_coil_1", "glow_coil_2", "glow_coil_3", "glow_coil_4", "glow_coil_5", "claw_0", "glow_claw_0", "claw_1", "glow_claw_1", "claw_2", "glow_claw_2", "claw_3", "glow_claw_3"]
+  },
+  "flux_capacitor": {
+    "model": "oblivion_turret",
+    "texture": "item/oblivion_turret",
+    "bones": ["capacitor", "cans", "glow_capacitor"]
+  },
+  "swarm_silo": {
+    "model": "harbinger_turret",
+    "texture": "item/harbinger_turret",
+    "bones": ["pod_0", "pod_bands_0", "glow_pod_0", "wells_0", "missiles_0", "tips_0"]
+  },
+  "swarm_guidance_core": {
+    "model": "harbinger_turret",
+    "texture": "item/harbinger_turret",
+    "bones": ["corner_0", "mast_0", "glow_corner_0", "glow_warn_0", "radar", "glow_radar"]
+  },
   "firestorm_barrel": {
     "model": "firestorm_turret",
     "texture": "item/firestorm_turret",

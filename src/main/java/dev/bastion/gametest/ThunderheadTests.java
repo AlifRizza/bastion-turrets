@@ -101,6 +101,7 @@ public class ThunderheadTests {
 
     private static LivingEntity husk(GameTestHelper helper, BlockPos pos) {
         LivingEntity husk = helper.spawnWithNoFreeWill(EntityType.HUSK, pos);
+        Loaded.await(helper, husk.position());
         husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
         husk.setHealth(1000);
         return husk;

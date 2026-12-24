@@ -62,6 +62,8 @@ public final class BastionWeaponTypes {
     public static final RegistryObject<WeaponType> LASER_SCYTHE = REGISTER.register("laser_scythe", LaserScytheWeapon::new);
     public static final RegistryObject<WeaponType> RAILGUN = REGISTER.register("railgun", RailgunWeapon::new);
     public static final RegistryObject<WeaponType> MORTAR = REGISTER.register("mortar", MortarWeapon::new);
+    public static final RegistryObject<WeaponType> OBLIVION = REGISTER.register("oblivion", dev.bastion.weapon.types.OblivionWeapon::new);
+    public static final RegistryObject<WeaponType> HARBINGER = REGISTER.register("harbinger", dev.bastion.weapon.types.HarbingerWeapon::new);
     public static final RegistryObject<WeaponType> FIRESTORM = REGISTER.register("firestorm", dev.bastion.weapon.types.FirestormWeapon::new);
     public static final RegistryObject<WeaponType> REPULSOR = REGISTER.register("repulsor", RepulsorWeapon::new);
     public static final RegistryObject<WeaponType> REPULSOR_DOME = REGISTER.register("repulsor_dome", RepulsorDomeWeapon::new);

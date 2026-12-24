@@ -3,6 +3,7 @@
   "weapons": [
     "bastion:rocket_launcher",
     "bastion:rocket_launcher_mk2",
+    "bastion:missile_launcher_mk2",
     "bastion:missile_launcher"
   ]
 }

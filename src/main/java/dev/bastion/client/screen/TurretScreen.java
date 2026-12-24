@@ -7,6 +7,7 @@ import dev.bastion.network.BastionNetwork;
 import dev.bastion.network.HubAction;
 import dev.bastion.network.TurretConfigUpdate;
 import dev.bastion.registry.BastionItems;
+import dev.bastion.registry.BastionWeaponTypes;
 import dev.bastion.turret.BaseKind;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.TurretInventory;
@@ -18,6 +19,7 @@ import dev.bastion.weapon.StatSheet;
 import dev.bastion.weapon.WeaponData;
 import dev.bastion.weapon.WeaponModuleItem;
 import dev.bastion.weapon.WeaponStatRows;
+import dev.bastion.weapon.types.RailgunWeapon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -58,12 +60,17 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     private static final int TRUSTED_LIST_Y = 50, TRUSTED_ROWS = 4, RULE_LIST_Y = 130, RULE_ROWS = 5;
     private static final int TAB_SIZE = 24, TAB_X = -23, TAB_Y = 8, TAB_GAP = 26;
 
+    private static final int MIN_HEALTH_X = TurretMenu.MODIFIER_X + 21, MIN_HEALTH_Y = 80;
+
     private enum Tab {STATUS, TARGETING, INFO}
 
     private Tab tab = Tab.STATUS;
     @Nullable
     private FlatButton fireModeButton;
     private EditBox trustedBox, searchBox;
+    /** Railguns, in the fire mode button's place: the least max health they shoot at. */
+    @Nullable
+    private EditBox minHealthBox;
     private String trustedDraft = "", search = "";
     private int trustedScroll, ruleScroll;
 
@@ -81,6 +88,7 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     protected void init() {
         super.init();
         fireModeButton = null;
+        minHealthBox = null;
         menu.slotsVisible = tab == Tab.STATUS;
         addRenderableWidget(new FlatButton(leftPos + imageWidth - 38, topPos + 5, 28, 11,
                 () -> Component.translatable(menu.enabled ? "gui.bastion.turret.on" : "gui.bastion.turret.off"),
@@ -103,6 +111,14 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
                         sendConfig();
                     }));
             fireModeButton.visible = supportsSalvo();
+            minHealthBox = textBox(leftPos + MIN_HEALTH_X, topPos + MIN_HEALTH_Y, TurretMenu.MODIFIER_X - 1 + 56 - MIN_HEALTH_X, Integer.toString(menu.filter.minHealth), "gui.bastion.min_health.hint");
+            minHealthBox.setMaxLength(6);
+            minHealthBox.setFilter(s -> s.matches("[0-9]*"));
+            minHealthBox.setResponder(s -> {
+                menu.filter.minHealth = s.isEmpty() ? 0 : Integer.parseInt(s);
+                sendConfig();
+            });
+            minHealthBox.visible = picksByHealth();
         }
         if (tab == Tab.TARGETING) initTargeting();
     }
@@ -117,11 +133,17 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
         return data != null && data.params().containsKey("salvo_interval");
     }
 
-    /** The weapon can change while the screen is open; the fire mode button follows it. */
+    private boolean picksByHealth() {
+        WeaponData data = menu.turret().weaponData();
+        return data != null && BastionWeaponTypes.REGISTRY.get().getValue(data.type()) instanceof RailgunWeapon;
+    }
+
+    /** The weapon can change while the screen is open; the fire mode button and the health field follow it. */
     @Override
     protected void containerTick() {
         super.containerTick();
         if (fireModeButton != null) fireModeButton.visible = tab == Tab.STATUS && supportsSalvo();
+        if (minHealthBox != null) minHealthBox.visible = picksByHealth();
     }
 
     private void initTargeting() {
@@ -228,6 +250,7 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
             }
             Slot connector = menu.slots.get(TurretInventory.CONNECTOR);
             if (!makeshift() && !connector.hasItem()) graphics.blit(TEXTURE, leftPos + connector.x, topPos + connector.y, CONNECTOR_ICON_U, CONNECTOR_ICON_V, 16, 16);
+            if (minHealthBox != null && minHealthBox.visible) frame(graphics, MIN_HEALTH_X, MIN_HEALTH_Y, TurretMenu.MODIFIER_X - 1 + 56 - MIN_HEALTH_X, 12);
             float hp = menu.maxHealth() > 0 ? menu.health() / menu.maxHealth() : 1;
             gauge(graphics, HP_BAR_X, hp, hp < 0.3f ? 0xFFFF5A4F : 0xFF7CFF8A);
             if (menu.maxEnergy() > 0) { // energy weapons (Tesla Coil) have no heat: the second gauge is their capacitor
@@ -295,6 +318,7 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
         fit(graphics, Component.translatable("gui.bastion.turret.weapon"), 10, GROUP_LABEL_Y, ammoX - 4 - 10, MUTED);
         fit(graphics, Component.translatable("gui.bastion.turret.ammo"), ammoX, GROUP_LABEL_Y, modulesX - 4 - ammoX, MUTED);
         if (!makeshift()) fit(graphics, Component.translatable("gui.bastion.turret.modules"), modulesX, GROUP_LABEL_Y, imageWidth - 10 - modulesX, MUTED);
+        if (minHealthBox != null && minHealthBox.visible) fit(graphics, Component.translatable("gui.bastion.min_health"), modulesX, MIN_HEALTH_Y + 2, MIN_HEALTH_X - 2 - modulesX, MUTED);
         fit(graphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, imageWidth - 10 - inventoryLabelX, MUTED);
         renderStateLamp(graphics);
     }
@@ -363,6 +387,10 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
                     ? turret.clientController() : null;
             if (controller != null) lines.add(Component.translatable("gui.bastion.turret.manual", controller).withStyle(ChatFormatting.GOLD));
             graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+            return;
+        }
+        if (minHealthBox != null && minHealthBox.visible && x >= TurretMenu.MODIFIER_X - 1 && x < TurretMenu.MODIFIER_X + 55 && y >= MIN_HEALTH_Y && y < MIN_HEALTH_Y + 12) {
+            graphics.renderTooltip(font, font.split(Component.translatable(menu.filter.minHealth > 0 ? "gui.bastion.min_health.tooltip" : "gui.bastion.min_health.tooltip_all", menu.filter.minHealth), 190), mouseX, mouseY);
             return;
         }
         if (y < BAR_Y || y >= BAR_Y + BAR_H) return;
@@ -472,6 +500,8 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Vanilla leaves a text box its focus when the click lands beside it: over the slots its keys would go on typing.
+        if (getFocused() instanceof EditBox box && !box.isMouseOver(mouseX, mouseY)) setFocused(null);
         for (Tab t : Tab.values()) {
             if (overTab(t, mouseX, mouseY)) {
                 switchTab(t);
@@ -529,8 +559,10 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     /** Typing in a text box must not close the screen (inventory key) or swap hotbar slots (number keys). */
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (getFocused() instanceof EditBox box && box.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
-            if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && box == trustedBox) addTrusted();
+        if (getFocused() instanceof EditBox box && box.canConsumeInput() && key != GLFW.GLFW_KEY_ESCAPE) {
+            boolean enter = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+            if (enter && box == trustedBox) addTrusted();
+            else if (enter && box == minHealthBox) setFocused(null);
             else box.keyPressed(key, scanCode, modifiers);
             return true;
         }

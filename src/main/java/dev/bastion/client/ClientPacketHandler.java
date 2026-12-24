@@ -92,6 +92,14 @@ public final class ClientPacketHandler {
         FirestormEffects.sync(message);
     }
 
+    public static void railBeam(dev.bastion.network.RailBeamEvent message) {
+        OblivionEffects.beam(message);
+    }
+
+    public static void fractured(dev.bastion.network.FractureSync message) {
+        FractureEffects.fractured(message.entityId(), message.ticks());
+    }
+
     public static void marked(dev.bastion.network.MarkSync message) {
         MarkEffects.set(message.entityId(), message.ticks());
     }
@@ -198,6 +206,10 @@ public final class ClientPacketHandler {
             rocketBlast(level, event, VfxPresets.JAVELIN_EXPLOSION);
             level.playLocalSound(at.x, at.y, at.z, BastionSounds.JAVELIN_EXPLODE.get(), SoundSource.HOSTILE, 3f,
                     0.94f + level.random.nextFloat() * 0.12f, false);
+            return;
+        }
+        if (event.kind() == TurretImpactEvent.MICRO_BLAST) {
+            SwarmEffects.blast(level, event);
             return;
         }
         if (event.kind() == TurretImpactEvent.FIRESTORM_BLAST) {

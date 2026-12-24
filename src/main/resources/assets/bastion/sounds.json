@@ -667,6 +667,98 @@
       }
     ]
   },
+  "oblivion.charge": {
+    "subtitle": "subtitles.bastion.oblivion.charge",
+    "sounds": [
+      {
+        "name": "bastion:oblivion/charge",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "oblivion.fire": {
+    "subtitle": "subtitles.bastion.oblivion.fire",
+    "sounds": [
+      {
+        "name": "bastion:oblivion/fire_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:oblivion/fire_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "oblivion.fire_tail": {
+    "subtitle": "subtitles.bastion.oblivion.fire_tail",
+    "sounds": [
+      {
+        "name": "bastion:oblivion/fire_tail",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "oblivion.impact": {
+    "subtitle": "subtitles.bastion.oblivion.impact",
+    "sounds": [
+      {
+        "name": "bastion:oblivion/impact_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:oblivion/impact_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fracture.crack": {
+    "subtitle": "subtitles.bastion.fracture.crack",
+    "sounds": [
+      {
+        "name": "bastion:fracture/crack_0",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "bastion:fracture/crack_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "bastion:fracture/crack_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "harbinger.open": {
+    "subtitle": "subtitles.bastion.harbinger.open",
+    "sounds": [
+      {
+        "name": "bastion:harbinger/open",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "harbinger.launch": {
+    "subtitle": "subtitles.bastion.harbinger.launch",
+    "sounds": [
+      {
+        "name": "bastion:harbinger/launch_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:harbinger/launch_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "harbinger.launch_tail": {
+    "subtitle": "subtitles.bastion.harbinger.launch_tail",
+    "sounds": [
+      {
+        "name": "bastion:harbinger/launch_tail",
+        "attenuation_distance": 128
+      }
+    ]
+  },
   "railgun.charge": {
     "subtitle": "subtitles.bastion.railgun.charge",
     "sounds": [

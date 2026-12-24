@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.6
+# Upload sheet: 0.6.7
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.6/bastion-1.20.1-0.6.6.jar` (built from its commit) |
-| Version number         | 0.6.6                                                     |
-| Version name           | Bastion Turrets 0.6.6                                     |
+| File                   | `build/upload/0.6.7/bastion-1.20.1-0.6.7.jar` (built from its commit) |
+| Version number         | 0.6.7                                                     |
+| Version name           | Bastion Turrets 0.6.7                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,7 +70,7 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.6 now.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.7 now.
 
 0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
 0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
@@ -80,6 +80,35 @@ Longshot lines.
 
 0.6.6 (user 2026-12-24): the Mortar's path (round fires with a new look, Hellfire Mortar Mk2, the Cataclysm Firestorm); committed 2026-12-24, not uploaded.
 `DESCRIPTION.*` say 49 turrets and have the Mortar lines.
+
+0.6.7 (user 2026-12-24): the Railgun's and the Hydra's paths (four new turrets); committed 2026-12-25, not uploaded. `DESCRIPTION.*` say 53 turrets and have their lines.
+
+## Changelog: 0.6.7
+
+Committed 2026-12-25. Network protocol 22: 0.6.6 clients cannot join a 0.6.7 server.
+
+```
+New: nowhere to hide
+- Railgun Mk2 (Augment Core Mk2 at the Module Workstation): 85 damage (was 60), 100 blocks, a shot every 4.4 s, x2.2 to bosses and everything over 150 max health.
+  What survives is Fractured: it takes 20 % more damage from everything, you too, for 6 s.
+- Oblivion Rail-Cannon (Mk3 of the Railgun, Fortress Turret Base): charges for 6 s, then an instant line through everyone on it and up to 8 blocks of wall, which it
+  leaves whole. It finds bosses behind walls. The more health they have, the harder it hits; it takes their buffs off, staggers them and finishes them faster under 25 % health.
+  Enemies within 6 blocks of a target take half its base damage.
+- Hydra Missile Pod Mk2 (Augment Core Mk2): sixteen missiles, 10 + 8 damage, 56 blocks, and a missile whose target dies looks farther for another.
+- Harbinger Swarm Array (Mk3 of the Hydra, Fortress Turret Base): forty-eight small missiles every 12 s, winding through the sky over any wall, two each for up to
+  24 targets on the ground and in the air, or all of them for a lone boss.
+
+- Railguns: set the least max health worth a slug in the turret's screen, and it waits for the boss (0 = shoots at everything).
+
+Changed
+- Lasers, rail shots, tracers and bolts are drawn anew: soft along the whole line, with no cut-off ends.
+- Every rocket and missile burns: a bright engine, a flame that bends with its flight and a smooth trail (Salvo Pod, Hydra, Cluster Battery, Javelin).
+- Railgun -> Railgun Mk1, Hydra Missile Pod -> Hydra Missile Pod Mk1 (your turrets are unchanged).
+
+Fixed
+- Turrets, missiles and drones no longer go for the Ender Dragon and waste their ammo: no shot of theirs ever hurt it.
+- The Railgun's wind-up falls silent when its target is gone.
+```
 
 ## Changelog: 0.6.6
 

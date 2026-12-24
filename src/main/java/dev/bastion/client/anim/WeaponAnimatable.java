@@ -65,6 +65,8 @@ public class WeaponAnimatable implements GeoAnimatable {
     public float doors, prevDoors;
     /** Reaper Marksman: its steering vanes, this and last tick: 0 along the barrel, 1 swung open (while it charges). */
     public float vanes, prevVanes;
+    /** Harbinger: how many of its five blocks of cells stand empty (tower, then the pods). */
+    public int cellsEmpty;
     /** Skyguard: each pod's aim (Minecraft yaw, pitch), eased toward the server's (PodSync) every client tick; null until the first sync. */
     public float[] podYaw, prevPodYaw, podPitch, prevPodPitch;
     /**

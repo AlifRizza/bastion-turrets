@@ -1,0 +1,142 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "side",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        135,
+        0
+      ],
+      "translation": [
+        6.11,
+        -1.88,
+        -7.62
+      ],
+      "scale": [
+        0.144,
+        0.144,
+        0.144
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -2.32,
+        4.08
+      ],
+      "scale": [
+        0.068,
+        0.068,
+        0.068
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        7.68,
+        -4.37,
+        0.0
+      ],
+      "scale": [
+        0.128,
+        0.128,
+        0.128
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        -4.65,
+        -8.16
+      ],
+      "scale": [
+        0.136,
+        0.136,
+        0.136
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.47,
+        -4.42
+      ],
+      "scale": [
+        0.091,
+        0.091,
+        0.091
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.47,
+        -4.42
+      ],
+      "scale": [
+        0.091,
+        0.091,
+        0.091
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        170,
+        0
+      ],
+      "translation": [
+        1.1,
+        -3.62,
+        -6.26
+      ],
+      "scale": [
+        0.106,
+        0.106,
+        0.106
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        190,
+        0
+      ],
+      "translation": [
+        -1.1,
+        -3.62,
+        -6.26
+      ],
+      "scale": [
+        0.106,
+        0.106,
+        0.106
+      ]
+    }
+  }
+}

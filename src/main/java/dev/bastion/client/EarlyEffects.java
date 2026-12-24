@@ -90,7 +90,7 @@ public final class EarlyEffects {
             VfxParams params = VfxParams.of().color(0xB0000000 | arrow.getColor() & 0xFFFFFF).seed(now * 31 + arrow.getId());
             boolean tipped = arrow.getColor() != -1;
             if (!arrow.stuck()) {
-                SmokeTrailRenderer.addWind(arrow.getId(), arrow.position().subtract(heading.scale(0.4)), now);
+                SmokeTrailRenderer.add(arrow.getId(), arrow, arrow.position().subtract(heading.scale(0.4)), SmokeTrailRenderer.Kind.WIND, now);
                 // Every other tick (vanilla: 2 swirls every tick): six arrows a volley stay inside the particle budget (PLAN 9).
                 if (tipped && (now + arrow.getId()) % 2 == 0) VfxManager.play(VfxPresets.ARROW_MIST, arrow.position(), UP, params);
                 continue;

@@ -522,6 +522,16 @@ def railgun(path):
     k.bone("muzzle_2", "barrel_0", pivot=(0, P + 3.5, RG_TIP))
     k.bone("muzzle_3", "barrel_0", pivot=(0, P - 3.5, RG_TIP))
     k.bone("eject_0", "body", pivot=(0, P + 8.2, 1.5))
+    # Mk2 (0.6.7): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. Armour over the
+    # receiver, a heavy brake round the rail tips, capacitor bottles on its right, a hazard band.
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[c for s in (-1, 1) for c in (
+        k.box("mk2side", *sorted((s * 8.4, s * 9.2))[:1], P - 4.0, -16.0, sorted((s * 8.4, s * 9.2))[1], P + 2.0, 5.0),
+        k.box("mk2roof" + ("r" if s > 0 else "l"), *sorted((s * 1.2, s * 6.6))[:1], P + 7.5, -15.0 if s > 0 else -7.0, sorted((s * 1.2, s * 6.6))[1], P + 8.9, -3.0))])
+    k.bone("mk2_brake", "barrel_0", pivot=(0, P, RG_TIP), cubes=[k.box("mk2brake", -6.4, P + 6.3, RG_TIP - 1.5, 6.4, P + 8.1, RG_TIP + 7.0), k.box("mk2brake", -6.4, P - 8.1, RG_TIP - 1.5, 6.4, P - 6.3, RG_TIP + 7.0)]
+           + [k.box("mk2cheek", *sorted((s * 5.2, s * 6.5))[:1], P + y0, RG_TIP - 1.4, sorted((s * 5.2, s * 6.5))[1], P + y1, RG_TIP + 6.0) for s in (-1, 1) for y0, y1 in ((1.8, 6.4), (-6.4, -1.8))])
+    k.bone("mk2_bottles", "body", pivot=(-16, P, -13), cubes=[c for y in (-3.4, 2.2) for c in tube_z(k, "mk2bottle", 2.3, -16.1, P + y, -20.0, -7.4)] + [k.box("mk2rack", -15.0, P - 2.6, -16.0, -8.2, P + 1.4, -11.6)])
+    k.bone("glow_mk2_bottles", "mk2_bottles", pivot=(-16, P, -13), cubes=[k.box("mk2glow", -18.55, P + y - 0.4, -18.4, -18.42, P + y + 0.4, -9.0) for y in (-3.4, 2.2)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -6.7, P + 7.45, 3.0, 6.7, P + 7.75, 5.4)])
     k.write("railgun_turret", path, bounds=(6, 4), offset=(0, 1, 0))
 
 
@@ -643,6 +653,132 @@ def firestorm(path):
     k.bone("rams", "body", pivot=(0, P, 0), cubes=rams)
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, tip - 0.3))
     k.write("firestorm_turret", path, bounds=(7, 6), offset=(0, 1.5, 0))
+
+
+# Oblivion Rail-Cannon (0.6.7, Mk3 of the Railgun). oblivion.json: pivot_height = OB_P / 16, muzzle_length = -OB_TIP / 16.
+OB_P, OB_TIP = 34.0, -96.0
+OB_COILS = (-29.0, -40.0, -51.0, -62.0, -73.0, -84.0)
+
+
+def ring_z(k, tag, P, r, d, z0, z1, width=None):
+    """A hollow ring of eight flat plates round the barrel's axis at height P, r inside, d thick."""
+    w = 2 * (r + d) * TAN22 if width is None else width
+    return [k.box(tag, -w / 2, P + r, z0 - 0.06 * (i % 2), w / 2, P + r + d, z1 - 0.06 * (i % 2), rot=[0, 0, 45 * i], pivot=[0, P, z0]) for i in range(8)]
+
+
+def oblivion(path):
+    """Oblivion Rail-Cannon for the Fortress Turret Base (look approved by the user 2026-12-24 from build/design-refs/oblivion_blockout.png):
+    two heavy barrels side by side with the channel between them, held by six hollow inductor rings that shrink towards the
+    muzzle, four claws round the mouth (claw_0..3, up, down, left, right of the axis; WeaponModel opens them as it charges) and behind the receiver a
+    drum of six capacitors (capacitor: WeaponModel spins it up). muzzle_0 = the mouth, muzzle_1 = the breech, eject_0 = the vents."""
+    k = SizedKit(256)
+    P, tip = OB_P, OB_TIP
+
+    def around(tag, x0, y0, z0, x1, y1, z1, n, turn=0.0):
+        return [k.box(tag, x0, P + y0, z0 - 0.02 * i, x1, P + y1, z1 - 0.02 * i, rot=[0, 0, turn + 360 / n * i], pivot=[0, P, z0]) for i in range(n)]
+
+    k.bone("root")
+    yaw, frame, strips = k.octagon("turn", 22.0, 0, 2.2) + k.octagon("deck", 19.0, 2.2, 4.6), [], []
+    for s in (-1, 1):
+        def span(a, b): return sorted((s * a, s * b))
+        (a0, a1), (u0, u1), (b0, b1), (r0, r1), (o0, o1), (c0, c1), (g0, g1) = span(15.0, 19.4), span(15.1, 19.3), span(15.4, 19.0), span(15.8, 18.6), span(19.4, 20.8), span(14.6, 20.0), span(20.8, 20.9)
+        yaw += [k.box("cheek", a0, 4.5, -10.0, a1, 18.0, 10.0), k.box("cheekup", u0, 16.5, -7.0, u1, P + 2.0, 7.0)]
+        frame += [k.box("brace", b0, 3.8, -14.0, b1, 8.0, 14.0), k.box("rib", r0, 5.4, -13.6, r1, 25.0, -10.4, rot=[-18, 0, 0], pivot=[0, 5.4, -12]),
+                  k.box("rib", r0, 5.4, 10.4, r1, 25.0, 13.6, rot=[18, 0, 0], pivot=[0, 5.4, 12]), k.box("cap", c0, P - 6.0, -6.0, c1, P + 6.0, 6.0),
+                  k.box("capin", o0, P - 3.8, -3.8, o1, P + 3.8, 3.8), k.box("panel", o0, 7.0, -7.2, o1, 16.0, 7.2)]
+        strips += [k.box("strip", g0, 8.6, z0, g1, 9.8, z1) for z0, z1 in ((-5.6, -2.4), (-1.6, 1.6), (2.4, 5.6))] + [k.box("capglow", g0, P - 1.7, -1.7, g1, P + 1.7, 1.7)]
+    k.bone("yaw_pivot", "root", cubes=yaw)
+    k.bone("yaw_frame", "yaw_pivot", cubes=frame)
+    k.bone("glow_strips", "yaw_pivot", cubes=strips)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -15.2, 15.2, 7.0))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=tube_z(k, "rcv", 11.2, 0, P, -16.0, 7.0) + tube_z(k, "rcvback", 9.0, 0, P, 6.6, 9.0) + [k.box("rcvtop", -4.4, P + 10.9, -13.0, 4.4, P + 13.4, 5.0)])
+    k.bone("bands", "body", pivot=(0, P, 0), cubes=tube_z(k, "band", 12.4, 0, P, -18.4, -14.4) + tube_z(k, "band", 12.2, 0, P, -3.0, -0.6))
+    k.bone("vent_l", "body", pivot=(-2.1, P + 13.4, 4), cubes=[k.box("vent", -3.4, P + 13.3, -1.6, -0.8, P + 14.6, 4.2)])
+    k.bone("vent_r", "body", pivot=(2.1, P + 13.4, 4), cubes=[k.box("vent", 0.8, P + 13.3, -1.6, 3.4, P + 14.6, 4.2)])
+    k.bone("eject_0", "body", pivot=(0, P + 14.8, 1.5))
+    k.bone("sensor", "body", pivot=(0, P + 15, -9), cubes=[k.box("scope", -2.2, P + 13.3, -13.6, 2.2, P + 17.0, -4.4), k.box("hood", -2.6, P + 16.6, -14.6, 2.6, P + 17.6, -8.0)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 15, -13.7), cubes=[k.box("lens", -1.4, P + 14.2, -13.75, 1.4, P + 16.4, -13.6)])
+    k.bone("glow_body", "body", pivot=(0, P, 0), cubes=around("window", -2.6, 11.22, -12.6, 2.6, 11.36, -10.8, 8) + around("window", -2.6, 11.22, -7.4, 2.6, 11.36, -5.6, 8))
+    cans = [(9.4 * math.sin(math.radians(60 * i)), P + 9.4 * math.cos(math.radians(60 * i))) for i in range(6)]
+    k.bone("capacitor", "body", pivot=(0, P, 16.5), cubes=tube_z(k, "core", 5.0, 0, P, 8.8, 24.6) + tube_z(k, "plate", 13.4, 0, P, 9.6, 11.4) + tube_z(k, "plate", 13.4, 0, P, 22.2, 24.0) + tube_z(k, "knob", 4.0, 0, P, 24.3, 26.0))
+    k.bone("cans", "capacitor", pivot=(0, P, 16.5), cubes=[c for x, y in cans for c in tube_z(k, "can", 3.4, x, y, 11.2, 22.4)])
+    k.bone("glow_capacitor", "capacitor", pivot=(0, P, 16.5), cubes=around("canglow", -0.9, 12.78, 12.6, 0.9, 12.95, 21.0, 6) + around("cell", -1.6, 6.6, 24.06, 1.6, 11.6, 24.22, 6))
+    barrels = []
+    for s in (-1, 1): barrels += tube_z(k, "barrel", 3.5, s * 5.0, P, -86.0, -15.0) + tube_z(k, "collar", 4.3, s * 5.0, P, -90.0, -85.8) + tube_z(k, "collar", 4.2, s * 5.0, P, -30.0, -18.0)
+    k.bone("barrel_0", "body", pivot=(0, P, -16), cubes=barrels)
+    k.bone("spines", "barrel_0", pivot=(0, P, -16), cubes=[k.box("spine", -1.9, P + 2.9, -84.0, 1.9, P + 6.6, -15.5), k.box("spine", -1.9, P - 6.6, -84.0, 1.9, P - 2.9, -15.5)])
+    k.bone("glow_channel", "barrel_0", pivot=(0, P, -50), cubes=[k.box("channel", -1.3, P - 1.1, -88.0, 1.3, P + 1.1, -18.0)]
+           + [k.box("fuse", -0.5, P + s * 6.65 - 0.12, z, 0.5, P + s * 6.65 + 0.12, z + 5.0) for s in (-1, 1) for z in (-78.4, -67.4, -56.4, -45.4, -34.4)])
+    rings, rims, spokes = [], [], []
+    for i, z in enumerate(OB_COILS):
+        r = 11.0 - 0.55 * i
+        rings += ring_z(k, "ring", P, r, 2.4, z, z + 4.6)
+        rims += ring_z(k, "rim", P, r + 2.3, 1.0, z + 0.9, z + 3.7)
+        spokes += [k.box("spoke", s * 9.6 - 1.4, P - 1.1, z + 0.6, s * 9.6 + 1.4, P + 1.1, z + 4.0) for s in (-1, 1)] + [k.box("spokev", -1.1, P + s * 8.2 - 2.0, z + 0.6, 1.1, P + s * 8.2 + 2.0, z + 4.0) for s in (-1, 1)]
+    k.bone("coils", "barrel_0", pivot=(0, P, -50), cubes=rings)
+    k.bone("coil_rims", "coils", pivot=(0, P, -50), cubes=rims)
+    k.bone("coil_spokes", "coils", pivot=(0, P, -50), cubes=spokes)
+    for i, z in enumerate(OB_COILS):  # one bone per ring: while charging, the client lights them breech to muzzle
+        r = 11.0 - 0.55 * i
+        k.bone(f"glow_coil_{i}", "coils", pivot=(0, P, z + 2.3), cubes=ring_z(k, "coilglow", P, r + 3.22, 0.24, z + 1.8, z + 2.8, width=2 * r * TAN22 * 0.8))
+    for i, rz in enumerate((0, 180, 90, -90)):
+        px, py = round(-math.sin(math.radians(rz))), round(math.cos(math.radians(rz)))
+        k.bone(f"claw_{i}", "barrel_0", pivot=(8.6 * px, P + 8.6 * py, -86.0), cubes=[k.box("claw", -2.6, P + 7.2, -98.0, 2.6, P + 10.4, -84.5, rot=[0, 0, rz], pivot=[0, P, 0]),
+               k.box("clawtip", -1.7, P + 5.8, -105.0, 1.7, P + 9.4, -97.0, rot=[0, 0, rz], pivot=[0, P, 0])])
+        k.bone(f"glow_claw_{i}", f"claw_{i}", pivot=(8.6 * px, P + 8.6 * py, -86.0), cubes=[k.box("clawglow", -0.6, P + 7.0, -96.6, 0.6, P + 7.24, -86.0, rot=[0, 0, rz], pivot=[0, P, 0])])
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, tip))
+    k.bone("muzzle_1", "barrel_0", pivot=(0, P, -18.0))
+    k.bone("muzzle_2", "barrel_0", pivot=(0, P + 9.0, -104.0))
+    k.bone("muzzle_3", "barrel_0", pivot=(0, P - 9.0, -104.0))
+    k.write("oblivion_turret", path, bounds=(15, 9), offset=(0, 2, 0))
+
+
+# Harbinger Swarm Array (0.6.7, Mk3 of the Hydra): MUST match HarbingerWeapon (PITCH, TOWER_TOP, POD_TOP, LEAN, POD_ROWS) and its cell numbering.
+HB_C, HB_TOP, HB_LOW, HB_LEAN, HB_ROWS = 4.7, 35.0, 20.0, 11, (-13.5, -18.2)
+
+
+def harbinger(path):
+    """Harbinger Swarm Array for the Fortress Turret Base (look approved by the user 2026-12-24 from build/design-refs/harbinger_blockout.png):
+    a stepped block of 48 upright cells: sixteen in the tower, eight in each of four lower pods leaning outward, every row under
+    its own lid (lid_t0..3, lid_<pod>_<row>: WeaponModel opens them), a strut and mast on every corner, a radar on one.
+    missiles_* = what stands in the cells (WeaponModel hides them once launched). muzzle_0 = the tower's top, muzzle_1..4 = the pods'."""
+    k = SizedKit(256)
+    top, low, c = HB_TOP, HB_LOW, HB_C
+    xs = [c * (i - 1.5) for i in range(4)]
+    k.bone("root")
+    k.bone("yaw_pivot", "root", cubes=k.octagon("turn", 22.0, 0, 2.2) + k.octagon("deck", 19.5, 2.2, 4.6))
+
+    def cells(name, parent, pivot, zs, y):
+        k.bone(f"wells_{name}", parent, pivot=pivot, cubes=[k.box("well", x - 1.95, y - 0.1, z - 1.95, x + 1.95, y + 0.08, z + 1.95) for x in xs for z in zs])
+        k.bone(f"missiles_{name}", parent, pivot=pivot, cubes=[k.box("missile", x - 1.25, y + 0.05, z - 1.25, x + 1.25, y + 0.7, z + 1.25) for x in xs for z in zs])
+        k.bone(f"tips_{name}", f"missiles_{name}", pivot=pivot, cubes=[k.box("tip", x - 0.75, y + 0.65, z - 0.75, x + 0.75, y + 1.4, z + 0.75) for x in xs for z in zs])
+
+    k.bone("tower", "yaw_pivot", pivot=(0, 5, 0), cubes=[k.box("tower", -9.2, 4.5, -9.2, 9.2, top - 1.6, 9.2)])
+    k.bone("tower_bands", "tower", pivot=(0, 5, 0), cubes=[k.box("lip", -9.9, top - 2.4, -9.9, 9.9, top, 9.9), k.box("band", -9.7, 24.0, -9.7, 9.7, 25.6, 9.7)]
+           + [k.box("rail", *sorted((s * 9.6, s * 9.9))[:1], top - 0.1, -9.85, sorted((s * 9.6, s * 9.9))[1], top + 1.55, 9.85) for s in (-1, 1)])
+    k.bone("glow_tower", "tower", pivot=(0, 28, 0), cubes=k.faces4("strip", 9.2, 27.2, 28.2, 12.0, 0.12) + k.faces4("dash", 9.2, 29.6, 30.6, 5.0, 0.12))
+    cells("t", "tower", (0, top, 0), xs, top)
+    for r, z in enumerate(xs):
+        hinge = z - c / 2 if r < 2 else z + c / 2
+        k.bone(f"lid_t{r}", "tower", pivot=(0, top + 1.6, hinge), cubes=[k.box("lid", -9.6, top + 1.6, z - c / 2 + 0.1, 9.6, top + 2.5, z + c / 2 - 0.1), k.box("lidrib", -9.4, top + 2.45, z - 0.5, 9.4, top + 2.9, z + 0.5)])
+    k.bone("muzzle_0", "tower", pivot=(0, top + 1, 0))
+    for i in range(4):
+        k.bone(f"side_{i}", "yaw_pivot", pivot=(0, 0, 0), rotation=[0, 90 * i, 0])
+        k.bone(f"pod_{i}", f"side_{i}", pivot=(0, 5, -10.4), rotation=[HB_LEAN, 0, 0], cubes=[k.box("pod", -9.8, 5.0, -21.2, 9.8, low - 1.4, -10.4)])
+        k.bone(f"pod_bands_{i}", f"pod_{i}", pivot=(0, 5, -10.4), cubes=[k.box("podlip", -10.3, low - 2.2, -21.8, 10.3, low, -10.2), k.box("podplate", -7.4, 7.0, -22.0, 7.4, 13.6, -21.1), k.box("podband", -10.1, 5.4, -21.6, 10.1, 6.6, -10.6)])
+        k.bone(f"glow_pod_{i}", f"pod_{i}", pivot=(0, 15, -21.3), cubes=[k.box("podstrip", -6.2, 15.0, -21.34, 6.2, 16.0, -21.1)] + [k.box("dot", x - 1.1, 9.6, -22.14, x + 1.1, 11.0, -21.9) for x in (-4.4, 0, 4.4)])
+        cells(str(i), f"pod_{i}", (0, low, -16), HB_ROWS, low)
+        for r, z in enumerate(HB_ROWS):
+            k.bone(f"lid_{i}_{r}", f"pod_{i}", pivot=(0, low + 1.6, z - c / 2), cubes=[k.box("podlid", -10.0, low + 1.6, z - c / 2 + 0.1, 10.0, low + 2.5, z + c / 2 - 0.1), k.box("podrib", -9.8, low + 2.45, z - 0.5, 9.8, low + 2.9, z + 0.5)])
+        k.bone(f"muzzle_{i + 1}", f"pod_{i}", pivot=(0, low + 1, -15.85))
+        k.bone(f"corner_{i}", f"side_{i}", pivot=(0, 5, 0), rotation=[0, 45, 0], cubes=[k.box("strut", -2.6, 4.5, -20.0, 2.6, 16.0, -12.8), k.box("strutup", -1.8, 14.0, -16.4, 1.8, 28.0, -13.0)])
+        k.bone(f"mast_{i}", f"corner_{i}", pivot=(0, 28, -14.7), cubes=[k.box("mast", -1.1, 27.9, -15.8, 1.1, 33.0, -13.6)])
+        k.bone(f"glow_corner_{i}", f"corner_{i}", pivot=(0, 10, -20), cubes=[k.box("strutglow", -0.7, 6.4, -20.12, 0.7, 14.6, -19.9)])
+        k.bone(f"glow_warn_{i}", f"corner_{i}", pivot=(0, 21, -16.4), cubes=[k.box("warn", -0.6, 17.0, -16.52, 0.6, 26.0, -16.3)])
+    k.bone("radar", "corner_0", pivot=(0, 33, -14.7), cubes=[k.box("post", -1.0, 32.9, -15.7, 1.0, 36.7, -13.7), k.box("dish", -5.2, 36.6, -15.3, 5.2, 41.0, -14.1), k.box("dishrim", -5.6, 38.2, -15.6, 5.6, 39.2, -13.8)])
+    k.bone("glow_radar", "radar", pivot=(0, 37, -15.4), cubes=[k.box("radarglow", -4.2, 37.2, -15.42, 4.2, 37.8, -15.25)])
+    k.write("harbinger_turret", path, bounds=(6, 6), offset=(0, 1.5, 0))
 
 
 def firestorm_shell(path):
@@ -2189,6 +2325,8 @@ railgun(f"{out}/railgun_turret.geo.json")
 mortar(f"{out}/mortar_turret.geo.json")
 mortar_shell(f"{out}/entity/turret_mortar_shell.geo.json")
 firestorm(f"{out}/firestorm_turret.geo.json")
+oblivion(f"{out}/oblivion_turret.geo.json")
+harbinger(f"{out}/harbinger_turret.geo.json")
 firestorm_shell(f"{out}/entity/turret_firestorm_shell.geo.json")
 repulsor(f"{out}/repulsor_turret.geo.json")
 repulsor_dome(f"{out}/repulsor_dome_turret.geo.json")

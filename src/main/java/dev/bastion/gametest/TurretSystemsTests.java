@@ -397,7 +397,7 @@ public class TurretSystemsTests {
     @GameTest(template = ARENA, batch = "moduleListsTurretsItWorksOn")
     public static void moduleListsTurretsItWorksOn(GameTestHelper helper) {
         helper.assertTrue(Set.copyOf(worksOn(BastionItems.COOLANT_LOOP)).equals(Set.of("machine_gun", "machine_gun_mk2", "autocannon", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array")), "Coolant Loop: " + worksOn(BastionItems.COOLANT_LOOP));
-        helper.assertTrue(Set.copyOf(worksOn(BastionItems.PENETRATOR)).equals(Set.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "sniper_mk2", "reaper", "railgun", "anti_air", "anti_air_mk2", "skyguard")),
+        helper.assertTrue(Set.copyOf(worksOn(BastionItems.PENETRATOR)).equals(Set.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "sniper_mk2", "reaper", "railgun", "railgun_mk2", "anti_air", "anti_air_mk2", "skyguard")),
                 "Penetrator: " + worksOn(BastionItems.PENETRATOR));
         helper.assertTrue(Set.copyOf(worksOn(BastionItems.CHOKE_MODULE)).equals(Set.of("shotgun", "shotgun_mk2", "flak_cannon")), "Choke: " + worksOn(BastionItems.CHOKE_MODULE));
         List<String> amplified = worksOn(BastionItems.DAMAGE_AMPLIFIER), recycled = worksOn(BastionItems.AMMO_RECYCLER);

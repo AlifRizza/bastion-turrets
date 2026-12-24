@@ -3,8 +3,8 @@ package dev.bastion.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.bastion.Bastion;
-import dev.bastion.client.render.ArcRenderer;
 import dev.bastion.client.render.BastionRenderTypes;
+import dev.bastion.client.render.SoftBeam;
 import dev.bastion.client.vfx.VfxManager;
 import dev.bastion.client.vfx.VfxParams;
 import dev.bastion.client.vfx.VfxPresets;
@@ -33,8 +33,7 @@ import java.util.List;
  * the whole bubble is the Dome's burst (RepulsorEffects). Drawn from the lists below, no particle budget spent.
  */
 public final class DeflectEffects {
-    private static final ResourceLocation CELLS = Bastion.id("textures/vfx/deflect_cells.png"), GLOW = Bastion.id("textures/vfx/blast_glow.png"),
-            STREAK = Bastion.id("textures/vfx/arc.png");
+    private static final ResourceLocation CELLS = Bastion.id("textures/vfx/deflect_cells.png"), GLOW = Bastion.id("textures/vfx/blast_glow.png");
     private static final int LIFE = 11, LINK = 4, MAX_PATCHES = 32, MAX_TRAILS = 48, TAIL = 9, TRAIL_LIFE = 60, FADE = 6;
     /** The patch: rings of quads out from the point hit, that many sides, blocks from its middle to its rim, blocks per picture. */
     private static final int RINGS = 9, SIDES = 36;
@@ -162,7 +161,7 @@ public final class DeflectEffects {
             }
         }
         for (int pass = 0; pass < 3; pass++) { // dark under the light, the light, its white middle
-            VertexConsumer buffer = buffers.getBuffer(pass == 0 ? BastionRenderTypes.translucentGlow(STREAK) : BastionRenderTypes.additiveGlow(STREAK));
+            VertexConsumer buffer = buffers.getBuffer(pass == 0 ? BastionRenderTypes.smoothLit(SoftBeam.GLOW) : BastionRenderTypes.smoothGlow(SoftBeam.GLOW));
             int rgb = pass == 0 ? 0x12406E : pass == 1 ? 0x7CCBFF : WHITE;
             float wide = pass == 0 ? 0.34f : pass == 1 ? 0.22f : 0.08f, strong = pass == 0 ? 0.55f : 0.95f;
             for (Trail trail : TRAILS) {
@@ -170,11 +169,12 @@ public final class DeflectEffects {
                 Entity projectile = trail.gone > 0 ? null : level.getEntity(trail.entity);
                 if (projectile != null) line.set(0, projectile.getPosition(partialTick));
                 if (line.size() < 2) continue;
-                ArcRenderer.strip(buffer, pose, cam, line, wide, rgb, strong * Mth.clamp(1 - (trail.gone + (trail.gone > 0 ? partialTick : 0)) / FADE, 0, 1));
+                double length = line.get(0).distanceTo(line.get(line.size() - 1));
+                SoftBeam.line(buffer, pose, cam, line, wide * 0.6f, rgb, strong * Mth.clamp(1 - (trail.gone + (trail.gone > 0 ? partialTick : 0)) / FADE, 0, 1), Math.min(0.4, 0.2 * length), 0.7 * length, 16);
             }
             for (Patch p : patches) {
                 float t = p.age + partialTick;
-                if (t < LINK) ArcRenderer.strip(buffer, pose, cam, List.of(p.from, p.from.lerp(p.at, 0.5), p.at), wide * 0.7f, rgb, strong * (1 - t / LINK));
+                if (t < LINK) SoftBeam.draw(buffer, pose, cam, p.from, p.at, wide * 0.45f, rgb, strong * (1 - t / LINK), 1, 0.6, 16);
             }
         }
     }

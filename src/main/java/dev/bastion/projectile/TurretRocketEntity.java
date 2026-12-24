@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 
 /**
  * Rocket from a Rocket Launcher Turret, homing missile from a Missile Launcher Turret, shell from a Mortar, parent rocket
- * from a Cluster Battery, or the big shell of a Cataclysm Firestorm (same class, five entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
+ * from a Cluster Battery, the big shell of a Cataclysm Firestorm, or a Harbinger's micro missile (same class, six entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
  * limited turn rate, picking a new valid target if its own dies; a shell falls on a ballistic arc and leaves a fire patch
  * (FirePatches); a parent rocket flies an arc too and splits into bomblets at its end (ClusterBatteryWeapon). All others explode on the first block or valid target they meet, or in the air when the fuel runs out.
  * Valid = what the firing turret's filter would shoot; they fly past everything else, and the blast spares it too. A shot
@@ -49,7 +49,16 @@ import java.util.function.Consumer;
  */
 public class TurretRocketEntity extends Projectile implements GeoEntity {
     /** How far a missile looks for a new target when its own dies. */
-    private static final double RETARGET_RANGE = 10;
+    public static final double RETARGET_RANGE = 10;
+    private double retargetRange = RETARGET_RANGE;
+    /** Ticks in a row a swarm missile flies on without a target, and the most it spends climbing. */
+    private static final int LOST_FUEL = 20, MAX_CLIMB_TICKS = 40;
+    private int lost;
+    private double climbTo = Double.NEGATIVE_INFINITY;
+    private float weave, weavePhase;
+    /** Where a weaving missile is headed; its velocity winds round this. */
+    @Nullable
+    private Vec3 heading;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable
     private BlockPos turret;
@@ -123,6 +132,24 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
     /** A controlled missile: when its target is gone it turns to the filter's rule and a random filter target near it. */
     public TurretRocketEntity randomRetarget() {
         this.randomRetarget = true;
+        return this;
+    }
+
+    /**
+     * One of a Harbinger's swarm: it climbs to {@code height} (world y) before it turns to its target, and winds round its
+     * course by {@code weave} of its speed, straightening out as it closes in. Left without anyone to hunt it soon bursts.
+     */
+    public TurretRocketEntity swarm(double height, float weave, float phase) {
+        this.climbTo = height;
+        this.blastKind = TurretImpactEvent.MICRO_BLAST;
+        this.weave = weave;
+        this.weavePhase = phase;
+        return this;
+    }
+
+    /** How far it looks for another target once its own is gone (blocks). */
+    public TurretRocketEntity retargetRange(double blocks) {
+        this.retargetRange = blocks;
         return this;
     }
 
@@ -223,12 +250,18 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         age++;
         Vec3 velocity = getDeltaMovement();
         double speed = Math.min(cruiseSpeed, velocity.length() + acceleration);
-        Vec3 dir = velocity.lengthSqr() < 1e-8 ? new Vec3(0, 1, 0) : velocity.normalize();
-        if (age > homingDelay) {
+        Vec3 dir = heading != null ? heading : velocity.lengthSqr() < 1e-8 ? new Vec3(0, 1, 0) : velocity.normalize();
+        double wind = Math.min(1, age / 12.0); // how wide it weaves: growing at first, none at the target
+        // A swarm missile slows as it nears the height it turns at: it hangs there a moment and never runs into the roof above.
+        if (climbTo > getY()) speed = Math.min(speed, 0.45 + 0.2 * (climbTo - getY()));
+        if (getY() >= climbTo - 0.5 || age > MAX_CLIMB_TICKS) climbTo = Double.NEGATIVE_INFINITY; // up there once: it does not climb again on its way down
+        if (age > homingDelay && climbTo == Double.NEGATIVE_INFINITY) {
             if (homingTarget == null || !homingTarget.isAlive()) {
                 if (randomRetarget) controller = null;
                 homingTarget = retarget();
                 targetVelocity = Vec3.ZERO;
+                if (homingTarget != null) lost = 0;
+                else if (weave > 0 && ++lost >= LOST_FUEL) fuel = 0; // bursts this tick
             }
             if (homingTarget != null) {
                 Vec3 aim = homingTarget.getBoundingBox().getCenter();
@@ -236,8 +269,20 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
                 // Lead on a smoothed velocity: a target thrown about by blasts would make the missile weave.
                 targetVelocity = targetVelocity.scale(0.8).add(LeadSolver.velocity(homingTarget).scale(0.2));
                 aim = aim.add(targetVelocity.scale(flight));
-                dir = turnToward(dir, aim.subtract(position()).normalize(), turnRate);
+                double off = aim.distanceTo(position());
+                // One of a swarm turns ever tighter, and slower while its target is not ahead, so it never circles a small one.
+                double turn = weave > 0 ? turnRate * (1 + 6 / Math.max(off, 1)) : turnRate;
+                Vec3 to = aim.subtract(position()).normalize();
+                if (weave > 0 && dir.dot(to) < 0.8) speed = Math.max(0.6, speed * 0.8);
+                dir = turnToward(dir, to, turn);
+                wind = Math.min(wind, Mth.clamp((off - 4) / 12, 0, 1));
             }
+        }
+        if (weave > 0) {
+            heading = dir;
+            Vec3 side = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), over = dir.cross(side);
+            double angle = weavePhase + age * 0.5;
+            dir = dir.add(side.scale(Math.cos(angle) * weave * wind)).add(over.scale(Math.sin(angle) * weave * wind)).normalize();
         }
         setDeltaMovement(dir.scale(speed));
         hasImpulse = true; // velocity to clients every tick, so the model banks along the curve
@@ -247,12 +292,12 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
     @Nullable
     private LivingEntity retarget() {
         if (randomRetarget) {
-            List<LivingEntity> near = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RETARGET_RANGE), this::affects);
+            List<LivingEntity> near = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(retargetRange), this::affects);
             return near.isEmpty() ? null : near.get(random.nextInt(near.size()));
         }
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RETARGET_RANGE), this::affects)) {
+        for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(retargetRange), this::affects)) {
             double distance = entity.distanceToSqr(this);
             if (distance < bestDistance) {
                 best = entity;
@@ -277,9 +322,9 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         return split == null && super.canHitEntity(entity) && Hitscan.throughParts(this::affects).test(entity);
     }
 
-    /** What the firing turret would shoot; with the turret gone, plain hostiles. Never turrets or their parts. */
+    /** What the firing turret would shoot; with the turret gone, plain hostiles. Never turrets or their parts, nor what no shot hits (the ender dragon). */
     private boolean affects(Entity entity) {
-        if (!(entity instanceof LivingEntity living) || entity instanceof TurretHitboxEntity || !living.isAlive()) return false;
+        if (!(entity instanceof LivingEntity living) || entity instanceof TurretHitboxEntity || !living.isAlive() || !living.isPickable()) return false;
         TurretBaseBlockEntity base = turret != null && level().getBlockEntity(turret) instanceof TurretBaseBlockEntity b ? b : null;
         return base == null ? entity instanceof Enemy : base.hits(living, controller);
     }

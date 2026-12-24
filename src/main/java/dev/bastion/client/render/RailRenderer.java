@@ -2,7 +2,6 @@ package dev.bastion.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.bastion.Bastion;
 import dev.bastion.client.ClientTurret;
 import dev.bastion.registry.BastionWeaponTypes;
 import dev.bastion.turret.TurretBaseBlockEntity;
@@ -11,7 +10,6 @@ import dev.bastion.weapon.WeaponData;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -27,7 +25,6 @@ import java.util.List;
  * alpha-blended pass in a deeper shade under the additive one, so it reads against a daytime sky.
  */
 public final class RailRenderer {
-    private static final ResourceLocation STREAK = Bastion.id("textures/vfx/tracer.png"), SHAFT = Bastion.id("textures/vfx/arc.png");
     /** Share of the charge that fills the channel; the rest is the full barrel crackling (RailgunEffects). */
     public static final float FILL = 0.65f;
     private static final int AFTERGLOW = 14, TRAIL_LIFE = 34, MAX_TRAILS = 32;
@@ -60,14 +57,14 @@ public final class RailRenderer {
         if (channels.isEmpty() && TRAILS.isEmpty()) return;
         Matrix4f pose = poseStack.last().pose();
         Vec3 cam = camera.getPosition();
-        VertexConsumer halo = buffers.getBuffer(BastionRenderTypes.translucentGlow(SHAFT));
+        VertexConsumer halo = buffers.getBuffer(BastionRenderTypes.smoothLit(SoftBeam.GLOW));
         for (Trail t : TRAILS) t.render(halo, pose, cam, partialTick, true);
-        VertexConsumer streak = buffers.getBuffer(BastionRenderTypes.additiveGlow(STREAK));
+        VertexConsumer glow = buffers.getBuffer(BastionRenderTypes.smoothGlow(SoftBeam.GLOW));
         for (Channel c : channels) {
-            TrailRenderer.segment(streak, pose, cam, c.breech, c.muzzle, 0.2f, c.argb, Math.min(1, 0.9f * c.glow));
-            TrailRenderer.segment(streak, pose, cam, c.breech, c.muzzle, 0.06f, 0xFFFFFF, Math.min(1, c.glow));
+            SoftBeam.draw(glow, pose, cam, c.breech, c.muzzle, 0.22f, c.argb, Math.min(1, 0.9f * c.glow), 0.5, 0.35, 16);
+            SoftBeam.draw(glow, pose, cam, c.breech, c.muzzle, 0.09f, 0xFFFFFF, Math.min(1, c.glow), 0.5, 0.35, 16);
         }
-        for (Trail t : TRAILS) t.render(streak, pose, cam, partialTick, false);
+        for (Trail t : TRAILS) t.render(glow, pose, cam, partialTick, false);
     }
 
     /** Fully charged railguns (pulsing) and ones that just fired (flash, fading). */
@@ -78,7 +75,7 @@ public final class RailRenderer {
             Vec3 breech = client.muzzles[1], muzzle = client.muzzles[0];
             if (breech == null || muzzle == null || !(level.getBlockEntity(client.pos) instanceof TurretBaseBlockEntity turret)) continue;
             WeaponData data = turret.inventory().weaponData();
-            if (data == null || !data.type().equals(BastionWeaponTypes.RAILGUN.getId())) continue;
+            if (data == null || !data.type().equals(BastionWeaponTypes.RAILGUN.getId()) && !data.type().equals(BastionWeaponTypes.OBLIVION.getId())) continue;
             float since = level.getGameTime() - client.lastShotTick + partialTick;
             if (turret.clientState() == TurretState.CHARGING && client.chargeStart >= 0) {
                 float progress = client.chargeProgress(level.getGameTime(), partialTick, Math.round(data.param("charge_ticks")));
@@ -117,29 +114,26 @@ public final class RailRenderer {
         private void render(VertexConsumer buffer, Matrix4f pose, Vec3 cam, float partialTick, boolean halo) {
             float age = this.age + partialTick, a = Mth.clamp(age / TRAIL_LIFE, 0, 1);
             double head = Math.min(length, speed * (age + 1));
-            Vec3 end = from.add(direction.scale(head));
+            boolean landed = head >= length - 1e-6;
+            Vec3 start = from.subtract(direction.scale(0.4)), end = from.add(direction.scale(landed ? head + 0.35 : head)); // out of the barrel, and a little into what it hit
             float fade = a < 0.15f ? 1 : (1 - (a - 0.15f) / 0.85f) * (1 - (a - 0.15f) / 0.85f);
             float narrow = 1 - 0.7f * a;
             int deep = ArcRenderer.deepen(argb);
             if (halo) {
-                TrailRenderer.segment(buffer, pose, cam, from, end, 0.55f * narrow, deep, 0.35f * fade);
+                SoftBeam.draw(buffer, pose, cam, start, end, 0.62f * narrow, deep, 0.5f * fade, 4, 1.4, 18);
             } else {
-                TrailRenderer.segment(buffer, pose, cam, from, end, 0.4f * narrow, argb, 0.8f * fade);
-                TrailRenderer.segment(buffer, pose, cam, from, end, 0.1f * narrow, 0xFFFFFF, fade);
+                SoftBeam.draw(buffer, pose, cam, start, end, 0.42f * narrow, argb, 0.9f * fade, 3, 1, 18);
+                SoftBeam.draw(buffer, pose, cam, start, end, 0.17f * narrow, 0xFFFFFF, fade, 2, 0.8, 18);
             }
             // Double helix: two strands a half turn apart that widen and twist slowly as the trail fades.
-            double step = Math.max(0.3, head / 120), radius = 0.15 + 0.45 * a;
+            double step = Math.max(0.16, head / 200), radius = 0.15 + 0.45 * a;
             for (int strand = 0; strand < 2; strand++) {
-                Vec3 last = null;
+                List<Vec3> line = new ArrayList<>();
                 for (double d = 0; d <= head; d += step) {
-                    double angle = d * 2.4 + strand * Math.PI + age * 0.15;
-                    Vec3 point = from.add(direction.scale(d)).add(side.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
-                    if (last != null) {
-                        if (halo) TrailRenderer.segment(buffer, pose, cam, last, point, 0.09f, deep, 0.55f * fade);
-                        else TrailRenderer.segment(buffer, pose, cam, last, point, 0.06f, argb, 0.9f * fade);
-                    }
-                    last = point;
+                    double angle = d * 2.4 + strand * Math.PI + age * 0.15, wide = radius * Math.min(1, Math.min(d, head - d) / 2 + 0.1); // both strands leave and join the middle
+                    line.add(from.add(direction.scale(d)).add(side.scale(Math.cos(angle) * wide)).add(up.scale(Math.sin(angle) * wide)));
                 }
+                SoftBeam.line(buffer, pose, cam, line, halo ? 0.1f : 0.075f, halo ? deep : argb, (halo ? 0.6f : 0.95f) * fade, 2, 1.2, 18);
             }
         }
     }
