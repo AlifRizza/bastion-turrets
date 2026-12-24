@@ -733,6 +733,76 @@
       }
     ]
   },
+  "firestorm.charge": {
+    "subtitle": "subtitles.bastion.firestorm.charge",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/charge",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "firestorm.fire": {
+    "subtitle": "subtitles.bastion.firestorm.fire",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/fire_0",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "bastion:firestorm/fire_1",
+        "attenuation_distance": 72
+      }
+    ]
+  },
+  "firestorm.fire_tail": {
+    "subtitle": "subtitles.bastion.firestorm.fire_tail",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/fire_tail",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "firestorm.burst": {
+    "subtitle": "subtitles.bastion.firestorm.burst",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/burst_0",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "bastion:firestorm/burst_1",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "firestorm.roar": {
+    "subtitle": "subtitles.bastion.firestorm.roar",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/roar",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "firestorm.throw": {
+    "subtitle": "subtitles.bastion.firestorm.throw",
+    "sounds": [
+      {
+        "name": "bastion:firestorm/throw_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:firestorm/throw_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:firestorm/throw_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "repulsor.charge": {
     "subtitle": "subtitles.bastion.repulsor.charge",
     "sounds": [

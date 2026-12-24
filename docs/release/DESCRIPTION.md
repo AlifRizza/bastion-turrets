@@ -9,7 +9,7 @@ The muzzle flashes, beams, lightning arcs and explosions were all made for this 
 
 ## Weapons
 
-47 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
+49 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
 
 - **Sentry**: a precise rifle. Hold a target for a second and the next shot deals x1.5 (another x1.5 on a headshot).
 - **Gatling**: spins up into a stream of bullets. Builds heat, slows what it hits and overheats if you push it.
@@ -36,7 +36,7 @@ Many turrets got new names in 0.6.0. Your turrets stay as they are, and in 0.6 t
 
 Some turrets grow with you. An **Augment Core** turns a weapon module into its next Mk at a workstation:
 
-- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Longshot, Incinerator, Beam Lance, Interceptor, Tesla Coil, Salvo Pod, Plasma Repeater, Plasma Cannon and Repulsor Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment; the Salvo Pod Mk2's rockets leave shrapnel on the ground; the Plasma Cannon Mk2 pulls a group together and slams it into itself; the Repulsor Mk2 also sends enemy shots back; the Longshot Mk2 marks what survives, so every other turret hurts it more.
+- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Longshot, Incinerator, Beam Lance, Interceptor, Tesla Coil, Salvo Pod, Hellfire Mortar, Plasma Repeater, Plasma Cannon and Repulsor Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment; the Salvo Pod Mk2's rockets leave shrapnel on the ground; the Plasma Cannon Mk2 pulls a group together and slams it into itself; the Repulsor Mk2 also sends enemy shots back; the Longshot Mk2 marks what survives, so every other turret hurts it more; the Hellfire Mortar Mk2 lobs three shells at a time and burns more ground.
 - **Mk3**: a new turret with a new job, on a bigger base, assembled at the Part Assembler from the Mk2, an Augment Core Mk3 and new parts.
   - **Executioner Rifle** (from the Sentry): the finisher. Every hit on a mob under 30% health deals triple damage, bosses too.
   - **Reaper Marksman** (from the Longshot): one smart bullet that turns from mob to mob in the thick of a crowd, hitting harder at every turn and marking them all.
@@ -49,6 +49,7 @@ Some turrets grow with you. An **Augment Core** turns a weapon module into its n
   - **Repulsor Dome** (from the Repulsor): a shockwave in every direction, harder the closer a mob stands, and a shield that sends arrows, fireballs and other enemy shots back at whoever fired them, up to eight a second.
   - **Aegis Skyguard** (from the Interceptor, on the Fortress Turret Base): three cannon pods that each aim and fire on their own, at up to three flyers at once, or all together at one.
   - **Supernova Cannon** (from the Plasma Cannon, on the Fortress Turret Base): throws a captive sun into the thickest crowd. A dark star opens over them, lifts everyone around and holds them, then goes supernova; survivors are left without armor inside a ring of burning plasma.
+  - **Cataclysm Firestorm** (from the Hellfire Mortar, on the Fortress Turret Base): one huge shell, and out of its blast rises a fire tornado that walks from mob to mob. Light mobs are swept up, whirled round and flung out; heavy ones only stagger. It burns your enemies, not your friends or your blocks.
   - **Thunderhead Obelisk** (from the Tesla Coil, on the Fortress Turret Base): calls five lightning strikes from the sky onto ground enemies under open sky, stacked on a bunched crowd or spread over a scattered one. Each strike leaves a Static Field that shocks and briefly stuns whatever is in it, and a flyer in a bolt's path takes the strike instead.
 
 And a new turret for the sky: the **Interceptor Mk1** (Large Turret Base) shoots flying mobs only, phantoms, ghasts and blazes in the air, from four barrels in turn.

@@ -1824,6 +1824,11 @@ Jalur Longshot (0.6.5, user 2026-12-24 14:39, spec `docs/superpowers/specs/2026-
 abaikan 50% armor yang tersisa) menandai yang selamat dengan **Hunter's Mark** (`turret/HuntersMark`: +25% dari semua turret lain selama 5 dtk, dijumlahkan dengan
 Superheated di `turret/DamageBonus`) → **Reaper Marksman** (Large Base, 80 blok, tiap 3 dtk): satu peluru yang sesudah kena berbelok ke target paling sehat dalam 12 blok
 (`weapon/Ricochet`), 40 / 55 / 70 dmg ke tiga target; target sendirian kena sekali, Railgun tetap pembunuh boss.
+Jalur Mortar (0.6.6, user 2026-12-24 17:32, spec `docs/superpowers/specs/2026-12-24-mortar-upgrades-design.md`): api Mortar jadi **bundar** (Mk1 radius 2, dulu kotak 3x3) dan digambar ulang
+(`client/MortarEffects`). **Hellfire Mortar Mk2** (3 peluru per salvo tiap 3 dtk, 28 dmg, api radius 3 selama 7 dtk, 4 dmg/dtk) → **Cataclysm Firestorm** (Fortress Base, 56 blok, tiap 10 dtk,
+4 peluru): ledakan 50 dmg radius 5 yang melahirkan **tornado api** (`weapon/Firestorm`): 6 dtk, berjalan 3 blok/dtk ke kerumunan terdekat, 8 dmg tiap 0,5 dtk, jejak api hanya untuk target sah.
+Mob dilempar menurut ukuran dan berat (`Repulsion.lift` = 1,8 / volume badan × (1 − knockback resistance)): ≥ 50% terangkat dan terlempar, 15–50% terhuyung, sisanya, boss, dan
+`repulsorHeavyMobs` tidak bergerak.
 
 ---
 

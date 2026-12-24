@@ -42,6 +42,12 @@ public final class BastionEntities {
                     .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().fireImmune()
                     .build(Bastion.id("turret_mortar_shell").toString()));
 
+    /** Cataclysm Firestorm's shell: a huge one on the Mortar's arc, out of which the tornado rises. */
+    public static final RegistryObject<EntityType<TurretRocketEntity>> TURRET_FIRESTORM_SHELL = REGISTER.register("turret_firestorm_shell",
+            () -> EntityType.Builder.<TurretRocketEntity>of(TurretRocketEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().fireImmune()
+                    .build(Bastion.id("turret_firestorm_shell").toString()));
+
     /** Cluster Battery parent rocket: a big rocket on an arc (velocity to clients every tick) that splits into bomblets over its target. */
     public static final RegistryObject<EntityType<TurretRocketEntity>> TURRET_CLUSTER_ROCKET = REGISTER.register("turret_cluster_rocket",
             () -> EntityType.Builder.<TurretRocketEntity>of(TurretRocketEntity::new, MobCategory.MISC)

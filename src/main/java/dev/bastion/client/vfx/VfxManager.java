@@ -19,6 +19,7 @@ import dev.bastion.client.ClientTurret;
 import dev.bastion.client.ControlHubEffects;
 import dev.bastion.client.HiveEffects;
 import dev.bastion.client.JavelinEffects;
+import dev.bastion.client.FirestormEffects;
 import dev.bastion.client.MortarEffects;
 import dev.bastion.client.overwatch.OverwatchArc;
 import dev.bastion.client.DeflectEffects;
@@ -104,11 +105,18 @@ public final class VfxManager {
 
     // --- drivers ---------------------------------------------------------------------------------
 
+    private static boolean preloaded;
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.isPaused()) return;
+        if (!preloaded) {
+            preloaded = true;
+            MortarEffects.preload();
+            FirestormEffects.preload();
+        }
         VfxParticle.pruneBudget();
         ClientTurret.tickAll(mc.level);
         TurretHolograms.tick(mc.level);
@@ -119,6 +127,7 @@ public final class VfxManager {
         RailRenderer.tick();
         TeslaEffects.tick(mc.level);
         MortarEffects.tick(mc.level);
+        FirestormEffects.tick(mc.level);
         RepulsorEffects.tick();
         DeflectEffects.tick(mc.level);
         BurnEffects.tick(mc.level);
@@ -163,6 +172,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) LaserChargeRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) RailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) MortarEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        if (Minecraft.getInstance().level != null) FirestormEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level); // over its trail
         if (Minecraft.getInstance().level != null) RepulsorEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) DeflectEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) FlameJetRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
@@ -200,6 +210,7 @@ public final class VfxManager {
         RailRenderer.clear();
         TeslaEffects.clear();
         MortarEffects.clear();
+        FirestormEffects.clear();
         RepulsorEffects.clear();
         DeflectEffects.clear();
         BurnEffects.clear();

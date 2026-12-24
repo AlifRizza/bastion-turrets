@@ -38,8 +38,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Rocket from a Rocket Launcher Turret, homing missile from a Missile Launcher Turret, shell from a Mortar, or parent rocket
- * from a Cluster Battery (same class, four entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
+ * Rocket from a Rocket Launcher Turret, homing missile from a Missile Launcher Turret, shell from a Mortar, parent rocket
+ * from a Cluster Battery, or the big shell of a Cataclysm Firestorm (same class, five entity types). A rocket flies straight; a missile launches slanting up, then steers toward its target with a
  * limited turn rate, picking a new valid target if its own dies; a shell falls on a ballistic arc and leaves a fire patch
  * (FirePatches); a parent rocket flies an arc too and splits into bomblets at its end (ClusterBatteryWeapon). All others explode on the first block or valid target they meet, or in the air when the fuel runs out.
  * Valid = what the firing turret's filter would shoot; they fly past everything else, and the blast spares it too. A shot
@@ -145,7 +145,7 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         return this;
     }
 
-    /** The middle of the area a parent rocket's volley comes down on; null for every other rocket. */
+    /** The middle of the area a parent rocket's volley, or a Firestorm's shell, comes down on; null for every other rocket. */
     @Nullable
     public Vec3 dropPoint() {
         return dropPoint;
@@ -297,7 +297,7 @@ public class TurretRocketEntity extends Projectile implements GeoEntity {
         }
         BastionExplosion.detonate(server, at, splashRadius, splashDamage, knockback, this::affects, this);
         BastionNetwork.sendNear(server, BlockPos.containing(at), new TurretImpactEvent(at, blastKind, splashRadius / 3.5f, normal, getId()));
-        if (firePatch != null) FirePatches.start(server, at, firePatch);
+        if (firePatch != null) FirePatches.start(server, at, firePatch, null);
         // A little off the face it hit: looking down from inside a wall's face would find that face, not the ground.
         if (shrapnel != null) StaticFields.start(server, at.add(normal.scale(0.1)), shrapnel, this::affects);
         discard();

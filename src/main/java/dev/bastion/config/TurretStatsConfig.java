@@ -45,7 +45,7 @@ public final class TurretStatsConfig {
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
     public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "sniper_mk2", "reaper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
             "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "repulsor_mk2", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
-            "mortar", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
+            "mortar", "mortar_mk2", "firestorm", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("gun", "Sentry Mk1"), Map.entry("gun_mk2", "Sentry Mk2"), Map.entry("executioner", "Executioner Rifle"), Map.entry("machine_gun", "Gatling Mk1"),
@@ -54,7 +54,7 @@ public final class TurretStatsConfig {
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
             Map.entry("repulsor", "Repulsor Mk1"), Map.entry("repulsor_mk2", "Repulsor Mk2"), Map.entry("ion_rifle", "Ion Projector"),
             Map.entry("plasma_repeater", "Plasma Repeater Mk1"), Map.entry("plasma_repeater_mk2", "Plasma Repeater Mk2"), Map.entry("hyperion_array", "Hyperion Plasma Array"), Map.entry("missile_launcher", "Hydra Missile Pod"),
-            Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar"),
+            Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar Mk1"), Map.entry("mortar_mk2", "Hellfire Mortar Mk2"), Map.entry("firestorm", "Cataclysm Firestorm"),
             Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon Mk1"), Map.entry("plasma_cannon_mk2", "Plasma Cannon Mk2"), Map.entry("supernova_cannon", "Supernova Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
             Map.entry("cobblestone", "Cobble Slinger"), Map.entry("snowball", "Snow Repeater"), Map.entry("potato", "Spud Blaster"),
             Map.entry("arrow_launcher", "Volley Launcher"), Map.entry("javelin", "Javelin"), Map.entry("brood_cannon", "Broodmother Cannon"), Map.entry("hive_carrier", "Hive Carrier"));
@@ -171,7 +171,7 @@ public final class TurretStatsConfig {
             Map.entry("min_spin_to_fire", new Key("Barrel spin (0 to 1) needed before it fires.", 0, 1)),
             Map.entry("open_ticks", new Key("Ticks a landed capsule waits before it opens.", 0, 1200)),
             Map.entry("orb_speed", new Key("Plasma ball speed in blocks per tick.", 0.01, 100)),
-            Map.entry("patch_size", new Key("Side of the fire patch in blocks.", 1, 15)),
+            Map.entry("patch_radius", new Key("Radius of the fire it leaves in blocks.", 0, 16)),
             Map.entry("patrol_radius", new Key("Blocks round the carrier its drones patrol (they circle at half of it).", 1, 256)),
             Map.entry("pellets", new Key("Pellets per shot.", 1, 64)),
             Map.entry("precision_lock_multiplier", new Key("Damage multiplier of the shot after holding a target for precision_lock_ticks.", 0, 100)),
@@ -221,6 +221,15 @@ public final class TurretStatsConfig {
             Map.entry("sear_damage", new Key("Damage per second of the searing its blast leaves, through armor.", 0, 10000)),
             Map.entry("sear_ticks", new Key("Ticks the searing lasts; it also slows by 30 % (0 = none).", 0, 12000)),
             Map.entry("sear_strips_armor", new Key("1 = a seared target has no armor, 0 = it keeps it.", 0, 1)),
+            Map.entry("shells", new Key("Shells per volley.", 1, 16)),
+            Map.entry("shell_interval", new Key("Ticks between the shells of a volley.", 1, 200)),
+            Map.entry("storm_ticks", new Key("Ticks its fire tornado lives.", 1, 1200)),
+            Map.entry("storm_speed", new Key("Speed of its fire tornado in blocks per tick.", 0, 2)),
+            Map.entry("storm_radius", new Key("Radius in blocks in which its fire tornado hurts and throws.", 0.5, 16)),
+            Map.entry("storm_seek", new Key("How far its fire tornado looks for the next target in blocks.", 0, 64)),
+            Map.entry("storm_pulse_ticks", new Key("Ticks between hits of its fire tornado.", 1, 200)),
+            Map.entry("storm_damage", new Key("Damage of each hit of its fire tornado.", 0, 10000)),
+            Map.entry("throw_height", new Key("How high its fire tornado throws the lightest mobs in blocks (heavier ones less).", 0, 64)),
             Map.entry("shards", new Key("Plasma fragments its supernova throws out.", 0, 32)),
             Map.entry("shard_damage", new Key("Damage of each fragment's burst.", 0, 10000)),
             Map.entry("shard_radius", new Key("Reach of each fragment's burst in blocks.", 0, 16)),
@@ -244,6 +253,9 @@ public final class TurretStatsConfig {
 
     /** A stat's description where it means something else on that weapon ("weapon.key"). */
     private static final Map<String, String> WORDING = Map.ofEntries(
+            Map.entry("mortar_mk2.fire_interval", "Ticks from one volley to the next (lower = faster)."),
+            Map.entry("mortar_mk2.ammo_per_shot", "Ammo items each shell of a volley uses."),
+            Map.entry("firestorm.damage", "Damage of its shell's blast at the centre (half at the edge)."),
             Map.entry("cluster_battery.damage", "Blast damage of each bomblet at its centre."),
             Map.entry("cluster_battery.ammo_per_shot", "Ammo items the first rocket of a volley uses (the others use one each)."),
             Map.entry("hive_carrier.damage", "Damage per drone bullet."),

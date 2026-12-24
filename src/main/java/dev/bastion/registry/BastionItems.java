@@ -134,6 +134,12 @@ public final class BastionItems {
     /** Lobs shells that leave fire patches; ground targets only. */
     public static final RegistryObject<WeaponModuleItem> MORTAR_TURRET = REGISTER.register("mortar_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("mortar"), true));
+    /** Hellfire Mortar Mk2 (0.6.6): volleys of three shells and wider, longer fires. Same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> MORTAR_TURRET_MK2 = REGISTER.register("mortar_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("mortar_mk2"), BaseKind.LARGE, "mortar_turret"));
+    /** Cataclysm Firestorm (0.6.6, Mk3 of the Hellfire Mortar): a shell that lets a fire tornado loose; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> FIRESTORM_TURRET = REGISTER.register("firestorm_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("firestorm"), BaseKind.FORTRESS));
     /** Throws every mob around it away from the turrets, no damage; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> REPULSOR_DOME_TURRET = REGISTER.register("repulsor_dome_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("repulsor_dome"), true));
@@ -274,7 +280,7 @@ public final class BastionItems {
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
             "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
-            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core",
+            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core", "firestorm_barrel", "firestorm_furnace",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -307,6 +313,7 @@ public final class BastionItems {
         if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
         if (module == PLASMA_REPEATER_TURRET.get()) return List.of(PLASMA_REPEATER_TURRET_MK2.get(), HYPERION_ARRAY_TURRET.get());
         if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
+        if (module == MORTAR_TURRET.get()) return List.of(MORTAR_TURRET_MK2.get(), FIRESTORM_TURRET.get());
         if (module == SNIPER_TURRET.get()) return List.of(SNIPER_TURRET_MK2.get(), REAPER_TURRET.get());
         if (module == REPULSOR_TURRET.get()) return List.of(REPULSOR_TURRET_MK2.get(), REPULSOR_DOME_TURRET.get());
         if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());

@@ -3,10 +3,14 @@ package dev.bastion.weapon;
 import dev.bastion.config.BastionConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.function.Predicate;
 
 /**
  * The Repulsors' push (PLAN "Repulsor & Repulsor Dome"): no damage, a launch away from a point so the mob lands about
@@ -19,6 +23,34 @@ public final class Repulsion {
     public static final double SPEED_PER_BLOCK = 0.2;
 
     private Repulsion() {
+    }
+
+    /** Volume (width x width x height, cubic blocks) of the biggest body a storm still lifts all the way: a spider's, not a horse's. */
+    private static final double LIGHT = 1.8;
+
+    /**
+     * How well a storm lifts {@code body} (Cataclysm Firestorm, user 2026-12-24: by size and weight), 0 not at all .. 1 fully: LIGHT over
+     * the body's volume, less its knockback resistance. Bosses and repulsorHeavyMobs never. A mount counts with its riders, the
+     * heaviest of them.
+     */
+    public static double lift(Entity body) {
+        double lift = body instanceof LivingEntity living ? liftOne(living) : 1;
+        for (Entity rider : body.getIndirectPassengers()) if (rider instanceof LivingEntity living) lift = Math.min(lift, liftOne(living));
+        return lift;
+    }
+
+    private static double liftOne(LivingEntity mob) {
+        if (mob.getType().is(Tags.EntityTypes.BOSSES) || heavy(mob)) return 0;
+        double volume = mob.getBbWidth() * mob.getBbWidth() * mob.getBbHeight();
+        return Math.min(1, LIGHT / Math.max(volume, 1e-3)) * (1 - Mth.clamp(mob.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
+    }
+
+    /** A boat or a mount someone else sits in too, who is no target or a boss: it stays where it is (Implosion, Firestorm). */
+    static boolean carriesOthers(Entity body, LivingEntity entity, Predicate<Entity> canHit) {
+        for (Entity rider : body.getIndirectPassengers()) {
+            if (rider instanceof LivingEntity living && (living.getType().is(Tags.EntityTypes.BOSSES) || living != entity && !canHit.test(living))) return true;
+        }
+        return false;
     }
 
     /** Too big or heavy for the Repulsor (config repulsorHeavyMobs): iron golems, ravagers, wardens, whatever packs add. */

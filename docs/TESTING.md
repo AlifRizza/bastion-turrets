@@ -1269,3 +1269,29 @@ Take them with `/bastiondev turret longshot_mk2` and `/bastiondev turret reaper_
 13. **Multiplayer**: a 0.6.4 client cannot join a 0.6.5 server (network protocol 20).
 14. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 10 Reapers 17.6 ms a tick, 10 Railguns in their place 16.2.
 15. GameTests: `LongshotUpgradeTests`, `ReaperTests`. Dev scene: `-Pshowcase=longshot`.
+
+## Mortar path: burning ground, Hellfire Mortar Mk2 and the Cataclysm Firestorm (0.6.6)
+
+Take them with `/bastiondev turret hellfire_mortar_mk2` and `/bastiondev turret cataclysm_firestorm` (Large and Fortress base). Targets: `/bastiondev spawn minecraft:zombie 100 30`
+about 20 blocks away. Look at everything once by day and once by night.
+
+1. **Burning ground** (every Mortar): it runs out from the shell's burst in half a second over scorched ground with small embers, knee-high flames all over it: mobs in it stay in sight. It is round now, and as wide as it
+   burns: 2 blocks round the middle for the Mk1 (was a 3x3 square). It dies from the edge inwards and leaves char that fades in 10 s.
+2. **It still burns everyone**, you and your animals too, and lights burnable blocks (`mortarBlockFire`). Standing in three fires hurts as much as in one. It does not
+   burn through walls.
+3. **Mk2 model**: a drum of shells on each side, a heavier muzzle, a hazard band. The Mk1 ("Hellfire Mortar Mk1" now) looks as before.
+4. **Mk2 volley**: three shells a quarter second apart, each at another mob of the crowd, then a pause; a volley every 3 s. At a mob on its own one lands on it, two beside it.
+5. **Firestorm model**: its furnace always glows; as it charges the flaps on the smokestacks swing open and smoke; the barrel slides back on the shot.
+6. **The shell** flies a high arc over walls into the thickest crowd and bursts; a **fire tornado** rises out of the blast and walks from mob to mob for 6 s.
+7. **Who flies**: zombies, creepers, spiders are swept up, circle the storm for two and a half seconds and are flung out (they land hard); a horse half as high; a hoglin or a big slime only staggers; a ravager, an
+   iron golem, a warden and bosses stand in it and take every hit. Nobody is thrown again within 2 s.
+8. **Fire-proof mobs** (Blazes on the ground) are hurt by the storm, not by its trail.
+9. **Friends and blocks**: villagers, pets, you and trusted players can stand in the storm and its trail; wood under it does not catch fire.
+10. **Walls and steps**: it goes round a wall, up one block, down three, across water (no fire there); it never goes through.
+11. **Overwatch**: you choose where the shell lands; the storm finds its own way.
+12. **Upgrade**: Mk1 + Augment Core Mk2 at the Module Workstation; Mk2 + Augment Core Mk3 + Firestorm Barrel and Firestorm Furnace at the Part Assembler.
+13. **Config**: `patch_radius` (replaces `patch_size`), `shells`, `shell_interval`, `storm_*`, `throw_height` in `bastion-turrets.toml`; `repulsorHeavyMobs` in `bastion-common.toml` also keeps mobs out of the air.
+14. **Sounds**: listen first to `build/sfx-sheets/067_firestorm_schedule.wav` (two shots with their storms, then one from afar).
+15. **Multiplayer**: a 0.6.5 client cannot join a 0.6.6 server (network protocol 21).
+16. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 5 Firestorms 99 -> 55 FPS, 10 Mortar Mk2 80 -> 44.
+17. GameTests: `MortarUpgradeTests`, `FirestormTests`. Dev scene: `-Pshowcase=firestorm`.

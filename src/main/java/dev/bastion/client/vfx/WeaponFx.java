@@ -89,6 +89,10 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     public static final WeaponFx MORTAR = new WeaponFx(VfxPresets.MORTAR_LAUNCH, v -> {}, v -> {},
             0, 1f, 40f, false, false, BastionSounds.MORTAR_FIRE, BastionSounds.MORTAR_FIRE_TAIL);
 
+    /** A howitzer: a blast of fire and smoke out of the bell; the clip slides the barrel back, the spring adds little. */
+    public static final WeaponFx FIRESTORM = new WeaponFx(VfxPresets.FIRESTORM_LAUNCH, v -> {}, v -> {},
+            0, 1f, 60f, false, false, BastionSounds.FIRESTORM_FIRE, BastionSounds.FIRESTORM_FIRE_TAIL);
+
     /** A wave of rings instead of tracers (RepulsorEffects); the horn kicks back. */
     public static final WeaponFx REPULSOR = new WeaponFx(VfxPresets.REPULSOR_MUZZLE, VfxPresets.REPULSOR_HIT, VfxPresets.REPULSOR_HIT,
             0, 1f, 60f, false, false, BastionSounds.REPULSOR_PUSH, BastionSounds.REPULSOR_PUSH_TAIL);
@@ -145,7 +149,7 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("reaper"), REAPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
             Map.entry(Bastion.id("cluster_battery"), CLUSTER_BATTERY), Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA), Map.entry(Bastion.id("thunderhead"), THUNDERHEAD),
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
-            Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR),
+            Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR), Map.entry(Bastion.id("firestorm"), FIRESTORM),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),
             Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER), Map.entry(Bastion.id("hyperion_array"), HYPERION_ARRAY),
             Map.entry(Bastion.id("plasma_cannon"), PLASMA_CANNON), Map.entry(Bastion.id("supernova_cannon"), SUPERNOVA_CANNON), Map.entry(Bastion.id("cobblestone"), COBBLESTONE),

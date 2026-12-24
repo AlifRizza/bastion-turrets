@@ -557,7 +557,110 @@ def mortar(path):
     k.bone("glow_barrel", "barrel_0", pivot=(0, P, -4.75), cubes=[k.box("collarglow", -4.8, P - 4.8, -5.1, 4.8, P + 4.8, -4.4)])
     k.bone("bore", "barrel_0", pivot=(0, P, MO_TIP), cubes=[k.box("bore", -2.8, P - 2.8, MO_TIP - 0.05, 2.8, P + 2.8, MO_TIP + 0.05)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, MO_TIP - 0.3))
+    # Mk2 (0.6.6): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. What feeds
+    # its volleys: a drum of shells on each side of the housing, their noses glowing, a heavier muzzle, and armour on the front.
+    drums, noses = [], []
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 10.6, s * 14.6))
+        for i, rx in enumerate((0, 45, 90, -45)):
+            side = 2 * 4.4 * TAN22
+            drums.append(k.box("mk2drum", x0 + 0.02 * s * i, 7.4 - 4.4, -side / 2, x1 + 0.02 * s * i, 7.4 + 4.4, side / 2, rot=[rx, 0, 0], pivot=[0, 7.4, 0]))
+        for a in range(6):
+            t = math.radians(60 * a + 30)
+            y, z = 7.4 + 2.7 * math.sin(t), 2.7 * math.cos(t)
+            n0, n1 = sorted((s * 14.55, s * 15.2))
+            noses.append(k.box("mk2nose", n0, y - 0.7, z - 0.7, n1, y + 0.7, z + 0.7))
+    k.bone("mk2_drums", "yaw_pivot", pivot=(0, 7.4, 0), cubes=drums)
+    k.bone("glow_mk2_noses", "mk2_drums", pivot=(0, 7.4, 0), cubes=noses)
+    k.bone("mk2_muzzle", "barrel_0", pivot=(0, P, MO_TIP), cubes=[k.box("mk2lip", -5.2, P - 5.2, MO_TIP + 1.7, 5.2, P + 5.2, MO_TIP + 4.0), k.box("mk2band", -4.75, P - 4.75, -13.6, 4.75, P + 4.75, -11.4)])
+    k.bone("glow_mk2_muzzle", "mk2_muzzle", pivot=(0, P, MO_TIP), cubes=[k.box("mk2ring", -5.3, P - 5.3, MO_TIP + 2.6, 5.3, P + 5.3, MO_TIP + 3.1)])
+    k.bone("mk2_armor", "yaw_pivot", pivot=(0, 6, -11), cubes=[k.box("mk2plate", -7.0, 2.6, -12.4, 7.0, 9.0, -11.3), k.box("mk2plate2", -5.0, 9.0, -11.9, 5.0, 10.8, -10.4)])
+    k.bone("mk2_stripe", "yaw_pivot", pivot=(0, 6, -12.4), cubes=[k.box("mk2hazard", -6.0, 3.4, -12.6, 6.0, 5.0, -12.4)])
     k.write("mortar_turret", path, bounds=(3, 3), offset=(0, 1, 0))
+
+
+# Cataclysm Firestorm (0.6.6, Mk3 of the Hellfire Mortar). firestorm.json: pivot_height = FS_P / 16, muzzle_length = -FS_TIP / 16.
+FS_P, FS_TIP = 27.0, -39.0
+
+
+def firestorm(path):
+    """Cataclysm Firestorm for the Fortress Turret Base (look approved by the user 2026-12-24 from build/design-refs/firestorm_blockout.png):
+    a huge short howitzer: a barrel wrapped in three twisted fins like a whirlwind, open to a bell, on a round furnace for a
+    breech with slots of fire all round, a smokestack behind each cheek (flap_l / flap_r: WeaponModel opens them as it heats
+    up). The barrel stands between 45 and 86 degrees and slides back on each shot. muzzle_0 = the bell's mouth."""
+    k = SizedKit(256)
+    P, tip = FS_P, FS_TIP
+
+    def around(tag, x0, y0, z0, x1, y1, z1, n, turn=0.0):  # the same box n times round the barrel's axis
+        return [k.box(tag, x0, P + y0, z0 - 0.02 * i, x1, P + y1, z1 - 0.02 * i, rot=[0, 0, turn + 360 / n * i], pivot=[0, P, z0]) for i in range(n)]
+
+    k.bone("root")
+    yaw, frame, strips = k.octagon("turn", 20.0, 0, 2.2) + k.octagon("deck", 16.5, 2.2, 4.4), [], []
+    for s in (-1, 1):
+        def span(a, b): return sorted((s * a, s * b))
+        (a0, a1), (u0, u1), (b0, b1), (r0, r1), (o0, o1), (c0, c1), (g0, g1) = span(11.6, 16.0), span(11.7, 15.9), span(12.0, 15.6), span(12.4, 15.2), span(16.0, 17.2), span(11.2, 16.6), span(17.2, 17.3)
+        yaw += [k.box("cheek", a0, 4.3, -9.0, a1, 15.0, 9.0), k.box("cheekup", u0, 13.5, -6.5, u1, P + 1.0, 6.5)]
+        frame += [k.box("brace", b0, 3.6, -15.5, b1, 7.4, 15.5), k.box("rib", r0, 5.0, -13.4, r1, 20.0, -10.4, rot=[-24, 0, 0], pivot=[0, 5, -12]),
+                  k.box("rib", r0, 5.0, 10.4, r1, 20.0, 13.4, rot=[24, 0, 0], pivot=[0, 5, 12]), k.box("cap", c0, P - 5.0, -5.0, c1, P + 5.0, 5.0),
+                  k.box("capin", o0, P - 3.2, -3.2, o1, P + 3.2, 3.2), k.box("panel", o0, 6.4, -6.4, o1, 14.0, 1.0)]
+        strips += [k.box("strip", g0, 7.4, z0, g1, 8.4, z1) for z0, z1 in ((-5.6, -3.2), (-2.4, 0.2))] + [k.box("capglow", g0, P - 1.4, -1.4, g1, P + 1.4, 1.4)]
+    k.bone("yaw_pivot", "root", cubes=yaw)
+    k.bone("yaw_frame", "yaw_pivot", cubes=frame)
+    k.bone("glow_strips", "yaw_pivot", cubes=strips)
+    for s, n in ((-1, "l"), (1, "r")):
+        cx, z = s * 14.6, 18.4
+        p0, p1 = sorted((cx - s * 5.0, cx - s * 2.0))
+        k.bone(f"stack_{n}", "yaw_pivot", pivot=(cx, 4, 17), cubes=k.octagon("stack", 3.4, 4.0, 30.0, cx=cx, cz=z) + [k.box("pipe", p0, 12.0, 16.6, p1, 15.0, 20.0)])
+        k.bone(f"stackbands_{n}", f"stack_{n}", pivot=(cx, 4, 17), cubes=k.octagon("stackband", 4.1, 8.0, 10.0, cx=cx, cz=z) + k.octagon("stackband", 4.1, 20.0, 22.0, cx=cx, cz=z)
+               + k.octagon("stacklip", 4.4, 29.0, 31.6, cx=cx, cz=z))
+        k.bone(f"glow_stack_{n}", f"stack_{n}", pivot=(cx, 31, z), cubes=[k.box("fire", cx - 2.6, 31.6, z - 2.6, cx + 2.6, 31.75, z + 2.6)]
+               + [k.box("slot", cx - 0.6, y, z - 3.55, cx + 0.6, y + 4.4, z - 3.42) for y in (11.4, 23.4)])
+        k.bone(f"flap_{n}", f"stack_{n}", pivot=(cx + s * 4.2, 32.0, z), cubes=[k.box("flap", cx - 4.2, 31.9, z - 4.2, cx + 4.2, 32.9, z + 4.2)])
+        k.bone("eject_0" if n == "l" else "eject_1", f"stack_{n}", pivot=(cx, 33.0, z))  # where its smoke rises
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -11.8, 11.8, 6.4))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=tube_z(k, "furnace", 9.6, 0, P, -6.0, 12.0) + tube_z(k, "hatch", 7.0, 0, P, 12.0, 14.6))
+    bands = []
+    for z0, z1 in ((-6.6, -3.8), (1.2, 3.2), (9.8, 12.6)): bands += tube_z(k, "fband", 10.5, 0, P, z0, z1)
+    k.bone("bands", "body", pivot=(0, P, 0), cubes=bands + around("bolt", 7.4, -0.8, 12.6, 9.0, 0.8, 13.4, 8, 22.5))
+    k.bone("wheel", "body", pivot=(0, P, 15), cubes=[k.box("spoke", -4.6, P - 0.6, 14.5, 4.6, P + 0.6, 15.6), k.box("spokev", -0.6, P - 4.6, 14.52, 0.6, P + 4.6, 15.62)])
+    k.bone("glow_furnace", "body", pivot=(0, P, 0), cubes=[c for x in (-2.6, -0.6, 1.4) for c in around("grate", x, 9.62, 4.4, x + 1.2, 9.78, 8.8, 8)] + around("window", -2.4, 9.62, -2.8, 2.4, 9.78, 0.2, 8))
+    k.bone("barrel_0", "body", pivot=(0, P, -6), cubes=tube_z(k, "barrel", 7.0, 0, P, -31.0, -5.0) + tube_z(k, "collar", 8.6, 0, P, -11.0, -6.7))
+    bell = []
+    for r, z0, z1 in ((7.9, -32.4, -30.0), (8.9, -34.6, -32.3), (9.9, -36.8, -34.5), (10.9, tip, -36.7)): bell += tube_z(k, "bell", r, 0, P, z0, z1)
+    k.bone("bell", "barrel_0", pivot=(0, P, tip), cubes=bell)
+    fins, edge = [], []
+    for i in range(13):  # three helices, a step at a time
+        z1 = -10.6 - i * 1.6
+        fins += around("fin", -1.5, 6.4, z1 - 1.7, 1.5, 9.4, z1, 3, 12.5 * i)
+        edge += around("finedge", -0.5, 9.4, z1 - 1.65, 0.5, 9.75, z1 - 0.05, 3, 12.5 * i)
+    k.bone("fins", "barrel_0", pivot=(0, P, -20), cubes=fins)
+    k.bone("glow_barrel", "barrel_0", pivot=(0, P, -20), cubes=edge)
+    k.bone("bore", "barrel_0", pivot=(0, P, tip), cubes=tube_z(k, "bore", 8.4, 0, P, tip - 0.15, tip + 0.2))
+    k.bone("glow_bore", "barrel_0", pivot=(0, P, tip), cubes=around("ember", -1.9, 8.5, tip - 0.2, 1.9, 9.1, tip - 0.02, 8))
+    rams = []
+    for s in (-1, 1): rams += tube_z(k, "ram", 1.7, s * 9.6, P - 7.4, -17.0, 4.0) + tube_z(k, "ramhead", 2.2, s * 9.6, P - 7.4, -19.0, -16.9)
+    k.bone("rams", "body", pivot=(0, P, 0), cubes=rams)
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, tip - 0.3))
+    k.write("firestorm_turret", path, bounds=(7, 6), offset=(0, 1.5, 0))
+
+
+def firestorm_shell(path):
+    """The Firestorm's shell: a fat round wound with three glowing fins, origin at its centre, nose north (-Z)."""
+    k = SizedKit(64)
+    k.bone("root")
+    k.bone("body", "root", cubes=tube_z(k, "case", 4.2, 0, 0, -4.0, 6.0) + tube_z(k, "tail", 3.2, 0, 0, 6.0, 8.0))
+    k.bone("nose", "root", cubes=tube_z(k, "cone", 3.4, 0, 0, -6.4, -4.0) + tube_z(k, "tip", 2.2, 0, 0, -8.2, -6.4))
+    twist, hot = [], []
+    for i in range(6):
+        z = -3.6 + i * 1.6
+        for a in range(3):
+            r = 120 * a + 16 * i
+            twist.append(k.box("twist", -0.9, 3.9, z, 0.9, 5.4, z + 1.7, rot=[0, 0, r], pivot=[0, 0, z]))
+            hot.append(k.box("hot", -0.4, 5.4, z + 0.05, 0.4, 5.65, z + 1.65, rot=[0, 0, r], pivot=[0, 0, z]))
+    k.bone("fins", "root", cubes=twist)
+    k.bone("glow_nozzle", "root", cubes=hot + tube_z(k, "fuse", 2.0, 0, 0, 7.9, 8.2))
+    k.write("turret_firestorm_shell", path, bounds=(2, 2), offset=(0, 0, 0))
 
 
 def mortar_shell(path):
@@ -2085,6 +2188,8 @@ laser_rifle(f"{out}/laser_rifle_turret.geo.json")
 railgun(f"{out}/railgun_turret.geo.json")
 mortar(f"{out}/mortar_turret.geo.json")
 mortar_shell(f"{out}/entity/turret_mortar_shell.geo.json")
+firestorm(f"{out}/firestorm_turret.geo.json")
+firestorm_shell(f"{out}/entity/turret_firestorm_shell.geo.json")
 repulsor(f"{out}/repulsor_turret.geo.json")
 repulsor_dome(f"{out}/repulsor_dome_turret.geo.json")
 ion_rifle(f"{out}/ion_rifle_turret.geo.json")

@@ -77,9 +77,9 @@ public final class MortarShowcase {
         // 3. The target field: the burst, the patch, burning husks and cow, the planks catching fire.
         if (tick == 332) Showcase.camera(server, field.add(4, 3.4, 1), field.add(0, 0.3, -2));
         if (tick >= 340 && tick < 440 && tick % 3 == 0) Showcase.shot(mc, "m_field_" + (tick - 340) / 3);
-        // 3b. A fire patch alone on bare stone, nothing in the way: the whole 3x3 must read as burning.
+        // 3b. A fire patch alone on bare stone, nothing in the way: the whole round must read as burning.
         Vec3 bare = Vec3.atBottomCenterOf(ORIGIN).add(8, 0, 9);
-        if (tick == 442) Showcase.server(server, s -> FirePatches.start(s.overworld(), bare, new FirePatches.Patch(3, 100, 60, 1.5f)));
+        if (tick == 442) Showcase.server(server, s -> FirePatches.start(s.overworld(), bare, new FirePatches.Patch(2, 100, 60, 1.5f, true), null));
         if (tick == 443) Showcase.camera(server, bare.add(3.2, 3.0, -3.2), bare.add(0, 0.3, 0));
         if (tick >= 446 && tick < 482 && tick % 4 == 0) Showcase.shot(mc, "m_patch_" + (tick - 446) / 4);
         // 4. Night.

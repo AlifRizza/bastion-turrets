@@ -20,7 +20,7 @@
     "min_range": 8,
     "blast_radius": 1.5,
     "knockback": 0.4,
-    "patch_size": 3,
+    "patch_radius": 2,
     "fire_ticks": 100,
     "burn_ticks": 60,
     "burn_damage": 3

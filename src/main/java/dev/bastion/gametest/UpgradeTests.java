@@ -297,7 +297,7 @@ public class UpgradeTests {
     public static void networkProtocolFollowsTheImpactPacket(GameTestHelper helper) throws ReflectiveOperationException {
         java.lang.reflect.Field protocol = dev.bastion.network.BastionNetwork.class.getDeclaredField("PROTOCOL");
         protocol.setAccessible(true);
-        helper.assertTrue("20".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 20");
+        helper.assertTrue("21".equals(protocol.get(null)), "network protocol " + protocol.get(null) + ", expected 21");
         helper.succeed();
     }
 

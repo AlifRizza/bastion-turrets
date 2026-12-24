@@ -50,8 +50,8 @@ public final class RocketEffects {
             if (velocity.lengthSqr() < 1e-6) continue;
             Vec3 back = velocity.normalize().reverse();
             boolean missile = rocket.getType() == BastionEntities.TURRET_MISSILE.get();
-            boolean shell = rocket.getType() == BastionEntities.TURRET_MORTAR_SHELL.get();
-            boolean cluster = rocket.getType() == BastionEntities.TURRET_CLUSTER_ROCKET.get();
+            boolean storm = rocket.getType() == BastionEntities.TURRET_FIRESTORM_SHELL.get(), shell = storm || rocket.getType() == BastionEntities.TURRET_MORTAR_SHELL.get();
+            boolean cluster = storm || rocket.getType() == BastionEntities.TURRET_CLUSTER_ROCKET.get(); // the Firestorm's big shell trails a thick column too
             Vec3 tail = rocket.getBoundingBox().getCenter().add(back.scale(cluster ? 0.5 : missile ? 0.2 : 0.3));
             VfxParams params = VfxParams.of().color(EXHAUST).seed(level.getGameTime() * 31 + rocket.getId());
             if (cluster) { // four fly a volley of 24 blasts: few particles, the thick ribbon does the work

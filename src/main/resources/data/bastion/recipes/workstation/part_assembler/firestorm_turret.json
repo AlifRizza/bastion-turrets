@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:mortar_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:firestorm_barrel",
+      "count": 1
+    },
+    {
+      "item": "bastion:firestorm_furnace",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:firestorm_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

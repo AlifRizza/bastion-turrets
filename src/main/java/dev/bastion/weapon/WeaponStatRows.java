@@ -59,8 +59,8 @@ public final class WeaponStatRows {
                 new Row("regen", fmt(regenPerSecond) + "/s"),
                 // Weapons that load ahead (Missile Launcher) show their per-missile reload instead of ammo per shot.
                 data.params().containsKey("reload_ticks") ? new Row("reload", fmt(data.param("reload_ticks") / stats.reloadRate() / 20f) + "s")
-                        // Cluster Battery: each of a volley's rockets takes its own.
-                        : new Row("ammo", String.valueOf(data.ammoPerShot() + data.params().getOrDefault("rockets", 1f) - 1)));
+                        // Cluster Battery, Mortar Mk2: each rocket or shell of a volley takes its own.
+                        : new Row("ammo", String.valueOf(data.ammoPerShot() * data.params().getOrDefault("shells", 1f) + data.params().getOrDefault("rockets", 1f) - 1)));
     }
 
     /** 7 -> "7", 1.666 -> "1.7". */

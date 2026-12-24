@@ -88,6 +88,10 @@ public final class ClientPacketHandler {
         SearEffects.set(message.entityId(), message.ticks(), message.stripped(), message.color());
     }
 
+    public static void storm(dev.bastion.network.StormSync message) {
+        FirestormEffects.sync(message);
+    }
+
     public static void marked(dev.bastion.network.MarkSync message) {
         MarkEffects.set(message.entityId(), message.ticks());
     }
@@ -154,7 +158,7 @@ public final class ClientPacketHandler {
         if (level == null) return;
         Vec3 at = event.pos();
         if (event.kind() == TurretImpactEvent.FIRE_PATCH) {
-            MortarEffects.firePatch(level, at, event.source(), Math.round(event.scale() * 20));
+            MortarEffects.firePatch(level, at, (float) event.normal().x, Math.round(event.scale() * 20), event.normal().y > 0);
             return;
         }
         if (event.kind() == TurretImpactEvent.EXECUTE) { // an Executioner hit at x3: red burst and a heavy thud on the target
@@ -194,6 +198,11 @@ public final class ClientPacketHandler {
             rocketBlast(level, event, VfxPresets.JAVELIN_EXPLOSION);
             level.playLocalSound(at.x, at.y, at.z, BastionSounds.JAVELIN_EXPLODE.get(), SoundSource.HOSTILE, 3f,
                     0.94f + level.random.nextFloat() * 0.12f, false);
+            return;
+        }
+        if (event.kind() == TurretImpactEvent.FIRESTORM_BLAST) {
+            SmokeTrailRenderer.end(event.source(), at, level.getGameTime());
+            FirestormEffects.blast(level, event);
             return;
         }
         if (event.kind() == TurretImpactEvent.MORTAR_BLAST) { // a small blast; the fire patch follows as its own event

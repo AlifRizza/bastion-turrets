@@ -268,7 +268,7 @@ public final class BlastWaves {
     public static void render(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float partialTick) {
         ClientLevel level = Minecraft.getInstance().level;
         if (WAVES.isEmpty() || level == null) return;
-        View view = new View(poseStack.last().pose(), camera.getPosition(), new Vec3(camera.getLeftVector()).reverse(), new Vec3(camera.getUpVector()), new float[13 * 13 * 4]);
+        View view = View.of(poseStack, camera);
         Vec3 ahead = new Vec3(camera.getLookVector());
         List<Wave> seen = new ArrayList<>(WAVES);
         seen.removeIf(w -> w.at.subtract(view.cam).dot(ahead) < -2 * Math.max(w.radius, w.size)); // all of it behind the camera
@@ -304,7 +304,10 @@ public final class BlastWaves {
     }
 
     /** The camera for one frame: where it is, its right and its up. */
-    private record View(Matrix4f pose, Vec3 cam, Vec3 right, Vec3 up, float[] grid) {
+    record View(Matrix4f pose, Vec3 cam, Vec3 right, Vec3 up, float[] grid) {
+        static View of(PoseStack poseStack, Camera camera) {
+            return new View(poseStack.last().pose(), camera.getPosition(), new Vec3(camera.getLeftVector()).reverse(), new Vec3(camera.getUpVector()), new float[13 * 13 * 4]);
+        }
     }
 
     /** 1 as it bursts, 0 once the front is out. */
@@ -396,7 +399,7 @@ public final class BlastWaves {
     }
 
     private static void frame(VertexConsumer buffer, View view, Puff p, int frame, float alpha) {
-        card(buffer, view, p.wave, p.at, p.floor, p.half, p.tilt, p.mirrored, 3, p.half * 0.5, p.rgb, alpha, p.light, frame % 4 / 4f, frame / 4 / 4f, 0.25f);
+        card(buffer, view, p.wave.face, p.wave.plane, p.at, p.floor, p.half, p.tilt, p.mirrored, 3, p.half * 0.5, p.rgb, alpha, p.light, frame % 4 / 4f, frame / 4 / 4f, 0.25f);
     }
 
     /**
@@ -404,12 +407,12 @@ public final class BlastWaves {
      * faded out over {@code soft} blocks towards it, gone half a tile before it, so no hard line shows. A square lying along the
      * surface (seen from straight above) does not cut it and is not faded.
      */
-    private static void card(VertexConsumer buffer, View view, Wave w, Vec3 at, double floor, double half, float tilt, boolean mirrored, int n, double soft,
+    private static void card(VertexConsumer buffer, View view, Vec3 face, double plane, Vec3 at, double floor, double half, float tilt, boolean mirrored, int n, double soft,
                              int rgb, float alpha, int light, float u, float v, float size) {
         double cos = Math.cos(tilt), sin = Math.sin(tilt), margin = half / n, reach = half * 1.42 + soft + margin;
         Vec3 right = view.right.scale(cos).add(view.up.scale(sin)), up = view.up.scale(cos).subtract(view.right.scale(sin)), c = at.subtract(view.cam);
-        double steep = Math.max(0.05, Math.hypot(right.y, up.y)), across = Math.max(0.05, Math.hypot(right.dot(w.face), up.dot(w.face)));
-        boolean near = c.lengthSqr() < 48 * 48, wall = near && w.face != Vec3.ZERO && at.dot(w.face) - w.plane < reach * across, ground = near && at.y - floor < reach * steep; // too far off to see it
+        double steep = Math.max(0.05, Math.hypot(right.y, up.y)), across = Math.max(0.05, Math.hypot(right.dot(face), up.dot(face)));
+        boolean near = c.lengthSqr() < 48 * 48, wall = near && face != Vec3.ZERO && at.dot(face) - plane < reach * across, ground = near && at.y - floor < reach * steep; // too far off to see it
         if (!wall && !ground) n = 1;
         float[] grid = view.grid; // per corner: x, y, z, fade
         for (int a = 0, k = 0; a <= n; a++) {
@@ -417,7 +420,7 @@ public final class BlastWaves {
                 double r = (a * 2.0 / n - 1) * half, s = (b * 2.0 / n - 1) * half;
                 double x = c.x + right.x * r + up.x * s, y = c.y + right.y * r + up.y * s, z = c.z + right.z * r + up.z * s;
                 double left = ground ? ((y + view.cam.y - floor) / steep - margin) / soft : 1;
-                if (wall) left = Math.min(left, (((x + view.cam.x) * w.face.x + (y + view.cam.y) * w.face.y + (z + view.cam.z) * w.face.z - w.plane) / across - margin) / soft);
+                if (wall) left = Math.min(left, (((x + view.cam.x) * face.x + (y + view.cam.y) * face.y + (z + view.cam.z) * face.z - plane) / across - margin) / soft);
                 grid[k] = (float) x;
                 grid[k + 1] = (float) y;
                 grid[k + 2] = (float) z;
@@ -513,12 +516,32 @@ public final class BlastWaves {
     }
 
     private static void glow(VertexConsumer buffer, View view, Wave w, Vec3 at, double half, int colour, float alpha) {
-        card(buffer, view, w, at, w.ground == null ? Double.NEGATIVE_INFINITY : w.ground.y, half, 0, false, w.look == BOMBLET || w.look == PLASMA_SMALL ? 6 : 12, half * 0.12,
+        card(buffer, view, w.face, w.plane, at, w.ground == null ? Double.NEGATIVE_INFINITY : w.ground.y, half, 0, false, w.look == BOMBLET || w.look == PLASMA_SMALL ? 6 : 12, half * 0.12,
                 colour, alpha, LightTexture.FULL_BRIGHT, 0, 0, 1);
     }
 
+    /**
+     * One cloud of a flipbook sheet for the burning ground and the fire tornado: between two frames, soft where it meets the
+     * {@code floor}, thinner when the camera stands in it. {@code coarse}: the nearer frame alone, half the pixels to
+     * fill (many at once). The caller draws from far to near.
+     */
+    static void cloud(VertexConsumer buffer, View view, Vec3 at, double floor, double half, float tilt, boolean mirrored, float frame, int rgb, float alpha, int light, boolean coarse) {
+        alpha *= (float) Mth.clamp((Math.sqrt(at.distanceToSqr(view.cam)) - 0.5) / half, 0.15, 1);
+        if (alpha < 0.02f) return;
+        frame = Mth.clamp(coarse ? Math.round(frame) : frame, 0, FRAMES - 1);
+        int first = (int) frame;
+        float over = alpha * (frame - first);
+        card(buffer, view, Vec3.ZERO, 0, at, floor, half, tilt, mirrored, 3, half * 0.5, rgb, (alpha - over) / (1 - over * (1 - frame / (FRAMES - 1))), light, first % 4 / 4f, first / 4 / 4f, 0.25f);
+        if (over > 0.004f) card(buffer, view, Vec3.ZERO, 0, at, floor, half, tilt, mirrored, 3, half * 0.5, rgb, over, light, (first + 1) % 4 / 4f, (first + 1) / 4 / 4f, 0.25f);
+    }
+
+    /** The round glow with no edge, {@code half} blocks across, fading into the {@code floor}. */
+    static void halo(VertexConsumer buffer, View view, Vec3 at, double floor, double half, int rgb, float alpha) {
+        card(buffer, view, Vec3.ZERO, 0, at, floor, half, 0, false, 8, half * 0.12, rgb, alpha, LightTexture.FULL_BRIGHT, 0, 0, 1);
+    }
+
     /** In the format of BastionRenderTypes.smoothLit and smoothGlow. */
-    private static void vertex(VertexConsumer buffer, Matrix4f pose, Vec3 p, int rgb, float alpha, float u, float v, int light) {
+    static void vertex(VertexConsumer buffer, Matrix4f pose, Vec3 p, int rgb, float alpha, float u, float v, int light) {
         vertex(buffer, pose, (float) p.x, (float) p.y, (float) p.z, rgb, alpha, u, v, light);
     }
 
@@ -528,7 +551,7 @@ public final class BlastWaves {
                 (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha, u, v, OverlayTexture.NO_OVERLAY, light, 0, 1, 0);
     }
 
-    private static int mix(int from, int to, float t) {
+    static int mix(int from, int to, float t) {
         t = Mth.clamp(t, 0, 1);
         int r = Math.round(Mth.lerp(t, from >> 16 & 255, to >> 16 & 255)), g = Math.round(Mth.lerp(t, from >> 8 & 255, to >> 8 & 255));
         return r << 16 | g << 8 | Math.round(Mth.lerp(t, from & 255, to & 255));

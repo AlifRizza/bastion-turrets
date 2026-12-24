@@ -30,6 +30,8 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
     private static final float DOOR_OPEN = 115 * Mth.DEG_TO_RAD;
     /** How far the Reaper's steering vanes swing out from its barrel, radians. */
     private static final float VANE_OPEN = 34 * Mth.DEG_TO_RAD;
+    /** How far the flaps on the Firestorm's smokestacks swing up, radians. */
+    private static final float FLAP_OPEN = 68 * Mth.DEG_TO_RAD;
 
     private static WeaponModuleItem item(GeoAnimatable animatable) {
         return animatable instanceof WeaponAnimatable weapon ? weapon.item() : (WeaponModuleItem) animatable;
@@ -130,6 +132,9 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         // Reaper Marksman: its four steering vanes (up, down, right, left of a frame turned 45 degrees; shut in hand), eased.
         float vane = animatable instanceof WeaponAnimatable weapon ? Mth.lerp(animationState.getPartialTick(), weapon.prevVanes, weapon.vanes) : 0;
         float open = vane * vane * (3 - 2 * vane) * VANE_OPEN;
+        float flap = vane * vane * (3 - 2 * vane) * FLAP_OPEN; // Cataclysm Firestorm: the same, for its smokestacks
+        getBone("flap_l").ifPresent(bone -> bone.setRotZ(flap));
+        getBone("flap_r").ifPresent(bone -> bone.setRotZ(-flap));
         getBone("vane_0").ifPresent(bone -> bone.setRotX(-open));
         getBone("vane_1").ifPresent(bone -> bone.setRotX(open));
         getBone("vane_2").ifPresent(bone -> bone.setRotY(-open));

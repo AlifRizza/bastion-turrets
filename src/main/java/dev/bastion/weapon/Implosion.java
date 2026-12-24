@@ -176,21 +176,13 @@ public final class Implosion {
         for (LivingEntity entity : near) {
             Entity body = entity.getRootVehicle();
             double keep = keep(body instanceof LivingEntity mount ? mount : entity);
-            if (keep <= 0 || carriesOthers(body, entity, well)) continue;
+            if (keep <= 0 || Repulsion.carriesOthers(body, entity, well.canHit)) continue;
             room += Math.max(MIN_ROOM, body.getBbWidth() * body.getBbWidth() * ROOM);
             well.caught.add(entity);
             Grip old = GRIPS.get(entity); // another one may hold it
             GRIPS.put(entity, new Grip(time + CROWD_GRACE, Math.max(old == null ? 0 : old.heldUntil, rule.hold ? time + 1 : 0)));
             if (moved.add(body)) move(body, well, Math.sqrt(room / Math.PI), ticks, keep);
         }
-    }
-
-    /** A boat or a mount someone else sits in too, who is no target or cannot be pulled: it stays where it is. */
-    private static boolean carriesOthers(Entity body, LivingEntity entity, Well well) {
-        for (Entity rider : body.getIndirectPassengers()) {
-            if (rider instanceof LivingEntity living && (living.getType().is(Tags.EntityTypes.BOSSES) || living != entity && !well.canHit.test(living))) return true;
-        }
-        return false;
     }
 
     private static double keep(LivingEntity body) {

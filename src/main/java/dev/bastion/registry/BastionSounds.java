@@ -81,6 +81,13 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> RAILGUN_IMPACT = register("railgun.impact");
     public static final RegistryObject<SoundEvent> MORTAR_FIRE = register("mortar.fire");
     public static final RegistryObject<SoundEvent> MORTAR_FIRE_TAIL = register("mortar.fire_tail");
+    /** The Firestorm's furnace drawing breath before a shot; its shot, the shell bursting, the tornado (a loop), a mob swept up. */
+    public static final RegistryObject<SoundEvent> FIRESTORM_CHARGE = register("firestorm.charge");
+    public static final RegistryObject<SoundEvent> FIRESTORM_FIRE = register("firestorm.fire");
+    public static final RegistryObject<SoundEvent> FIRESTORM_FIRE_TAIL = register("firestorm.fire_tail");
+    public static final RegistryObject<SoundEvent> FIRESTORM_BURST = register("firestorm.burst");
+    public static final RegistryObject<SoundEvent> FIRESTORM_ROAR = register("firestorm.roar");
+    public static final RegistryObject<SoundEvent> FIRESTORM_THROW = register("firestorm.throw");
     public static final RegistryObject<SoundEvent> REPULSOR_CHARGE = register("repulsor.charge");
     public static final RegistryObject<SoundEvent> REPULSOR_PUSH = register("repulsor.push");
     public static final RegistryObject<SoundEvent> REPULSOR_PUSH_TAIL = register("repulsor.push_tail");

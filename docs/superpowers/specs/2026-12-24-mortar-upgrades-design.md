@@ -48,7 +48,7 @@ Dengan 3 detik, satu mob yang diam di api menerima ±13 DPS (Mk1 ±10), dan area
 
    | Daya angkat | Yang terjadi | Contoh |
    |---|---|---|
-   | 50–100% | Terangkat, berputar ±0,75 detik, lalu terlempar ke samping. Tinggi sampai 7 blok × daya angkat, jadi kena damage jatuh ±4 | Zombie, Creeper, Spider, Enderman 100%; Horse 58% |
+   | 50–100% | Terangkat, berputar ±2,5 detik, lalu terlempar ke samping. Tinggi sampai 7 blok × daya angkat, jadi kena damage jatuh ±4 | Zombie, Creeper, Spider, Enderman 100%; Horse 58% |
    | 15–50% | Hanya terhuyung: lompatan pendek dan tergeser 1–2 blok | Hoglin 26%, Slime besar 21% |
    | Di bawah 15% | Tidak bergerak, tapi menerima damage penuh selama tornado di atasnya | Ravager, Iron Golem, Warden |
 

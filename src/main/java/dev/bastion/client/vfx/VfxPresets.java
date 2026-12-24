@@ -494,23 +494,34 @@ public final class VfxPresets {
             .light(14, 3)
             .shake(0.45f, 16);
 
+    /** A Cataclysm Firestorm's shot: the Mortar's, twice the size, with sparks thrown out of the bell. */
+    public static final VfxPreset FIRESTORM_LAUNCH = v -> v
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 8f, 4, Curve.PULSE, v.params().color())
+            .ring(BastionParticles.MUZZLE_RING.get(), v.origin(), v.direction(), 0.2f, 6.5f, 18, Curve.EASE_OUT, 0xC0D8D0C8)
+            .burst(BastionParticles.SPARK.get(), 16, v.direction(), 35, 0.8f, 0.8f, 12, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 14, v.direction(), 40, 0.35f, 0.6f, 34, Curve.FLICKER, v.params().color())
+            .light(15, 5)
+            .shake(0.8f, 24);
+
+    /** Smoke and embers out of its smokestacks while the furnace is roused. */
+    public static final VfxPreset FIRESTORM_STACK = v -> v
+            .burst(BastionParticles.SMOKE_WISP.get(), 1, UP, 12, 0.09f, 1.7f, 32, Curve.EASE_OUT, 0xB04A4644)
+            .burst(BastionParticles.EMBER.get(), 1, UP, 25, 0.12f, 0.4f, 20, Curve.FLICKER, v.params().color());
+
     /** Every tick behind a shell in flight: its glowing fuse and a wisp of smoke. */
     public static final VfxPreset MORTAR_TRAIL = v -> v
             .burst(BastionParticles.FLAME.get(), 1, v.direction(), 10, 0.06f, 0.9f, 4, Curve.LINEAR, v.params().color())
             .burst(BastionParticles.SMOKE_WISP.get(), 1, v.direction(), 15, 0.01f, 0.9f, 18, Curve.EASE_OUT, 0xA0B4B8BE);
 
-    /** A flame licking up at a point of a fire patch (a few per tick across it). */
+    /** Embers rising off a point of burning ground, now and then (its flames and smoke are drawn by MortarEffects). */
     public static final VfxPreset FIRE_PATCH = v -> v
-            .burst(BastionParticles.FLAME_JET.get(), 1, UP, 25, 0.05f, 3.0f, 14, Curve.BILLOW, v.params().color())
-            .burst(BastionParticles.FLAME.get(), 1, UP, 15, 0.08f, 1.3f, 6, Curve.LINEAR, 0xFFFFB050);
+            .burst(BastionParticles.EMBER.get(), 2, UP, 40, 0.07f, 0.45f, 26, Curve.FLICKER, v.params().color());
 
-    /** Now and then over a fire patch: smoke and an ember rising off it. */
-    public static final VfxPreset FIRE_PATCH_SMOKE = v -> v
-            .burst(BastionParticles.BLAST_SMOKE.get(), 1, UP, 20, 0.03f, 2.4f, 45, Curve.BILLOW, 0x90303236)
-            .burst(BastionParticles.EMBER.get(), 1, UP, 40, 0.07f, 0.5f, 25, Curve.FLICKER, v.params().color());
-
-    /** The patch's burn on the ground: glows while it burns, then cools and fades. */
-    public static final VfxPreset MORTAR_SCORCH = v -> v.scorch(1.6f * v.params().scale(), 500);
+    /** A Cataclysm Firestorm's shell landing, over BlastWaves' and the tornado's own fire: light and a heavy shake. */
+    public static final VfxPreset FIRESTORM_BURST = v -> v
+            .burst(BastionParticles.EMBER.get(), 26, UP, 70, 0.55f, 0.7f, 40, Curve.FLICKER, 0xFFFF9A3C)
+            .light(15, 14)
+            .shake(0.9f, 28);
 
     // --- Ion Rifle, Crimsonland blue (bolt: TracerRenderer streak, beams: BeamRenderer, IonEffects) ------------------
 
@@ -805,9 +816,10 @@ public final class VfxPresets {
         ALL.put("rail_ground", RAIL_GROUND);
         ALL.put("mortar_launch", MORTAR_LAUNCH);
         ALL.put("mortar_trail", MORTAR_TRAIL);
+        ALL.put("firestorm_launch", FIRESTORM_LAUNCH);
+        ALL.put("firestorm_stack", FIRESTORM_STACK);
         ALL.put("fire_patch", FIRE_PATCH);
-        ALL.put("fire_patch_smoke", FIRE_PATCH_SMOKE);
-        ALL.put("mortar_scorch", MORTAR_SCORCH);
+        ALL.put("firestorm_burst", FIRESTORM_BURST);
         ALL.put("flame_stream", FLAME_STREAM);
         ALL.put("flame_splash", FLAME_SPLASH);
         ALL.put("burning", BURNING);

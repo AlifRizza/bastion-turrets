@@ -143,6 +143,7 @@ MODEL_MATERIALS = {
     "entity/turret_cluster_rocket": {"body": "armor", "nose": "steel", "band": "warhead", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_rocket": {"body": "armor", "nose": "steel", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_missile": {"body": "steel", "nose": "armor", "fins": "frame", "glow_nozzle": "emitter"},
+    "entity/turret_firestorm_shell": {"body": "armor", "nose": "warhead", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_mortar_shell": {"body": "armor", "nose": "steel", "fins": "frame", "glow_nozzle": "emitter"},
     "entity/turret_javelin": {"body": "steel", "nose": "armor", "glow_nose": "emitter", "fins": "frame", "nozzle": "bore"},
     "entity/turret_brood_capsule": {"base": "frame", "glow_core": "emitter", "leaf_0": "armor", "leaf_1": "armor", "leaf_2": "armor"},
@@ -165,7 +166,11 @@ MODEL_MATERIALS = {
                        "sensor": "steel", "glow_lens": "emitter"},
     "mortar_turret": {"yaw_pivot": "armor", "glow_strips": "emitter", "vent_l": "vent", "vent_r": "vent", "sensor": "steel",
                       "glow_lens": "emitter", "axle": "steel", "body": "frame", "barrel_0": "steel", "glow_barrel": "emitter",
-                      "bore": "bore"},
+                      "bore": "bore", "mk2_drums": "steel", "glow_mk2_noses": "emitter", "mk2_muzzle": "frame", "glow_mk2_muzzle": "emitter",
+                      "mk2_armor": "armor", "mk2_stripe": "hazard"},
+    "firestorm_turret": {"yaw_pivot": "armor", "yaw_frame": "frame", "glow_strips": "emitter", "axle": "steel", "body": "armor", "bands": "steel", "wheel": "warhead",
+                         "glow_furnace": "emitter", "barrel_0": "frame", "bell": "steel", "fins": "hex", "glow_barrel": "emitter", "bore": "bore", "glow_bore": "emitter", "rams": "steel",
+                         **{f"{b}_{n}": m for n in "lr" for b, m in (("stack", "frame"), ("stackbands", "steel"), ("glow_stack", "emitter"), ("flap", "vent"))}},
     "large_turret_base": {"plinth": "hex", "body": "armor", "glow_windows": "status", "status_light": "status",
                           "deck": "frame", "energy_ring": "status", "weapon_mount": "steel", "armor_t2": "hex",
                           "fins_t3": "frame", "glow_fins_t3": "status"},
@@ -1540,23 +1545,6 @@ def flame_jet(frame):
     img[..., :3] = np.clip(0.6 + 0.4 * core + 0.25 * (turb - 0.5), 0, 1)[..., None]
     return img
 
-def fire_sheet():
-    """Mortar fire patch: rising tongues of flame, tileable both ways (the renderer scrolls it up and offsets it per
-    block; the flame's fade toward its tips comes from the quad). Greyscale, tinted per layer."""
-    def tiled(w, h, cx, cy, seed):  # value noise on a wrapping lattice
-        lat = np.random.default_rng(seed).random((cy, cx))
-        tx, ty = (np.arange(w) + 0.5) / w * cx, (np.arange(h) + 0.5) / h * cy
-        ix, iy = tx.astype(int), ty.astype(int)
-        fx, fy = tx - ix, ty - iy
-        fx, fy = (fx * fx * (3 - 2 * fx))[None, :], (fy * fy * (3 - 2 * fy))[:, None]
-        a, b = lat[np.ix_(iy, ix)], lat[np.ix_(iy, (ix + 1) % cx)]
-        c, d = lat[np.ix_((iy + 1) % cy, ix)], lat[np.ix_((iy + 1) % cy, (ix + 1) % cx)]
-        return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
-    n = 0.6 * tiled(64, 64, 7, 3, 760) + 0.3 * tiled(64, 64, 14, 6, 761) + 0.1 * tiled(64, 64, 28, 12, 762)
-    img = white(np.clip((n - 0.22) * 3.2, 0, 1))
-    img[..., :3] = np.clip(0.75 + 0.5 * (n - 0.5), 0, 1)[..., None]
-    return img
-
 def dust_ring():
     """Ground dust sweeping out from a blast: ragged ring over a faint fill."""
     x, y = grid(64)
@@ -1891,6 +1879,88 @@ def blast_front():
     return img
 
 
+@cache
+def flame_sheet():
+    """A tongue of flame, 16 frames that loop, 4 x 4 (client MortarEffects): the same rolling gas as blast_sheets, ray-marched, but
+    standing on the ground: wide at the foot, torn into licks at the top, white-yellow low in the middle and red at the tips."""
+    from scipy.ndimage import map_coordinates
+    n, depth = 192, 48
+    axis, z = (np.arange(n) + 0.5) / n * 2 - 1, (np.arange(depth) + 0.5) / depth * 2 - 1
+    Z, Y, X = np.meshgrid(z, -axis, axis, indexing="ij")
+    up = (Y + 1) / 2                                               # 0 at the foot, 1 at the top
+    ramp = np.array([[0.34, 0.03, 0.01], [0.86, 0.15, 0.02], [1.0, 0.42, 0.06], [1.0, 0.76, 0.28], [1.0, 0.97, 0.82]])
+    sheet = np.zeros((4 * n, 4 * n, 4))
+    for frame in range(16):
+        t = frame / 16
+        climb = up * 0.62 - t                                      # one whole turn of the volume a loop: it meets itself again
+        sway = 0.20 * up ** 1.3 * np.sin(2 * np.pi * (t - 0.75 * up)) + 0.10 * up * np.sin(2 * np.pi * (2 * t - 1.6 * up) + 1.3)
+        s = 0.30
+        lumps = map_coordinates(blast_volume(), [c * 96 for c in (Z * s + 0.31, climb, (X - sway) * s + 0.5)], order=1, mode="grid-wrap")
+        fine = map_coordinates(blast_volume(), [c * 96 for c in (Z * s * 2 + 0.7, climb * 2, (X - sway) * s * 2 + 0.2)], order=1, mode="grid-wrap")
+        r = np.hypot((X - sway) * 1.0, Z * 1.15)
+        wide = 0.60 * np.clip(up / 0.10, 0, 1) ** 0.5 * (1 - up) ** 0.62  # the outline of a candle, then torn by the lumps
+        body = wide - r + (0.26 + 0.72 * up) * (lumps - 0.47) + (0.08 + 0.24 * up) * (fine - 0.46)
+        density = np.clip(body * 7, 0, 1) * np.clip((0.97 - up) / 0.12, 0, 1) * np.clip((0.96 - np.abs(X)) / 0.1, 0, 1)
+        step = 2 / depth
+        absorb = 1 - np.exp(-density * step * 6.5)
+        clear = np.cumprod(np.concatenate([np.ones((1, n, n)), 1 - absorb[:-1]]), axis=0)
+        heat = np.clip(1.30 - 1.0 * up ** 0.8 + 2.4 * np.clip(body, 0, 0.6) - 0.7 * (fine - 0.35), 0.05, 2.2)
+        glow = (clear ** 0.8 * density * heat).sum(0) * step * 3.0
+        alpha = np.clip(1.25 * (clear * absorb).sum(0), 0, 1) ** 0.8
+        hot = np.clip(glow * 0.92, 0, 1)
+        colour = np.stack([np.interp(hot, np.linspace(0, 1, 5), ramp[:, c]) for c in range(3)], -1)
+        row, col = divmod(frame, 4)
+        foot = np.clip((np.arange(n)[::-1, None] + 0.5) / n / 0.07, 0, 1)  # soft where it meets the ground
+        sheet[row * n:(row + 1) * n, col * n:(col + 1) * n] = np.dstack([colour, alpha * foot])
+    return sheet
+
+
+def fire_ground(glow):
+    """The ground under a fire (r = 1 at its edge): scorched in soft patches with a ragged rim, or (glow) what shines on it:
+    the flames' warm light and small embers strewn about. No cracks: it burns on the ground, not out of it."""
+    n = 512
+    x, y = grid(n)
+    x, y = x * 1.1, y * 1.1
+    r = np.hypot(x + 0.05 * tiled_noise(n, 6, 921) + 0.012 * tiled_noise(n, 22, 922), y + 0.05 * tiled_noise(n, 6, 923) + 0.012 * tiled_noise(n, 22, 924))
+    patches = np.clip(0.86 + 0.16 * tiled_noise(n, 5, 926) + 0.08 * tiled_noise(n, 16, 927), 0, 1)
+    if not glow:
+        rim = np.clip((1.05 - r) / 0.26, 0, 1) ** 0.8
+        shade = 0.085 + 0.05 * np.clip(0.5 + 0.4 * tiled_noise(n, 24, 928), 0, 1)
+        return np.dstack([shade * 1.25, shade, shade * 0.8, 0.92 * rim * patches])
+    light = 0.20 * np.clip(1 - r / 0.95, 0, 1) ** 0.7 * (0.6 + 0.4 * patches)
+    rng, specks = np.random.default_rng(925), np.zeros((n, n))
+    yy, xx = np.mgrid[0:n, 0:n]
+    for _ in range(230):
+        a, d, size = rng.uniform(0, 2 * np.pi), 0.92 * np.sqrt(rng.random()), rng.uniform(1.1, 2.9)
+        cx, cy = (0.5 + 0.5 * np.cos(a) * d / 1.1) * n, (0.5 + 0.5 * np.sin(a) * d / 1.1) * n
+        q = ((xx - cx) ** 2 + (yy - cy) ** 2) / size ** 2
+        specks = np.maximum(specks, rng.uniform(0.35, 1.0) * (np.exp(-q) + 0.10 * np.exp(-q / 12)))
+    ramp = np.array([[0, 0.9, 0.26, 0.05], [0.4, 1.0, 0.40, 0.08], [1.0, 1.0, 0.72, 0.34]])
+    return np.dstack([np.stack([np.interp(specks, ramp[:, 0], ramp[:, c]) for c in (1, 2, 3)], -1), np.clip(light + specks, 0, 1)])
+
+
+def storm_wall(fire):
+    """The wall of a fire tornado: streaks that climb as they go round, torn into threads. Tiles both ways. In fire, or (not
+    {@code fire}) white for its smoke."""
+    w, h = 1024, 512
+    def streaks(long, thin, seed):  # smooth noise, long round the funnel, then sheared by whole turns so that it still tiles
+        kx, ky = np.meshgrid(np.fft.fftfreq(w) * w, np.fft.fftfreq(h) * h)
+        f = np.fft.ifft2(np.fft.fft2(np.random.default_rng(seed).normal(size=(h, w))) * np.exp(-((np.abs(kx) - long) / (long * 0.7)) ** 2 - ((np.abs(ky) - thin) / (thin * 0.5)) ** 2)).real
+        f /= f.std()
+        rows = (np.arange(h)[:, None] + np.round(np.arange(w) * h / w * 2).astype(int)[None, :]) % h
+        return f[rows, np.arange(w)[None, :]]
+    a, b, c = streaks(2.0, 3.5, 931), streaks(4, 8, 932), streaks(8, 18, 933)
+    if not fire:
+        a, b, c = np.roll(a, 311, 1), np.roll(b, 97, 1), np.roll(c, 533, 1)
+    v = np.clip(0.50 + 0.30 * a + 0.16 * b + 0.07 * c, 0, 1.25)
+    if not fire:
+        return white(np.clip(v * 1.15 - 0.12, 0, 1) ** 1.2)
+    threads = np.clip(b * 0.5 + c * 0.35 - 0.45, 0, 1) * np.clip(v * 1.5, 0, 1)
+    heat = np.clip(v * 0.92 + 0.45 * threads, 0, 1.2)
+    ramp = np.array([[0.0, 0.20, 0.02, 0.0], [0.30, 0.55, 0.07, 0.01], [0.55, 1.0, 0.33, 0.04], [0.8, 1.0, 0.63, 0.18], [1.1, 1.0, 0.94, 0.72]])
+    return np.dstack([np.stack([np.interp(heat, ramp[:, 0], ramp[:, k]) for k in (1, 2, 3)], -1), np.clip((heat - 0.16) * 1.75, 0, 1)])
+
+
 def flame_strip():
     """Flamethrower jet strip (FlameJetRenderer), tileable along u, which the renderer scrolls: streaky turbulent fire,
     dense along the middle and ragged at the edges across v."""
@@ -1966,7 +2036,8 @@ VFX_SPRITES = {
     "vfx/plasma_body.png": lambda: plasma_sheets()[0], "vfx/plasma_core.png": lambda: plasma_sheets()[1],
     **{f"vfx/superheat_{i}.png": (lambda i=i: superheat(i)) for i in range(5)},
     "vfx/deflect_cells.png": deflect_cells, "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
-    "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/fire_sheet.png": fire_sheet, "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
+    "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/flame_tongue.png": flame_sheet, "vfx/fire_char.png": lambda: fire_ground(False), "vfx/fire_embers.png": lambda: fire_ground(True),
+    "vfx/storm_fire.png": lambda: storm_wall(True), "vfx/storm_smoke.png": lambda: storm_wall(False), "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
 }
 
 
@@ -2048,10 +2119,12 @@ TEXTURES = {
     "item/repulsor_dome_turret.png": lambda: paint_model("repulsor_dome_turret")[0],
     "item/repulsor_dome_turret_e.png": lambda: paint_model("repulsor_dome_turret")[1],
     "vfx/dome.png": lambda: dome_shell(),
+    "entity/turret_firestorm_shell.png": lambda: paint_model("entity/turret_firestorm_shell")[0],
+    "entity/turret_firestorm_shell_e.png": lambda: paint_model("entity/turret_firestorm_shell")[1],
     "entity/turret_mortar_shell.png": lambda: paint_model("entity/turret_mortar_shell")[0],
     "entity/turret_mortar_shell_e.png": lambda: paint_model("entity/turret_mortar_shell")[1],
     **{f"item/{name}{suffix}.png": (lambda name=name, i=i: paint_model(name)[i])
-       for name in ("ion_rifle_turret", "plasma_repeater_turret", "hyperion_array_turret", "plasma_cannon_turret", "supernova_cannon_turret", "reaper_turret") for i, suffix in ((0, ""), (1, "_e"))},
+       for name in ("ion_rifle_turret", "plasma_repeater_turret", "hyperion_array_turret", "plasma_cannon_turret", "supernova_cannon_turret", "reaper_turret", "firestorm_turret") for i, suffix in ((0, ""), (1, "_e"))},
     "item/hive_carrier_turret.png": lambda: paint_model("hive_carrier_turret")[0],
     "item/hive_carrier_turret_e.png": lambda: paint_model("hive_carrier_turret")[1],
     "item/brood_cannon_turret.png": lambda: paint_model("brood_cannon_turret")[0],

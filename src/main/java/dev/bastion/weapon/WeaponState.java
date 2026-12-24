@@ -53,6 +53,8 @@ public final class WeaponState {
     public int arcTarget = -1;
     public long arcCheckedAt;
     public boolean arcClear;
+    /** Mortar Mk2: where the shells of the volley under way came down so far; empty between volleys. */
+    public final java.util.List<net.minecraft.world.phys.Vec3> volleySpots = new java.util.ArrayList<>();
     /** Cluster Battery: the volley that reaches {@link #arcTarget}, null when none does; checked with arcCheckedAt. */
     public dev.bastion.weapon.types.ClusterBatteryWeapon.Volley volley;
     /** Cluster Battery: searches in a row that found no way to any crowd they tried (the next one tries the ones after). */

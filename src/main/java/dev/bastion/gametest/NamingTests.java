@@ -67,7 +67,9 @@ public class NamingTests {
             {"plasma_repeater_turret", "Plasma Repeater Turret", "Turret Pelontar Plasma", "Plasma Repeater Mk1"},
             {"hyperion_array_turret", "Hyperion Plasma Array", "Hyperion Plasma Array", "Hyperion Plasma Array"},
             {"plasma_repeater_turret_mk2", "Plasma Repeater Mk2", "Plasma Repeater Mk2", "Plasma Repeater Mk2"},
-            {"mortar_turret", "Mortar Turret", "Turret Mortir", "Hellfire Mortar"},
+            {"mortar_turret", "Mortar Turret", "Turret Mortir", "Hellfire Mortar Mk1"},
+            {"mortar_turret_mk2", "Hellfire Mortar Mk2", "Hellfire Mortar Mk2", "Hellfire Mortar Mk2"},
+            {"firestorm_turret", "Cataclysm Firestorm", "Cataclysm Firestorm", "Cataclysm Firestorm"},
             {"railgun_turret", "Railgun Turret", "Turret Railgun", "Railgun"},
             {"tesla_turret", "Tesla Coil Turret", "Turret Kumparan Tesla", "Tesla Coil Mk1"},
             {"tesla_turret_mk2", "Tesla Coil Mk2", "Tesla Coil Mk2", "Tesla Coil Mk2"},
@@ -92,8 +94,8 @@ public class NamingTests {
             "Missile Launcher", "Rocket Launcher", "Kumparan Tesla", "Turret Mortir", "Meriam Induk", "Kapal Induk Sarang", "Pelontar Plasma",
             "Meriam Plasma", "Senapan Ion", "Turret Sniper", "Turret Railgun", "Turret Autocannon", "Turret Rudal", "Kubah Repulsor", "seperti Gun",
             "Skyguard", "Executioner");
-    /** Kept names that hold an old word: the Mk3 parts still carry their turret's codename. */
-    private static final List<String> KEPT = List.of("Skyguard Pods", "Skyguard Radar", "Pod Skyguard", "Radar Skyguard", "Executioner Barrel",
+    /** Kept names that hold an old word: the Mk3 parts still carry their turret's codename, and subtitles name the Mortars without their Mk. */
+    private static final List<String> KEPT = List.of("Hellfire Mortar", "Skyguard Pods", "Skyguard Radar", "Pod Skyguard", "Radar Skyguard", "Executioner Barrel",
             "Executioner Scope", "Laras Executioner", "Teropong Executioner");
     private static final List<String> CHECKED = List.of("item.", "block.", "subtitles.", "tooltip.", "jei.", "research.", "codex.", "message.", "gui.", "screen.", "entity.");
 

@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.5
+# Upload sheet: 0.6.6
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.5/bastion-1.20.1-0.6.5.jar` (built from its commit) |
-| Version number         | 0.6.5                                                     |
-| Version name           | Bastion Turrets 0.6.5                                     |
+| File                   | `build/upload/0.6.6/bastion-1.20.1-0.6.6.jar` (built from its commit) |
+| Version number         | 0.6.6                                                     |
+| Version name           | Bastion Turrets 0.6.6                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,13 +70,33 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.5 now.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.6 now.
 
 0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
 0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
 
 0.6.5 (user 2026-12-24): the Longshot's path (Longshot Mk2, the Reaper Marksman); committed 2026-12-24, not uploaded. `DESCRIPTION.*` say 47 turrets and have the
 Longshot lines.
+
+0.6.6 (user 2026-12-24): the Mortar's path (round fires with a new look, Hellfire Mortar Mk2, the Cataclysm Firestorm); committed 2026-12-24, not uploaded.
+`DESCRIPTION.*` say 49 turrets and have the Mortar lines.
+
+## Changelog: 0.6.6
+
+Committed 2026-12-24. Network protocol 21: 0.6.5 clients cannot join a 0.6.6 server.
+
+```
+New: a fire that walks
+- Hellfire Mortar Mk2 (Augment Core Mk2 at the Module Workstation): volleys of three shells every 3 s, each at another mob of the crowd, 28 damage (was 20), fires
+  3 blocks round for 7 s, 4 damage a second.
+- Cataclysm Firestorm (Mk3 of the Hellfire Mortar, Fortress Turret Base): one huge shell, 56 blocks, every 10 s. A fire tornado rises from its blast and walks from mob
+  to mob for 6 s: 16 damage a second, fire-proof mobs too. It sweeps up light mobs, whirls them round up there and flings them out; big and heavy ones only stagger, golems and bosses stand in it. Its trail
+  burns your enemies only, never your friends or your blocks.
+
+Changed
+- The Mortar's fire is round now and as wide as it looks: 2 blocks round the middle (was a 3x3 square), with new flames, scorched ground, embers and smoke.
+- Hellfire Mortar -> Hellfire Mortar Mk1 (your turrets are unchanged). In bastion-turrets.toml patch_radius replaces patch_size.
+```
 
 ## Changelog: 0.6.5
 

@@ -21,7 +21,8 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
     }
 
     /**
-     * FIRE_PATCH: a Mortar's fire patch centred on pos (on the ground); scale = seconds it burns, source = its width in blocks.
+     * FIRE_PATCH: a round fire on the ground centred on pos (Mortar, Firestorm trail): scale = seconds it burns, normal.x = its radius,
+     * normal.y = 1 for a trail. FIRESTORM_BLAST: a Cataclysm Firestorm's shell landing, scale = blast radius / 3.5, source = the shell.
      * JAVELIN_BLAST: a Javelin missile landing; scale = blast radius / 3.5 as for rockets. BROOD_LAND / BROOD_OPEN: a
      * Brood capsule coming to rest / opening (source = the capsule); SPIDER_BURST: a Brood spider's death burst, scale = its radius.
      * DRONE_SHOT: a Hive drone's bullet ending at pos (source = the drone, scale 1 on a hit else 0, normal = the face hit);
@@ -36,7 +37,7 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
      */
     public static final int DESTROYED = 0, TIER_UP = 1, ROCKET_BLAST = 2, MISSILE_BLAST = 3, MORTAR_BLAST = 4, FIRE_PATCH = 5, JAVELIN_BLAST = 6,
             BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11, EXECUTE = 12,
-            THUNDER_STRIKE = 13, STATIC_FIELD = 14, SHRAPNEL = 15, BOMBLET_BLAST = 16, IMPLOSION = 17, PLASMA_BLAST = 18, SUPERNOVA = 19, PLASMA_POOL = 20;
+            THUNDER_STRIKE = 13, STATIC_FIELD = 14, SHRAPNEL = 15, BOMBLET_BLAST = 16, IMPLOSION = 17, PLASMA_BLAST = 18, SUPERNOVA = 19, PLASMA_POOL = 20, FIRESTORM_BLAST = 21;
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeDouble(pos.x);

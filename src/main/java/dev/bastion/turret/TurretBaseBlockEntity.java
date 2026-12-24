@@ -371,6 +371,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         weaponState.salvoTargets = new int[0];
         // A Thunderhead cycle under way picked its strikes by the filter: under a controller's rule they would fall on villagers.
         weaponState.strikesLeft = 0;
+        weaponState.volleySpots.clear(); // nor the rest of a Mortar's volley
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 

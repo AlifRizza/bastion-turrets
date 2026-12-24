@@ -49,6 +49,15 @@ vanes in `WeaponModel`. Dev scene `-Pshowcase=longshot`. GameTests fire by hand 
 Final review Opus 5.6 xhigh 2026-12-24 16:27: 0 critical, 2 important, 2 minor, all fixed (the Reaper's turns keep to the filter under Overwatch too), 762/762, also with TaCZ and Spore
 (one run there had `manualPickOnPartReturnsTheParent` fail once, not reproduced, cause unknown). Played by the user 17:28-17:31 ("beeeestt").
 
+**0.6.6: the Mortar's path, committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.6** (spec and plan `2026-12-24-mortar-upgrades*`, user "okee setuju" 17:41, "setuju native commit, amaze me bro" 17:44; ledger
+`.superpowers/sdd/2026-12-24-mortar-upgrades/progress.md`). `FirePatches`: round, optional target filter (null = burns everyone: the Mortars; the storm's trail: valid targets, lights nothing).
+`MortarWeapon`: volleys (`shells`, `shell_interval`, `WeaponState.volleySpots`); Volley Launcher and Brood Cannon inherit from it and have neither. `FirestormWeapon` + `weapon/Firestorm` (storms as
+plain data per level; `GRIPS`: whom one whirls or threw lately), `Repulsion.lift` (size and weight). PROTOCOL 21 (`StormSync` in TurretEvents, FIRE_PATCH carries its radius, FIRESTORM_BLAST).
+Client `MortarEffects` (rewritten: flipbook tongues, char and cracks, rim), `FirestormEffects` (funnel, ribbons, clouds, skirt; `BlastWaves.cloud/halo/View` shared). Dev scene `-Pshowcase=firestorm`.
+Final review Opus 5.6 xhigh 2026-12-24 19:14: 0 critical, 7 important, 9 minor, all fixed (storm and extra shells keep to the filter under Overwatch, fires stop at walls, cut volleys still reload); 790/790, also with
+TaCZ and Spore. User 19:43: mobs circle the storm for 2.5 s before they are flung (`WHIRL_TICKS`), knee-high flames, scorched ground with
+small embers instead of glowing cracks; 790/790 at 19:58. GameTests wait for their chunks with `gametest/Loaded.await` (entities are found only once a chunk ticks; two old tests failed that way on a busy Mac).
+
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,
 "native" 14:02; Mk3 blockout "setuju" 14:28), committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.2.** Ledger with rulings:

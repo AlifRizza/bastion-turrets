@@ -875,6 +875,28 @@
       "band_3"
     ]
   },
+  "firestorm_barrel": {
+    "model": "firestorm_turret",
+    "texture": "item/firestorm_turret",
+    "bones": [
+      "barrel_0",
+      "bell",
+      "fins",
+      "glow_barrel",
+      "bore",
+      "glow_bore"
+    ]
+  },
+  "firestorm_furnace": {
+    "model": "firestorm_turret",
+    "texture": "item/firestorm_turret",
+    "bones": [
+      "body",
+      "bands",
+      "wheel",
+      "glow_furnace"
+    ]
+  },
   "reaper_barrel": {
     "model": "reaper_turret",
     "texture": "item/reaper_turret",

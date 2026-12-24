@@ -541,6 +541,65 @@ def reaper_sfx():
     write("reaper/mark.ogg", level(finish(x, 0.16, ring=0.12), -21.0, peak_cap=-4.0))
 
 
+def firestorm_sfx():
+    """Cataclysm Firestorm (0.6.6, Mk3 of the Hellfire Mortar, spec 2026-12-24). Charge (1 s = charge_ticks 20): the smokestacks'
+    flaps clank open, then the furnace draws breath: the Flamethrower take's stream swelling, five semitones down, and a
+    sheet of flame catching (catalogue). Fire: the Mortar take's thoomp six semitones down with a huge explosion's front (catalogue) and a kick:
+    the same gun, four times the bore; far: that, muffled. Burst: another huge explosion, and out of it a sheet of flame
+    whooshing up (catalogue) into the Flamethrower's roar: what is born there keeps burning. Roar (a 4 s loop): a large fire
+    (catalogue) as it is and again five semitones down, a gale, a rumble, a little of the Flamethrower, all of it swelling three times a loop: something
+    huge going round. Throw: a gust and a flag's flap squeezed together: a body snatched off the ground."""
+    flame = scaled(load("flamethrower_generated.wav"), 1.2, 3.6, -16.0)
+    thoomp = cut(load("mortar_generated.wav"), 0.487, 1.85, fade_in=0.002, fade_out=0.5)
+    huge = [highpass(load(f"earshot/explosion_huge_{n}.wav"), 28) for n in (3, 7)]
+    huge = [x[max(0, int(np.argmax(np.abs(x))) - int(0.012 * RATE)):] for x in huge]
+    whoosh = [load(f"earshot/fire_whoosh_{n}.wav") for n in (1, 4)]
+    down = lambda x, st: pitch(x, 2 ** (-st / 12))
+    n = RATE
+    t = np.arange(n) / RATE
+    stream = peaked(down(texture(flame, ((1.3, 3.5),), 1.0, seed=51), 5))[:n]
+    stream = np.pad(stream, (0, n - len(stream)))
+    breath = down(whoosh[0], 4)  # a sheet of flame catching, up to its peak
+    end = int(np.argmax(np.abs(muffle(np.abs(breath), 12))))
+    breath = peaked(cut(breath[max(0, end - n):end], 0, fade_in=0.15, fade_out=0.004))
+    clank = peaked(down(load("earshot/clank.wav"), 4))
+    x = stack(1.0, (stream * (0.12 + 0.88 * t ** 1.8), 0, 0), (breath, 1.0 - len(breath) / RATE, -1), (cut(clank, 0, 0.5, fade_out=0.3), 0.01, -9), (cut(clank, 0, 0.4, fade_out=0.3), 0.09, -13))
+    write("firestorm/charge.ogg", level(finish(x, 0.03), -19.0, peak_cap=-3.0))
+    for v in range(2):
+        body, front = peaked(down(thoomp, 6 + v)), peaked(cut(highpass(huge[v], 45), 0, 1.4, fade_in=0.001, fade_out=0.9))
+        dry = stack(2.2, (body, 0, 0), (front, 0, -3), (peaked(load("earshot/sub_kick.wav")), 0, -4), (peaked(load("earshot/boom_deep_2.wav")), 0, -7), (peaked(load("earshot/gust_big_2.wav")[int(0.45 * RATE):]), 0.03, -11))
+        shot = stack(3.0, (dry, 0, 0), (outdoor(dry[:int(0.9 * RATE)], 2.0, 0.55, 1800, 71 + v), 0.04, -9))
+        write(f"firestorm/fire_{v}.ogg", level(finish(shot, 1.0), -16.0, peak_cap=-1.2))
+        if v == 0: write("firestorm/fire_tail.ogg", level(finish(muffle(shot, 700), 1.0), -18.5, peak_cap=-2.0))
+    for v in range(2):
+        boom = peaked(cut(huge[1 - v], 0, 3.4, fade_in=0.002, fade_out=1.4))
+        sheet_ = peaked(down(whoosh[v], 3))
+        burn = peaked(down(texture(flame, ((1.3, 3.5),), 3.0, seed=54 + v), 6))[:int(3.4 * RATE)]
+        k = np.arange(len(burn)) / RATE
+        burn = burn * np.clip(k / 0.9, 0, 1) * np.clip((len(burn) / RATE - k) / 1.6, 0, 1)
+        dry = stack(4.0, (boom, 0, 0), (sheet_, 0.05, -3), (burn, 0.35, -9), (peaked(load("earshot/sub_punch.wav")), 0, -5))
+        write(f"firestorm/burst_{v}.ogg", level(finish(stack(4.0, (dry, 0, 0), (outdoor(dry[:int(1.0 * RATE)], 2.4, 0.7, 1500, 75 + v), 0.05, -9)), 1.5), -15.5, peak_cap=-1.5))
+    seconds, fade = 4.0, 0.5
+    m = int((seconds + fade) * RATE)
+    fire, gale, rng = load("earshot/fire_large_2.wav"), load("earshot/wind_gale_3.wav"), np.random.default_rng(58)
+    jet = down(texture(flame, ((1.3, 3.5),), 4.0, grain=0.6, seed=58), 4)
+    rumble, hiss = muffle(highpass(rng.standard_normal(m), 45), 220), muffle(highpass(rng.standard_normal(m), 300), 1800)
+    lay = stack(seconds + fade, (peaked(highpass(fire, 45))[:m], 0, 0), (peaked(highpass(down(fire, 5), 45))[:m], 0, -4), (peaked(highpass(gale, 60))[int(6 * RATE):int(6 * RATE) + m], 0, -8),
+                (peaked(jet)[:m], 0, -10), (peaked(rumble), 0, -6), (peaked(hiss), 0, -13))
+    body = loop(lay, fade)
+    k = np.arange(len(body)) / len(body)
+    whirl = 0.88 + 0.12 * np.sin(2 * np.pi * 3 * k) * (0.8 + 0.2 * np.sin(2 * np.pi * 2 * k + 1))  # whole turns a loop: no seam
+    write("firestorm/roar.ogg", level(body * whirl, -19.0, peak_cap=-3.0))
+    gust, flap, long_ = load("earshot/gust_big_2.wav"), load("earshot/cloth_3.wav"), load("earshot/whoosh_long_2.wav")
+    mid = int(np.argmax(np.abs(muffle(np.abs(long_), 10)))) / RATE
+    for v, up in enumerate((0, 2, -2)):
+        step = 2 ** (up / 12)
+        air = peaked(highpass(pitch(cut(gust, 0.20, 1.35, fade_in=0.2, fade_out=0.6), 1.25 * step), 80))
+        lift = peaked(highpass(pitch(cut(long_, max(0, mid - 0.7), mid + 0.6, fade_in=0.25, fade_out=0.4), 1.6 * step), 200))
+        x = stack(0.95, (air, 0, 0), (lift, 0.02, -2), (peaked(muffle(pitch(flap, 0.8 * step), 2500)), 0.12, -14))
+        write(f"firestorm/throw_{v}.ogg", level(finish(x, 0.3), -21.0, peak_cap=-4.0))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -563,6 +622,10 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "deflector":
     deflector_sfx()
+    sys.exit()
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "firestorm":
+    firestorm_sfx()
     sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "reaper":
@@ -868,3 +931,4 @@ if __name__ == "__main__":
     supernova_sfx()
     deflector_sfx()
     reaper_sfx()
+    firestorm_sfx()
