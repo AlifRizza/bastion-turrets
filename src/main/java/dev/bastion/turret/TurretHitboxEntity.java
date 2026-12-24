@@ -124,7 +124,7 @@ public class TurretHitboxEntity extends LivingEntity implements IEntityAdditiona
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isInvulnerableTo(source)) return false;
+        if (level().isClientSide || isInvulnerableTo(source) || dev.bastion.weapon.Deflector.spares(source.getDirectEntity(), this)) return false;
         boolean fromSomething = source.getEntity() != null || source.getDirectEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION);
         TurretBaseBlockEntity turret = turret();
         return fromSomething && turret != null && turret.takeDamage(source, amount);

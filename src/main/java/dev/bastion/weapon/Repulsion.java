@@ -32,7 +32,12 @@ public final class Repulsion {
      * point), {@code lift} up. False when it resists knockback fully and did not move.
      */
     public static boolean push(LivingEntity target, Vec3 from, Vec3 fallback, float blocks, float lift) {
-        double keep = heavy(target) ? BastionConfig.REPULSOR_HEAVY_PUSH.get()
+        return push(target, from, fallback, blocks, lift, 1);
+    }
+
+    /** @param heavyShare how much of repulsorHeavyMobPush a heavy mob gets: 1 the Dome's, 0 = this one cannot move it */
+    public static boolean push(LivingEntity target, Vec3 from, Vec3 fallback, float blocks, float lift, float heavyShare) {
+        double keep = heavy(target) ? BastionConfig.REPULSOR_HEAVY_PUSH.get() * heavyShare
                 : 1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         if (keep <= 0) return false;
         Vec3 away = new Vec3(target.getX() - from.x, 0, target.getZ() - from.z);

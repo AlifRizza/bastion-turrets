@@ -700,6 +700,11 @@ public final class VfxPresets {
     public static final VfxPreset REPULSOR_HAZE = v -> v
             .burst(BastionParticles.HEAT_HAZE.get(), 3, v.direction(), 25, 0.12f, 2.4f, 10, Curve.EASE_OUT, 0x90FFFFFF);
 
+    /** An enemy projectile thrown back by a deflector (DeflectEffects draws the skin and the trail): a few sparks after it, a light. */
+    public static final VfxPreset DEFLECT = v -> v
+            .burst(BastionParticles.SPARK.get(), 7, v.direction(), 38, 0.4f, 0.55f, 7, Curve.LINEAR, 0xFFDDF4FF)
+            .light(11, 5);
+
     /** A pushed mob: dust kicked up at its feet and a few pale streaks. */
     public static final VfxPreset REPULSOR_HIT = v -> v
             .ring(BastionParticles.DUST_RING.get(), v.origin(), UP, 0, 5f, 16, Curve.EASE_OUT, 0xB0000000 | (v.params().blockColor() & 0xFFFFFF))
@@ -808,6 +813,7 @@ public final class VfxPresets {
         ALL.put("repulsor_ring", REPULSOR_RING);
         ALL.put("repulsor_haze", REPULSOR_HAZE);
         ALL.put("repulsor_hit", REPULSOR_HIT);
+        ALL.put("deflect", DEFLECT);
         ALL.put("dome_burst", DOME_BURST);
         ALL.put("dome_dust", DOME_DUST);
         ALL.put("ion_muzzle", ION_MUZZLE);

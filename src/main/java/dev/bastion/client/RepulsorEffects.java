@@ -43,23 +43,26 @@ public final class RepulsorEffects {
     private static final double FAR_SOUND_DISTANCE = 32;
     private static final List<Dome> DOMES = new ArrayList<>();
     private static final List<Wave> WAVES = new ArrayList<>();
-    /** Ticks the Repulsor's air front takes to sweep out; its cone's half angle (repulsor.json cone_angle). */
+    /** Ticks the Repulsor's air front takes to sweep out. */
     private static final int SWEEP = 6, MAX_WAVES = 32;
-    private static final double CONE = Math.toRadians(35);
+    /** How wide the Mk1's wave is where it ends: the rings' sizes were set by it. */
+    private static final double MK1_WIDTH = 5 * Math.tan(Math.toRadians(35));
     /** Sand, like the dust in the user's reference. */
     private static final int DUST = 0xB49B78;
 
     /** The Repulsor's front of pushed air: a band of a cone running out from the emitter. */
     private static final class Wave {
         final Vec3 from, direction, u, v;
-        final double range;
+        /** {@code widen}: blocks it widens by per block out (its cone). */
+        final double range, widen;
         final int color;
         int age;
 
-        Wave(Vec3 from, Vec3 direction, double range, int color) {
+        Wave(Vec3 from, Vec3 direction, double range, double widen, int color) {
             this.from = from;
             this.direction = direction;
             this.range = range;
+            this.widen = widen;
             this.color = color;
             Vec3 side = direction.cross(new Vec3(0, 1, 0));
             this.u = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize(); // straight up or down
@@ -104,19 +107,21 @@ public final class RepulsorEffects {
     private RepulsorEffects() {
     }
 
-    /** The Repulsor's wave along {@code direction} from the emitter, as far as {@code range}. */
-    public static void wave(ClientLevel level, TurretFireEvent event, ClientTurret client, Vec3 muzzle, Vec3 direction, double range, int color) {
+    /** The Repulsor's wave along {@code direction} from the emitter, as far as {@code range}, {@code cone} degrees to either side. */
+    public static void wave(ClientLevel level, TurretFireEvent event, ClientTurret client, Vec3 muzzle, Vec3 direction, double range, double cone, int color) {
+        double widen = Math.tan(Math.toRadians(Math.min(cone, 75)));
+        float size = (float) (range * widen / MK1_WIDTH);
         VfxManager.play(VfxPresets.REPULSOR_MUZZLE, muzzle, direction, VfxParams.of().color(color).seed(event.seed()));
         for (int i = 0; i < RINGS; i++) {
             Vec3 at = muzzle.add(direction.scale(range * (i + 1) / (RINGS + 1)));
-            VfxParams params = VfxParams.of().color(color).scale(0.6f + 0.55f * i).seed(event.seed() + i);
+            VfxParams params = VfxParams.of().color(color).scale((0.6f + 0.55f * i) * size).seed(event.seed() + i);
             Runnable ring = () -> VfxManager.play(VfxPresets.REPULSOR_RING, at, direction, params);
             if (i == 0) ring.run();
             else client.after(i, ring);
         }
         VfxManager.play(VfxPresets.REPULSOR_HAZE, muzzle.add(direction.scale(range * 0.4)), direction, VfxParams.of().seed(event.seed()));
         if (WAVES.size() >= MAX_WAVES) WAVES.remove(0);
-        WAVES.add(new Wave(muzzle, direction, range, color));
+        WAVES.add(new Wave(muzzle, direction, range, widen, color));
         pushed(level, event, direction);
         sound(event, muzzle, BastionSounds.REPULSOR_PUSH, BastionSounds.REPULSOR_PUSH_TAIL);
     }
@@ -233,7 +238,7 @@ public final class RepulsorEffects {
 
     /** A point on the wave's cone, {@code along} blocks out, at slice {@code slice} around it. */
     private static void sleeve(VertexConsumer buffer, Matrix4f pose, Vec3 cam, Wave w, double along, int slice, float alpha, float swirl) {
-        double theta = 2 * Math.PI * slice / SLICES, radius = 0.35 + along * Math.tan(CONE);
+        double theta = 2 * Math.PI * slice / SLICES, radius = 0.35 + along * w.widen;
         Vec3 at = w.from.add(w.direction.scale(along)).add(w.u.scale(Math.cos(theta) * radius)).add(w.v.scale(Math.sin(theta) * radius));
         buffer.vertex(pose, (float) (at.x - cam.x), (float) (at.y - cam.y), (float) (at.z - cam.z))
                 .color((w.color >> 16 & 255) / 255f, (w.color >> 8 & 255) / 255f, (w.color & 255) / 255f, alpha)

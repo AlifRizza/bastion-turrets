@@ -207,7 +207,8 @@ MODEL_MATERIALS = {
                          "coils": "frame", "glow_tips": "emitter"},
     "repulsor_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "frame", "glow_strips": "emitter",
                         "barrel_0": "frame", "glow_coil_0": "emitter", "glow_coil_1": "emitter", "glow_coil_2": "emitter",
-                        "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter"},
+                        "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter",
+                        "mk2_ring": "steel", "mk2_pods": "hex", "glow_mk2_pods": "emitter", "mk2_armor": "armor", "mk2_stripe": "hazard"},
     "repulsor_dome_turret": {"yaw_pivot": "armor", "body": "hex", "glow_strips": "emitter", "pylons": "steel", "dome_ring": "frame",
                              "glow_orb": "emitter", "sensor": "steel", "glow_lens": "emitter"},
     "ion_rifle_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "frame", "glow_strips": "emitter",
@@ -1844,6 +1845,28 @@ def plasma_web():
     return white(np.clip(threads * (0.75 + 0.25 * np.clip(b, -1, 1)) + glow, 0, 1))
 
 
+def deflect_cells():
+    """The deflector's skin (DeflectEffects): a honeycomb of light, each cell's walls bright and its inside a faint sheen, no two
+    cells alike. Tiles both ways: 8 cells across, 2 x 4 rows down (the picture is 512 x 443, the ratio of a hexagon grid)."""
+    w, h, across = 512, 443, 8
+    step = w / across
+    y, x = np.mgrid[0:h, 0:w]
+    px, py = (x + 0.5) / step, (y + 0.5) / h * across * np.sqrt(3) / 2
+    row = np.sqrt(3) / 2
+    best, second, cell = np.full((h, w), 9.0), np.full((h, w), 9.0), np.zeros((h, w))
+    shade = np.random.default_rng(880).random((across, across))
+    for j in range(-1, across + 2):  # distance to the nearest and the next cell centre
+        for i in range(-1, across + 2):
+            d = np.hypot(px - i - 0.5 * (j % 2), py - j * row)
+            near = d < best
+            second = np.where(near, best, np.minimum(second, d))
+            cell = np.where(near, shade[j % across, i % across], cell)
+            best = np.where(near, d, best)
+    wall = second - best  # 0 on a wall, 1 in the middle
+    lines = np.exp(-(wall / 0.055) ** 2) + 0.34 * np.exp(-(wall / 0.22) ** 2)
+    return white(np.clip(lines * (0.7 + 0.3 * cell) + 0.10 + 0.16 * cell * np.clip(1 - best / 0.6, 0, 1), 0, 1))
+
+
 def blast_glow():
     """Round glow with no edge at all: the flash and, stretched, the jets."""
     x, y = grid(128)
@@ -1937,7 +1960,7 @@ VFX_SPRITES = {
     "vfx/blast_smoke.png": lambda: blast_sheets()[0], "vfx/blast_fire.png": lambda: blast_sheets()[1],
     "vfx/plasma_body.png": lambda: plasma_sheets()[0], "vfx/plasma_core.png": lambda: plasma_sheets()[1],
     **{f"vfx/superheat_{i}.png": (lambda i=i: superheat(i)) for i in range(5)},
-    "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
+    "vfx/deflect_cells.png": deflect_cells, "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
     "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/fire_sheet.png": fire_sheet, "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
 }
 

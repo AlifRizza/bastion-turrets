@@ -31,7 +31,8 @@ public record TurretEvents(List<Object> messages) {
             new Kind<>(IonField.class, IonField::encode, IonField::decode, IonField::handle),
             new Kind<>(PodSync.class, PodSync::encode, PodSync::decode, PodSync::handle),
             new Kind<>(ClusterSplit.class, ClusterSplit::encode, ClusterSplit::decode, ClusterSplit::handle),
-            new Kind<>(MeltdownBurst.class, MeltdownBurst::encode, MeltdownBurst::decode, MeltdownBurst::handle));
+            new Kind<>(MeltdownBurst.class, MeltdownBurst::encode, MeltdownBurst::decode, MeltdownBurst::handle),
+            new Kind<>(DeflectEvent.class, DeflectEvent::encode, DeflectEvent::decode, DeflectEvent::handle));
 
     @SuppressWarnings("unchecked")
     private static Kind<Object> kind(int index) {

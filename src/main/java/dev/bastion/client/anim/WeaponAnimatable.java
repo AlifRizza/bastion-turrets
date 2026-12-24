@@ -59,6 +59,8 @@ public class WeaponAnimatable implements GeoAnimatable {
      * model glow has shifted to {@code chargeColor} (0..1, fades back after the shot).
      */
     public float coilFill = -1, chargeGlow;
+    /** Repulsor Dome: its deflector has no charge left this moment. */
+    public boolean spent;
     /** Javelin blast doors, this and last tick: 0 shut, 1 open (ClientTurret opens them while it engages; a launch kicks them open). */
     public float doors, prevDoors;
     /** Skyguard: each pod's aim (Minecraft yaw, pitch), eased toward the server's (PodSync) every client tick; null until the first sync. */

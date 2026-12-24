@@ -4,6 +4,7 @@ import dev.bastion.network.TurretFireEvent;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.targeting.LineOfSight;
 import dev.bastion.turret.targeting.TargetSelector;
+import dev.bastion.weapon.Deflector;
 import dev.bastion.weapon.FireContext;
 import dev.bastion.weapon.FireProfile;
 import dev.bastion.weapon.Repulsion;
@@ -23,7 +24,7 @@ import java.util.List;
 /**
  * Repulsor (PLAN "Repulsor & Repulsor Dome", standard base): no damage. It turns to its target (no pitch limits, so a
  * mob at its feet is fine), charges, then a wave pushes every valid target in a cone (cone_angle either side of the
- * barrel's line from the pivot, as far as range; blocks stop it) knockback blocks away. Runs on FE like the Tesla Coil.
+ * barrel's line from the pivot, as far as range; blocks stop it) away: knockback blocks at the edge of its reach, one more per block closer. Runs on FE like the Tesla Coil.
  */
 public class RepulsorWeapon extends WeaponType {
     @Override
@@ -41,10 +42,21 @@ public class RepulsorWeapon extends WeaponType {
         return !turret.hasEnergy(cost(turret));
     }
 
-    /** Heavy mobs (config repulsorHeavyMobs) are too much for it: never fired at, never pushed (the Dome can). */
+    /** Heavy mobs (config repulsorHeavyMobs) are too much for the Mk1: never fired at, never pushed. The Mk2 and the Dome can. */
     @Override
     public boolean canTarget(Entity entity, TurretBaseBlockEntity turret) {
-        return !(entity instanceof LivingEntity living && Repulsion.heavy(living));
+        WeaponData data = turret.inventory().weaponData();
+        return data != null && heavyShare(data) > 0 || !(entity instanceof LivingEntity living && Repulsion.heavy(living));
+    }
+
+    private static float heavyShare(WeaponData data) {
+        return data.params().getOrDefault("heavy_push", 0f);
+    }
+
+    /** The Mk2's deflector works beside the push, from every side; the Mk1 has none. */
+    @Override
+    public void tick(TurretBaseBlockEntity turret, WeaponState state, StatSheet stats, boolean engaged) {
+        Deflector.tick(turret, state, stats);
     }
 
     @Override
@@ -65,7 +77,8 @@ public class RepulsorWeapon extends WeaponType {
                 e -> TargetSelector.isCandidate(turret, e, stats, this))) {
             Vec3 center = target.getBoundingBox().getCenter();
             if (!FlamethrowerWeapon.inCone(from, direction, range, cone, target) || !LineOfSight.clear(context.level(), from, center)) continue;
-            if (Repulsion.push(target, origin, fallback, data.param("knockback"), data.param("lift"))) {
+            float blocks = RepulsorDomeWeapon.push(data.param("knockback"), stats.range(), target.position().distanceTo(from)); // the closer the farther, as the Dome
+            if (Repulsion.push(target, origin, fallback, blocks, data.param("lift"), heavyShare(data))) {
                 // The client follows each pushed mob by id (dust at its feet).
                 pushed.add(new TurretFireEvent.Shot(center, direction.reverse(), TurretFireEvent.ENTITY, target.getId()));
             }

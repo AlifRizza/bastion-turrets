@@ -61,6 +61,9 @@ public final class StressShowcase {
     private static final String WEAPON = System.getProperty("bastion.stressWeapon", "");
     /** -PstressMob=spore:inf_human: which mob the packed spiral is made of (with -PwithCompatMods for Spore's). */
     private static final String MOB = System.getProperty("bastion.stressMob", "minecraft:zombie");
+    /** -PstressArrows=8: that many arrows a tick from the mobs at the turrets, all the time (Repulsor Mk2 / Dome: what deflecting costs). */
+    private static final int ARROWS = Integer.getInteger("bastion.stressArrows", 0);
+    private static final List<Mob> ARCHERS = new ArrayList<>();
     /** Above the world spawn, in the always-loaded spawn chunks, so no terrain generates while measuring. */
     private static volatile BlockPos origin = BlockPos.ZERO;
     private static final int SPACING = 3;
@@ -142,6 +145,17 @@ public final class StressShowcase {
             default -> {
             }
         }
+        if (ARROWS > 0 && tick > 310) Showcase.server(server, s -> {
+            Vec3 middle = Vec3.atBottomCenterOf(origin).add(half, 1.5, half);
+            for (int i = 0; i < ARROWS; i++) {
+                Mob archer = ARCHERS.get(s.overworld().random.nextInt(ARCHERS.size()));
+                var arrow = new net.minecraft.world.entity.projectile.Arrow(s.overworld(), archer);
+                double angle = s.overworld().random.nextDouble() * Math.PI * 2;
+                arrow.setPos(middle.add(Math.cos(angle) * (half + 24), 3, Math.sin(angle) * (half + 24)));
+                arrow.setDeltaMovement(middle.subtract(arrow.position()).normalize().scale(1.8));
+                s.overworld().addFreshEntity(arrow);
+            }
+        });
         mostWaves = Math.max(mostWaves, waves());
         if (tick > 800) BlastWaves.clear();
         // Samples once a second inside each phase window (skips the first seconds after a change).
@@ -222,6 +236,7 @@ public final class StressShowcase {
             zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100_000);
             zombie.setHealth(100_000);
             level.addFreshEntity(zombie);
+            ARCHERS.add(zombie);
         }
     }
 

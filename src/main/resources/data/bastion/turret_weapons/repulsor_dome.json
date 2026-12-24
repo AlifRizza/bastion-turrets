@@ -20,6 +20,10 @@
     "energy_per_shot": 2000,
     "energy_capacity": 40000,
     "max_input": 2000,
-    "max_targets": 64
+    "max_targets": 64,
+    "deflect_radius": 9,
+    "deflect_charges": 8,
+    "deflect_recharge": 2.5,
+    "energy_per_deflect": 200
   }
 }

@@ -1815,6 +1815,11 @@ Jalur Plasma Cannon (0.6.3, user 2026-12-24, spec `docs/superpowers/specs/2026-1
 sekarang **menyedot** target ke titik impak (`weapon/Implosion`), baru meledak, dan meninggalkan **Ionized Searing** (`turret/Searing`) →
 Plasma Cannon Mk2 (tarikan 5,5 blok, tubrukan 8 dmg) → **Supernova Cannon** (Fortress: menahan kerumunan 1,5 dtk di udara, supernova 80 dmg,
 armor hilang, 8 pecahan dengan tanah plasma).
+Jalur Repulsor (0.6.4, user 2026-12-24 11:55, spec `docs/superpowers/specs/2026-12-24-repulsor-upgrades-design.md`): **Repulsor Mk2** (dorong
+7 blok ±45°, 6 blok jauhnya di tepi, mob berat 20%; Mk1 dan Mk2 melempar 1 blok lebih jauh tiap blok lebih dekat, seperti Dome, user 14:03) → **Repulsor Dome sebagai Mk3** (resep: Mk2 + Augment Core Mk3 + tiga part lamanya; kartu risetnya
+dihapus). Keduanya **memantulkan proyektil musuh** ke penembaknya (`weapon/Deflector`): Mk2 radius 5, satu tiap 0,5 dtk; Dome radius 9, 8 muatan,
+8 per dtk; 200 FE masing-masing. Ini mengubah keputusan "tanpa jalur upgrade" Repulsor di atas. Makeshift tidak pernah punya upgrade;
+Fortress mungkin tidak, paling jauh Mk2 (user 2026-12-24).
 
 ---
 

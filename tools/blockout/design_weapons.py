@@ -943,6 +943,21 @@ def repulsor(path):
     k.bone("sensor", "body", pivot=(2.6, 11.4, -1.0), cubes=[k.box("scope", 1.6, 11.4, -2.6, 3.6, 12.6, 0.6)])
     k.bone("glow_lens", "sensor", pivot=(2.6, 12.0, -2.65), cubes=[k.box("lens", 2.0, 11.6, -2.65, 3.2, 12.4, -2.6)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -12.0))
+    # Mk2 (0.6.4): mk2_* bones show only on the Mk2 module; added last so the Mk1's UV layout stays. The deflector: a second
+    # frame round the horn on four short struts, an emitter pod at each corner with a lit face, armour on the back, a hazard band.
+    ring, struts, pods, lights = square_frame(k, "mk2ring", P, -9.6, -8.4, 6.8, 0.6), [], [], []
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 5.15, s * 6.25))
+        struts += [k.box("mk2strutx", x0, P - 0.7, -9.3, x1, P + 0.7, -8.7), k.box("mk2struty", -0.7, P + x0, -9.3, 0.7, P + x1, -8.7)]
+        for t in (-1, 1):
+            x, y = s * 6.35, P + t * 6.35
+            pods.append(k.box("mk2pod", x - 0.6, y - 0.6, -11.4, x + 0.6, y + 0.6, -7.9))
+            lights.append(k.box("mk2light", x - 0.4, y - 0.4, -11.45, x + 0.4, y + 0.4, -11.4))
+    k.bone("mk2_ring", "barrel_0", pivot=(0, P, -9.0), cubes=ring + struts)
+    k.bone("mk2_pods", "barrel_0", pivot=(0, P, -9.0), cubes=pods)
+    k.bone("glow_mk2_pods", "mk2_pods", pivot=(0, P, -11.4), cubes=lights)
+    k.bone("mk2_armor", "body", pivot=(0, P, 7.0), cubes=[k.box("mk2back", -3.6, 5.2, 6.9, 3.6, 8.8, 7.8)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 7.8), cubes=[k.box("mk2band", -3.0, 6.4, 7.8, 3.0, 7.6, 7.9)])
     k.write("repulsor_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
 
 

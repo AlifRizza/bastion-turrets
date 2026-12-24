@@ -492,6 +492,26 @@ def supernova_sfx():
         write(f"supernova/burst_{v}.ogg", level(finish(stack(4.4, (dry, 0, 0), (outdoor(dry[:int(1.2 * RATE)], 2.6, 0.8, 1400, 61 + v), 0.05, -7)), 1.4), -15.5, peak_cap=-2.0))
 
 
+def deflector_sfx():
+    """The Repulsors' deflector (0.6.4, spec 2026-12-24): a field that rings when it is struck. A desk bell lowered a few
+    semitones and beaten at 70 a second (electric, not a bell any more), a sword's clang and a struck shield on its edge
+    (catalogue renders), the Ion take's zap for the discharge, and the Repulsor's own whoosh a fifth up: the projectile
+    thrown back. The first mix, without the bell, read as a snare hit. Far: that, muffled."""
+    ion, push = load("ion_generated.wav"), load("repulsor_generated.wav")
+    bell, clang = load("earshot/bell_desk_1.wav"), load("earshot/hit_metal_1.wav")
+    for v, (t0, up, w0) in enumerate(((2.227, 0, 0.90), (7.672, 1.5, 3.66), (2.227, -2, 0.90))):
+        step = 2 ** (up / 12)
+        ring = pitch(cut(bell, 0, 1.6, fade_out=0.6), 0.8 * step)
+        ring = peaked(ring * (0.4 + 0.6 * np.sin(2 * np.pi * 70 * step * np.arange(len(ring)) / RATE)))
+        blow = peaked(highpass(pitch(load(f"earshot/shield_block_{v + 1}.wav"), 1.5 * step), 700))
+        edge = peaked(highpass(pitch(clang, 1.2 * step), 600))
+        zap = peaked(highpass(pitch(cut(ion, t0, t0 + 0.4, fade_in=0.002, fade_out=0.25), 1.25 * step), 500))
+        air = peaked(highpass(pitch(cut(push, w0, w0 + 0.9, fade_in=0.01, fade_out=0.4), 1.5 * step), 200))
+        x = stack(0.9, (ring, 0, 0), (edge, 0, -9), (blow, 0, -12), (zap, 0.004, -5), (air, 0.05, -10))
+        write(f"repulsor/deflect_{v}.ogg", level(finish(x, 0.35, ring=0.34), -21.0, peak_cap=-3.0))
+        if v == 0: write("repulsor/deflect_tail.ogg", level(finish(muffle(x, 1100), 0.35), -23.0, peak_cap=-4.0))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -511,6 +531,10 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
     hyperion_sfx()
     sys.exit()
 
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "deflector":
+    deflector_sfx()
+    sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "supernova":
     supernova_sfx()
@@ -809,3 +833,4 @@ if __name__ == "__main__":
     cluster_sfx()
     hyperion_sfx()
     supernova_sfx()
+    deflector_sfx()

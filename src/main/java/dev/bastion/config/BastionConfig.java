@@ -34,6 +34,7 @@ public final class BastionConfig {
     public static final ForgeConfigSpec.IntValue FEED_HUB_ITEMS_PER_TICK;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REPULSOR_HEAVY_MOBS;
     public static final ForgeConfigSpec.DoubleValue REPULSOR_HEAVY_PUSH;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REPULSOR_IGNORED_PROJECTILES;
     public static final ForgeConfigSpec.IntValue CONTROL_HUB_ENERGY_CAPACITY;
     public static final ForgeConfigSpec.IntValue CONTROL_HUB_PORT_MAX_INPUT;
     private static final ForgeConfigSpec.ConfigValue<List<? extends Number>> CONTROL_HUB_UPKEEP;
@@ -113,14 +114,18 @@ public final class BastionConfig {
                 .comment("Ammo items each Feed Hub block moves into its turrets per tick.")
                 .defineInRange("feedHubItemsPerTick", 8, 1, 64);
         REPULSOR_HEAVY_MOBS = b
-                .comment("Mobs too big or heavy for the Repulsor: it never fires at them, and the Repulsor Dome throws them only",
-                        "repulsorHeavyMobPush of its push (their vanilla knockback resistance is ignored). Entity ids; add big mobs from",
+                .comment("Mobs too big or heavy for the Repulsor Mk1: it never fires at them; the Repulsor Dome throws them only",
+                        "repulsorHeavyMobPush of its push, the Repulsor Mk2 half of that share (their vanilla knockback resistance is ignored). Entity ids; add big mobs from",
                         "other mods here, e.g. \"somemod:stone_giant\".")
                 .defineListAllowEmpty(List.of("repulsorHeavyMobs"), () -> List.of("minecraft:iron_golem", "minecraft:ravager", "minecraft:warden"),
                         o -> o instanceof String s && ResourceLocation.isValidResourceLocation(s));
         REPULSOR_HEAVY_PUSH = b
                 .comment("Share of the Repulsor Dome's push that heavy mobs (repulsorHeavyMobs) still get: 0.4 = 60 % less.")
                 .defineInRange("repulsorHeavyMobPush", 0.4, 0, 1);
+        REPULSOR_IGNORED_PROJECTILES = b
+                .comment("Enemy projectiles the Repulsor Mk2 and the Repulsor Dome never deflect. Entity ids, e.g. \"somemod:odd_missile\".")
+                .defineListAllowEmpty(List.of("repulsorIgnoredProjectiles"), List::of,
+                        o -> o instanceof String s && ResourceLocation.isValidResourceLocation(s));
         CONTROL_HUB_ENERGY_CAPACITY = b
                 .comment("FE a Turret Control Hub's Interface stores (PLAN \"Turret Control Hub\").")
                 .defineInRange("controlHubEnergyCapacity", 200000, 0, Integer.MAX_VALUE);

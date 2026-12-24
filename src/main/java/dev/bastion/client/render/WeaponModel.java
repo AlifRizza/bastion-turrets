@@ -83,6 +83,8 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         for (CoreGeoBone bone : getAnimationProcessor().getRegisteredBones()) if (bone.getName().startsWith("mk2_")) bone.setHidden(!mk2);
         getBone("focus_rings").ifPresent(bone -> bone.setRotZ(focus)); // Laser Rifle
         getBone("dome_ring").ifPresent(bone -> bone.setRotY(focus)); // Repulsor Dome
+        boolean spent = animatable instanceof WeaponAnimatable weapon && weapon.spent;
+        getBone("glow_orb").ifPresent(bone -> bone.setHidden(spent));
         for (int i = 0; i < 3; i++) { // Supernova Cannon: its rings turn against each other round the captive sun
             float turn = focus * (i % 2 == 0 ? 1 + 0.25f * i : -1.25f);
             getBone("gyro_" + i).ifPresent(bone -> bone.setRotZ(turn));

@@ -18,7 +18,7 @@ Tetap tanpa damage sendiri; yang melukai musuh adalah tembakannya sendiri.
 
 - Item baru: `repulsor_turret_mk2`. "Repulsor" jadi "Repulsor Mk1"; "Repulsor Dome" tetap namanya *(usulan)*.
 - Repulsor Dome mendapat pemantul dan menjadi Mk3. Angka dorongannya yang sudah rilis tidak berubah *(usulan)*.
-- Mk1 tidak berubah selain namanya.
+- Mk1: nama baru, dan dorongannya makin kuat makin dekat seperti Dome (user 2026-12-24 14:03), begitu juga Mk2. Selain itu tidak berubah.
 - Bukan kebal total: serangan besar tetap bisa tembus (user: pilihan A, bertingkat).
 - Bukan proyektil, jadi tidak dipantulkan: sinar Guardian, sonic boom Warden, gigi Evoker, ledakan creeper.
 
@@ -42,9 +42,11 @@ Gelombang dorong hanya menyala tiap 1,5 atau 4 detik dan hanya bila ada mob di d
    dari 64 blok jauhnya: berbalik ke arah datangnya *(usulan)*.
 5. Penembak lama dilepas, jadi proyektil bisa melukai penembaknya, dan musuh tidak menyalahkan pemain *(usulan)*. Proyektil pantulan **hanya mengenai target sah**:
    pemain, hewan peliharaan, dan villager di jalurnya dilewati.
-6. Peluru Shulker mengejar target dan akan berbelok lagi, jadi dihancurkan, bukan dipantulkan *(usulan)*.
+   Trisula tetap milik pelemparnya *(review)*: Loyalty membawanya pulang, dan orang lain tidak bisa mengambilnya.
+6. Peluru Shulker mengejar target dan akan berbelok lagi, jadi dihancurkan, bukan dipantulkan *(usulan)*. Begitu juga lingering potion dan bola
+   api Ender Dragon, karena awan yang ditinggalkannya melukai siapa pun *(review)*. Ender pearl dan roket pendorong elytra dibiarkan lewat.
 7. Tidak pernah dua kali: proyektil yang sudah dipantulkan diabaikan semua Repulsor. Dua turret yang berdekatan tidak membayar proyektil yang sama.
-8. **Bola api pantulan tetap meledak** di tempat mendaratnya, dan merusak blok mengikuti gamerule `mobGriefing` seperti bola api biasa.
+8. **Bola api pantulan tetap meledak** di tempat mendaratnya, dan merusak blok mengikuti gamerule `mobGriefing` seperti bola api biasa. Ghast mati oleh bola apinya sendiri; Blaze kebal terhadap miliknya.
 
 ### 3.3 Batas
 
@@ -53,10 +55,10 @@ Range Module ikut memperbesar radiusnya; modul fire rate tidak mempercepat muata
 
 ### 3.4 Angka
 
-| | Mk1 (tetap) | Mk2 | Repulsor Dome (Mk3) |
+| | Mk1 | Mk2 | Repulsor Dome (Mk3) |
 |---|---|---|---|
 | Jangkauan dorong | 5 blok, kerucut ±35° | 7 blok, ±45° | 9 blok, segala arah |
-| Dorongan | 4 blok | 6 blok | 6 di tepi, sampai 15 di tengah |
+| Dorongan | 4 di tepi, sampai 9 | 6 di tepi, sampai 13 | 6 di tepi, sampai 15 di tengah |
 | Mob berat | diabaikan | 20% | 40% |
 | Jeda dorong / FE | 1,5 dtk / 500 | 1,5 dtk / 500 | 4 dtk / 2.000 |
 | Radius pantul | – | 5 blok | 9 blok |
@@ -100,7 +102,7 @@ dihancurkan saja. Config server `repulsorIgnoredProjectiles` (daftar id, bawaan 
 
 ## 7. Acceptance
 
-1. Mk2 mendorong husk 6 blok sejauh 7 blok; iron golem bergeser sedikit dan tanpa damage. Mk1 tidak berubah.
+1. Mk2 melempar husk 5 blok jauhnya sekitar 8 blok; ravager bergeser sedikit dan tanpa damage. Mk1: husk 2 blok jauhnya terlempar ±7 blok, 4,5 blok ±4,5.
 2. Panah skeleton dari 15 blok berbalik dan melukai skeleton itu; turret dan pemain di belakangnya utuh. Juga dari belakang turret.
 3. Panah pemilik, pemain trusted, dispenser, dan roket turret lewat tanpa disentuh.
 4. Villager di jalur pantulan tidak terluka.

@@ -184,8 +184,8 @@ public class ClusterBatteryWeapon extends WeaponType {
     }
 
     /**
-     * The candidates with the most others within {@code radius} first, then by their summed health. Counted by cubes of CELL
-     * blocks, not pair by pair: to a couple of blocks exact, and linear in the number of mobs.
+     * The candidates with the most others within {@code radius} first, near ones counting more than far ones, then by their health
+     * summed the same way. Counted by cubes of CELL blocks, not pair by pair: to a couple of blocks exact, and linear in the number of mobs.
      */
     public static List<LivingEntity> densest(List<LivingEntity> candidates, double radius) {
         Map<Long, double[]> cells = new HashMap<>(); // cube -> mobs in it, their health
@@ -202,11 +202,13 @@ public class ClusterBatteryWeapon extends WeaponType {
                 for (int x = -far; x <= far; x++) {
                     for (int z = -far; z <= far; z++) {
                         if ((x * x + z * z) * CELL * CELL > radius * radius) continue;
+                        // Farther cubes count less, or a straggler at a crowd's edge scores like its middle and, being nearer, wins.
+                        double weight = 1 - (x * x + z * z) * CELL * CELL / (radius * radius + CELL * CELL);
                         for (int y = -1; y <= 1; y++) {
                             double[] cell = cells.get(cell(e, x, y, z));
                             if (cell == null) continue;
-                            sum[0] += cell[0];
-                            sum[1] += cell[1];
+                            sum[0] += cell[0] * weight;
+                            sum[1] += cell[1] * weight;
                         }
                     }
                 }

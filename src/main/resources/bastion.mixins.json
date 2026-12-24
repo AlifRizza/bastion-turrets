@@ -6,6 +6,9 @@
   "refmap": "bastion.refmap.json",
   "mixins": [
     "LivingEntityAccessor",
+    "ProjectileAccessor",
+    "ProjectileMixin",
+    "ArrowInGroundAccessor",
     "compat.SporeHowitzerMixin",
     "compat.SporeUtilitiesMixin"
   ],

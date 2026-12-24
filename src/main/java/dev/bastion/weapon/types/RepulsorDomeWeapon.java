@@ -3,6 +3,7 @@ package dev.bastion.weapon.types;
 import dev.bastion.network.TurretFireEvent;
 import dev.bastion.turret.TurretBaseBlockEntity;
 import dev.bastion.turret.targeting.TargetSelector;
+import dev.bastion.weapon.Deflector;
 import dev.bastion.weapon.FireContext;
 import dev.bastion.weapon.FireProfile;
 import dev.bastion.weapon.Repulsion;
@@ -33,6 +34,12 @@ public class RepulsorDomeWeapon extends WeaponType {
     @Override
     public int chargeTicks(StatSheet stats) {
         return Math.round(stats.data().param("charge_ticks"));
+    }
+
+    /** Its deflector (Mk3 of the Repulsor, 0.6.4) works beside the pulse, charging or not. */
+    @Override
+    public void tick(TurretBaseBlockEntity turret, WeaponState state, StatSheet stats, boolean engaged) {
+        Deflector.tick(turret, state, stats);
     }
 
     @Override

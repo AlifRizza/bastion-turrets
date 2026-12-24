@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.3
+# Upload sheet: 0.6.4
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.3/bastion-1.20.1-0.6.3.jar` (built from its commit) |
-| Version number         | 0.6.3                                                     |
-| Version name           | Bastion Turrets 0.6.3                                     |
+| File                   | `build/upload/0.6.4/bastion-1.20.1-0.6.4.jar` (built from its commit) |
+| Version number         | 0.6.4                                                     |
+| Version name           | Bastion Turrets 0.6.4                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,7 +70,33 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` already say 44 turrets: use them with 0.6.3 only.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.4 now.
+
+0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
+0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
+
+## Changelog: 0.6.4
+
+Committed 2026-12-24. Network protocol 19: 0.6.3 clients cannot join a 0.6.4 server.
+
+```
+New: Repulsors that shoot back
+- Deflector: the Repulsor Mk2 and the Repulsor Dome send enemy arrows, fireballs, potions and bullets back at whoever shot them. Your own
+  shots pass, and nobody but your enemies is hurt by what comes back. A Ghast dies by its own fireball. Shulker bullets, lingering potions
+  and dragon's breath are destroyed. 200 FE each.
+- Repulsor Mk2 (Augment Core Mk2 at the Module Workstation): pushes from 7 blocks (was 5), 6 blocks away or more (was 4), in a wider cone, and moves
+  ravagers and wardens a little. Deflects within 5 blocks from every side, one every half second.
+- The Repulsor Dome is the Repulsor's Mk3 now. It deflects within 9 blocks: up to 8 at once, 8 a second. Domes you already have do it too.
+
+Changed
+- The Repulsor throws harder up close, like the Dome: 4 blocks at the edge of its reach, one more per block closer (Mk2: 6, one more per block).
+- The Repulsor Dome is made from a Repulsor Mk2, an Augment Core Mk3 and its three parts, and is researched with Augment Core Mk3 instead of on
+  a card of its own. If you had researched only the Dome, research Augment Core Mk3 to build more.
+- Repulsor -> Repulsor Mk1 (your turrets and configs are unchanged).
+
+Fixed
+- The Supernova Cannon and the Devastator Cluster Battery could aim at a lone mob in front of a crowd instead of the middle of it.
+```
 
 ## Changelog: 0.6.3
 

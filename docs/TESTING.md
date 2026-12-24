@@ -208,7 +208,7 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 - [ ] `/bastiondev spawn <mob> [health] [count]` (user 2026-10-27): tab lists every mob, vanilla and modded (as `/summon`). `/bastiondev spawn minecraft:pillager 300 5`: five pillagers with crossbows, 300 HP each, no armour, adults; `/bastiondev spawn minecraft:zombie 300 10`: no baby zombies, no extra zombies when hit, all exactly 300 HP; `/bastiondev spawn minecraft:oak_boat` refuses (not a mob). `ai` and `knockbackimmune` apply to them too.
 
 ## Repulsor & Repulsor Dome
-- [ ] Repulsor on a standard base (floor, wall, ceiling) with FE (Creative Power Source, cable, or a Feed Hub): turns to a mob even right at its feet, the three rings in its horn light up one by one while it charges, then a wave (rings + a sweeping air cone) throws every mob in front of it, up to 5 blocks out, ~4 blocks back in one push; dust at their feet. No damage.
+- [ ] Repulsor Mk1 on a standard base (floor, wall, ceiling) with FE (Creative Power Source, cable, or a Feed Hub): turns to a mob even right at its feet, the three rings in its horn light up one by one while it charges, then a wave (rings + a sweeping air cone) throws every mob in front of it, up to 5 blocks out, ~4 blocks back in one push; dust at their feet. No damage.
 - [ ] Put it behind a Sentry Mk1 and let zombies hug the gun: the Repulsor pushes them off so the gun can shoot again.
 - [ ] A mob behind a wall is not pushed by the Repulsor. You, pets and villagers in its cone are never pushed.
 - [ ] Repulsor Dome on a Large Turret Base with FE: its ring spins up while it charges, then a white sphere of force grows out to 9 blocks (was 7 before 0.2.0) with a sand ring rolling on the ground, the screen shakes lightly (within ~10 blocks); every hostile within 7 blocks flies ~6 blocks away, also behind walls. No damage.
@@ -1218,3 +1218,31 @@ models, the Mk1's implosion by day and night, the searing, a Supernova Cannon on
 14. **Load** (Mac M4, client, 300 zombies that cannot die, 2026-12-24): 5 Supernova Cannons 10.5 ms a tick (9.1 without), 70 FPS (97); 20
     Cannons Mk2 9.5 ms (8.4), 83 FPS (185); 10 mixed turrets (both, Salvo Pod Mk2, Repeater Mk2) on 100: 4.1 ms (3.8), 96 FPS (269).
 15. GameTests: `PlasmaCannonUpgradeTests` (16).
+
+## Repulsor path: Mk2 and the Dome as Mk3 (0.6.4)
+
+Take them with `/bastiondev turret repulsor_mk2` and `/bastiondev turret repulsor_dome`. Archers: `/bastiondev skeleton 100 5`.
+
+1. **Mk2 model**: a second frame round the horn with a lit pod at each corner, a hazard band at the back. The Mk1 ("Repulsor Mk1" now) looks as before.
+2. **Mk2 push**: a wider wave (±45°, 7 blocks) throws mobs 6 blocks from the edge of its reach and one more per block closer (~11 at 2 blocks).
+   A ravager moves one or two; the Mk1 still ignores it. The **Mk1** does the same now: 4 blocks at the edge (5 off), ~7 at 2 blocks (user 2026-12-24).
+3. **Deflection, Mk2**: skeletons shoot at you while you stand behind it: 5 blocks out a patch of honeycomb lights up, the arrow turns round with a
+   bright line behind it and hits the skeleton that shot it. Its horn goes dark and lights up again ring by ring (half a second): in that time the next arrow gets
+   through. Arrows from behind and from the side are turned too.
+4. **Deflection, Dome**: the same 9 blocks out, up to 8 at once, then 8 a second. Five skeletons cannot get through; thirty can.
+5. **Only enemies' shots**: your own arrows, a dispenser's, a trusted player's and turrets' rockets fly through it.
+6. **Others are safe**: a villager or a pet between the turret and the skeleton is not hurt by the returning arrow.
+7. **Fireballs** fly back smoothly. A Ghast dies by its own; Blazes are immune to theirs. A ghast's still breaks blocks where it lands; with `mobGriefing` off none
+   breaks or burns anything. A witch's potion goes back and leaves villagers beside her alone. Shulker bullets, lingering potions and dragon's breath are destroyed.
+   A hostile player's trident comes back to him; Ender pearls and boost rockets pass.
+8. **FE**: 200 a deflection (GUI energy bar). Empty or switched off: arrows come through.
+9. **Guns** (TaCZ, `-PwithCompatMods`): a bullet from an enemy is turned as well.
+10. **Upgrade**: Mk1 + Augment Core Mk2 at the Module Workstation; Mk2 + Augment Core Mk3 + Dome Core, Pylons and Mount at the Part Assembler make the Dome.
+    The Codex has no Repulsor Dome card any more; it stands under the Repulsor's upgrades and opens with Augment Core Mk3.
+11. **Old world**: a Dome placed before 0.6.4 still pushes, and deflects at once.
+12. **Config**: `repulsorIgnoredProjectiles` in `bastion-common.toml`; `deflect_*` and `heavy_push` in `bastion-turrets.toml`.
+13. **Sounds**: listen first to `build/sfx-sheets/065_deflector_schedule.wav` (three hits, the Mk2 under fire, a Dome's volley, from afar).
+14. **Supernova Cannon and Cluster Battery** aim at the middle of a crowd, not at a straggler in front of it (fixed in 0.6.4).
+15. **Multiplayer**: a 0.6.3 client cannot join a 0.6.4 server (network protocol 19).
+16. **Load** (Mac M4, client, 200 zombies, 8 enemy arrows a tick, 2026-12-24): 10 Domes 18.2 ms a tick, 10 Tesla Coils in their place 17.6.
+17. GameTests: `DeflectorTests` (19), `TurretRepulsorTests` (20), `taczBulletsAreDeflected` (`-PwithCompatMods`). Dev scene: `-Pshowcase=deflector`.

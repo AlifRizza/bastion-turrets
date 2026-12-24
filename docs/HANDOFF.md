@@ -30,8 +30,17 @@ PLASMA_BLAST, SUPERNOVA, PLASMA_POOL. Client `ImplosionEffects` (vortex and web 
 `WeaponModel`. Dev scene `-Pshowcase=cannon`. Final review Opus 5.6 xhigh
 2026-12-24 02:49: 2 important, 9 minor, all fixed, 701/701. The Supernova's look, name and numbers were mine; the user played all five plasma turrets (11:45–11:52) and said "commit" at 12:02.
 
-**Next: 0.6.4, the Repulsor's path** (spec `docs/superpowers/specs/2026-12-24-repulsor-upgrades-design.md`, user "setuju" 12:02): Repulsor Mk2 is new, the Repulsor
-Dome becomes its Mk3, both send enemy projectiles back. Makeshift turrets never get upgrades, Fortress ones probably not (Mk2 at most).
+**0.6.4: the Repulsor's path, committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.4** (native, user 12:12; ledger `.superpowers/sdd/2026-12-24-repulsor-upgrades/progress.md`; spec `docs/superpowers/specs/2026-12-24-repulsor-upgrades-design.md`, user "setuju" 12:02): Repulsor Mk2 is new, the Repulsor
+Dome becomes its Mk3, both send enemy projectiles back. `weapon/Deflector`: every projectile a living thing shot is tracked from EntityJoinLevelEvent (its shooter kept);
+turrets put themselves on guard in `WeaponType.tick`, projectiles are looked at when the next level tick starts, along the way they are about to go. A deflected
+one has no owner any more (`ProjectileAccessor`: vanilla's setOwner(null) does nothing) and hurts only the turret's targets (ProjectileImpactEvent, and
+LivingAttackEvent for TaCZ and blasts). Params `deflect_*`, `heavy_push`; config `repulsorIgnoredProjectiles`; PROTOCOL 19 (`DeflectEvent`). Client
+`DeflectEffects` (`vfx/deflect_cells.png`). Dev scene `-Pshowcase=deflector`, `-PstressArrows=8`. Also fixed `ClusterBatteryWeapon.densest` (an edge mob
+could tie with a crowd's middle and win by being nearer; it is in the committed 0.6.3). Final review Opus 5.6 xhigh 2026-12-24 13:34: 0 critical, 6
+important, 7 minor, all fixed (friends are left out in `ProjectileMixin` canHitEntity), 728/728 at 14:00. User 14:03: Mk1 and Mk2 throw harder up close, like the Dome (729/729 at 14:12). The user got 0.6.4-test jars for the PC at 14:16 and said "commit" at 14:46. Makeshift turrets never get upgrades, Fortress ones probably not (Mk2 at most).
+
+**Next: 0.6.5, the Longshot's path** (spec `docs/superpowers/specs/2026-12-24-longshot-upgrades-design.md`, user "setuju" 14:46): Longshot Mk2 marks what survives
+(+25 % from the other turrets), the Reaper Marksman (Mk3, Large) fires one bullet that turns from target to target.
 
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,

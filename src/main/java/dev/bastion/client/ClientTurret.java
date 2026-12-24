@@ -70,6 +70,9 @@ public final class ClientTurret {
     public int lastMuzzle;
     /** Game tick the current CHARGING started (Sniper laser sight), -1 when not charging. */
     public long chargeStart = -1;
+    /** When the deflector (Repulsor Mk2) last spent its charge, and the ticks until it is back: its horn is dark until then. */
+    private long deflectedAt = -1000;
+    private int deflectRecharge;
     private TurretState lastState = TurretState.DISABLED;
     @Nullable
     private TurretLoopSound hum, flameLoop, spinLoop;
@@ -153,6 +156,12 @@ public final class ClientTurret {
     @Nullable
     public Vec3 muzzleOrNull() {
         return muzzles[0];
+    }
+
+    /** Its deflector turned a projectile; when that was its last charge, the next is {@code recharge} ticks off (0: it has more). */
+    void deflected(long gameTime, int recharge) {
+        deflectedAt = gameTime;
+        deflectRecharge = recharge;
     }
 
     public static void tickAll(ClientLevel level) {
@@ -317,6 +326,10 @@ public final class ClientTurret {
             weapon.chargeColor = 0xFFFFFF;
             weapon.chargeGlow = progress < 0 ? Math.max(0, weapon.chargeGlow - 0.08f) : Math.min(1, 0.3f + progress);
             weapon.coilFill = progress < 0 ? -1 : Math.min(1, progress * 0.5f); // ring thresholds 0.13/0.30/0.47: ~26/60/94 % of the charge
+            long since = level.getGameTime() - deflectedAt;
+            if (progress < 0 && since >= 0 && since < deflectRecharge) weapon.coilFill = 0.5f * since / deflectRecharge; // out, and lit again ring by ring
+            weapon.spent = since >= 0 && since < deflectRecharge; // the Dome's orb goes out
+            if (since >= 0 && since < 3) weapon.chargeGlow = 1;
             weapon.focusSpeed = progress >= 0 ? 0.05f + 0.7f * progress * progress : Math.max(0.02f, weapon.focusSpeed * 0.92f);
             weapon.prevFocusAngle = weapon.focusAngle;
             weapon.focusAngle += weapon.focusSpeed;

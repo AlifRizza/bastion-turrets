@@ -77,6 +77,9 @@ public final class WeaponState {
     /** Ticks each pod has been on its aim (aim_lock_ticks before it fires). */
     public final int[] podLock = new int[3];
 
+    /** Repulsor Mk2, Repulsor Dome: how many projectiles it can deflect right now, partly recharged ones too; -1 = not used yet, full. */
+    public float deflectCharges = -1;
+
     // Thunderhead: strikes left in the cycle under way, ticks until the next, and the Overwatch spot they fall on (null:
     // each picks a valid target).
     public int strikesLeft, strikeTimer;

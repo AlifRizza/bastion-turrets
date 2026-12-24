@@ -58,7 +58,6 @@ public final class ResearchTree {
         turret(n, "flamethrower", 3, 2, "shotgun", SMALL, Tier.R2, "flamethrower_turret", "flamethrower_nozzle", "flamethrower_fuel_tanks",
                 "flamethrower_housing", "fuel_canister");
         turret(n, "repulsor", 5, 2, "shotgun", SMALL, Tier.R2, "repulsor_turret", "repulsor_emitter", "repulsor_coil", "repulsor_mount");
-        turret(n, "repulsor_dome", 5, 4, "repulsor", LARGE, Tier.R3, "repulsor_dome_turret", "dome_core", "dome_pylons", "dome_mount");
         turret(n, "rocket_launcher", 6, 1, "arrow_launcher", SMALL, Tier.R1, "rocket_launcher_turret", "rocket_pod", "rocket_pod_housing",
                 "rocket_launcher_mount", "rockets");
         turret(n, "missile_launcher", 6, 4, "rocket_launcher", LARGE, Tier.R3, "missile_launcher_turret", "missile_pod", "missile_guidance_core",
@@ -84,8 +83,8 @@ public final class ResearchTree {
         workshop(n, "overwatch_link", 3, 4, "control_hub", Tier.R3, "overwatch_link");
         // Turret upgrades (0.6.0): a core opens itself and the upgrades it makes; each still needs the module it upgrades.
         workshop(n, "augment_core_mk2", 2, 1, "workstations", Tier.R2, "augment_core_mk2", "gun_turret_mk2", "machine_gun_turret_mk2", "shotgun_turret_mk2",
-                "flamethrower_turret_mk2", "laser_rifle_turret_mk2", "anti_air_turret_mk2", "tesla_turret_mk2", "rocket_launcher_turret_mk2", "plasma_repeater_turret_mk2", "plasma_cannon_turret_mk2");
-        workshop(n, "augment_core_mk3", 2, 2, "augment_core_mk2", Tier.R3, "augment_core_mk3", "supernova_cannon_turret", "supernova_barrel", "supernova_core", "hyperion_array_turret", "hyperion_barrels", "hyperion_core", "cluster_battery_turret", "cluster_tubes", "cluster_warheads", "thunderhead_turret", "thunderhead_spire", "thunderhead_uplink", "executioner_turret", "executioner_barrel", "executioner_scope", "autocannon_turret", "autocannon_barrels",
+                "flamethrower_turret_mk2", "laser_rifle_turret_mk2", "anti_air_turret_mk2", "tesla_turret_mk2", "rocket_launcher_turret_mk2", "plasma_repeater_turret_mk2", "plasma_cannon_turret_mk2", "repulsor_turret_mk2");
+        workshop(n, "augment_core_mk3", 2, 2, "augment_core_mk2", Tier.R3, "augment_core_mk3", "repulsor_dome_turret", "dome_core", "dome_pylons", "dome_mount", "supernova_cannon_turret", "supernova_barrel", "supernova_core", "hyperion_array_turret", "hyperion_barrels", "hyperion_core", "cluster_battery_turret", "cluster_tubes", "cluster_warheads", "thunderhead_turret", "thunderhead_spire", "thunderhead_uplink", "executioner_turret", "executioner_barrel", "executioner_scope", "autocannon_turret", "autocannon_barrels",
                 "autocannon_drum", "flak_cannon_turret", "flak_barrels", "flak_magazine", "blue_inferno_turret", "blue_inferno_tanks",
                 "blue_inferno_nozzle", "laser_scythe_turret", "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_turret", "skyguard_pods",
                 "skyguard_radar");

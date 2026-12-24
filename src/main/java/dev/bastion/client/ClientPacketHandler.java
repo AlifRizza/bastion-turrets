@@ -92,6 +92,29 @@ public final class ClientPacketHandler {
         SuperheatEffects.meltdown(message);
     }
 
+    /** Vanilla sends an arrow's motion only now and then: the turned one gets its new one at once. */
+    public static void deflected(dev.bastion.network.DeflectEvent message) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        DeflectEffects.show(level, message);
+        net.minecraft.world.entity.Entity projectile = level.getEntity(message.projectile());
+        if (projectile == null || message.velocity().lengthSqr() == 0) return;
+        projectile.setPos(message.at());
+        projectile.setDeltaMovement(message.velocity());
+        if (projectile instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile fireball) { // its thrust is sent only when it appears
+            double thrust = Math.sqrt(fireball.xPower * fireball.xPower + fireball.yPower * fireball.yPower + fireball.zPower * fireball.zPower);
+            net.minecraft.world.phys.Vec3 way = message.velocity().normalize().scale(thrust);
+            fireball.xPower = way.x;
+            fireball.yPower = way.y;
+            fireball.zPower = way.z;
+        }
+        // Vanilla turns an arrow a fifth of the way each tick: it would fly home tail first.
+        projectile.setYRot((float) (Math.atan2(message.velocity().x, message.velocity().z) * 180 / Math.PI));
+        projectile.setXRot((float) (Math.atan2(message.velocity().y, message.velocity().horizontalDistance()) * 180 / Math.PI));
+        projectile.yRotO = projectile.getYRot();
+        projectile.xRotO = projectile.getXRot();
+    }
+
     /** The Skyguard's pod aim: ClientTurret eases its pods to it, WeaponModel turns them. */
     public static void pods(dev.bastion.network.PodSync message) {
         ClientTurret client = ClientTurret.of(message.pos());

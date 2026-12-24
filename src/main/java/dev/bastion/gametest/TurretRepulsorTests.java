@@ -144,6 +144,69 @@ public class TurretRepulsorTests {
         }));
     }
 
+    /** As with the Dome, the closer the harder (user 2026-12-24): in one wave of the Mk1 a husk 2 blocks off flies ~7 blocks, one 4.5 off ~4.5. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "repulsorThrowsFartherUpClose")
+    public static void repulsorThrowsFartherUpClose(GameTestHelper helper) {
+        TurretBaseBlockEntity turret = repulsor(helper, REPULSOR, false);
+        LivingEntity near = helper.spawnWithNoFreeWill(EntityType.HUSK, REPULSOR.east(2)), far = helper.spawnWithNoFreeWill(EntityType.HUSK, REPULSOR.east(4).south(2));
+        Vec3 nearStart = spot(helper, REPULSOR.east(2)), farStart = spot(helper, REPULSOR.east(4).south(2));
+        helper.runAtTickTime(PUSH_AT, () -> energy(helper, REPULSOR).receiveEnergy(500, false)); // one push
+        helper.runAtTickTime(PUSH_AT + 80, () -> {
+            helper.assertTrue(turret.energy() == 0, "not one push: " + turret.energy() + " FE left");
+            double n = moved(near, nearStart), f = moved(far, farStart);
+            helper.assertTrue(Math.abs(n - 7) <= 0.9 && Math.abs(f - 4.5) <= 0.8, "2 blocks off went " + n + ", 4.5 off went " + f);
+            helper.succeed();
+        });
+    }
+
+    /** The Mk2 (0.6.4) throws a husk 5 blocks off about 8 blocks (6 at its reach of 7, one more per block closer), and shifts a ravager, too heavy for the Mk1, a fifth of that. No damage. */
+    @GameTest(template = RANGE, timeoutTicks = 120, batch = "repulsorMk2PushesFartherAndHeavier")
+    public static void repulsorMk2PushesFartherAndHeavier(GameTestHelper helper) {
+        TurretBaseBlockEntity turret = repulsor(helper, REPULSOR, false);
+        turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(BastionItems.REPULSOR_TURRET_MK2.get()));
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityType.HUSK, REPULSOR.east(5));
+        LivingEntity ravager = helper.spawnWithNoFreeWill(EntityType.RAVAGER, REPULSOR.east(5).south(3));
+        Vec3 start = spot(helper, REPULSOR.east(5)), heavy = spot(helper, REPULSOR.east(5).south(3));
+        helper.runAtTickTime(PUSH_AT, () -> energy(helper, REPULSOR).receiveEnergy(500, false)); // one push
+        helper.runAtTickTime(PUSH_AT + 80, () -> {
+            helper.assertTrue(turret.energy() == 0, "not one push: " + turret.energy() + " FE left");
+            double far = moved(husk, start), shifted = moved(ravager, heavy);
+            helper.assertTrue(Math.abs(far - 8) <= 0.9, "the husk went " + far + " blocks");
+            helper.assertTrue(shifted > 0.6 && shifted < 2.2, "the ravager went " + shifted + " blocks");
+            helper.assertTrue(husk.getHealth() == husk.getMaxHealth() && ravager.getHealth() == ravager.getMaxHealth(), "the push did damage");
+            helper.succeed();
+        });
+    }
+
+    /** The Dome is the Mk3 now: Mk2 + Augment Core Mk3 + its own three parts at the Part Assembler. */
+    @GameTest(template = "arena", timeoutTicks = 500, batch = "domeIsMadeFromTheMk2")
+    public static void domeIsMadeFromTheMk2(GameTestHelper helper) {
+        helper.assertTrue(BastionItems.upgrades(BastionItems.REPULSOR_TURRET.get())
+                .equals(java.util.List.of(BastionItems.REPULSOR_TURRET_MK2.get(), BastionItems.REPULSOR_DOME_TURRET.get())), "the Repulsor's upgrades");
+        java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
+        for (String id : new String[] {"repulsor_turret_mk2", "augment_core_mk3", "dome_core", "dome_pylons", "dome_mount"})
+            inputs.add(new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(Bastion.id(id))));
+        UpgradeTests.stationMakes(helper, BastionBlocks.PART_ASSEMBLER, "repulsor_dome_turret", inputs, BastionItems.REPULSOR_DOME_TURRET.get());
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 300, batch = "moduleWorkstationMakesTheRepulsorMk2")
+    public static void moduleWorkstationMakesTheRepulsorMk2(GameTestHelper helper) {
+        UpgradeTests.stationMakes(helper, BastionBlocks.MODULE_WORKSTATION, "repulsor_turret_mk2",
+                java.util.List.of(new ItemStack(BastionItems.REPULSOR_TURRET.get()), new ItemStack(BastionItems.AUGMENT_CORE_MK2.get())),
+                BastionItems.REPULSOR_TURRET_MK2.get());
+    }
+
+    /** A world that researched the Dome's own card (gone in 0.6.4) loads; the Dome waits for Augment Core Mk3 there. */
+    @GameTest(template = "arena", batch = "oldDomeResearchStillLoads")
+    public static void oldDomeResearchStillLoads(GameTestHelper helper) {
+        var old = new dev.bastion.research.Research.State(true, java.util.Set.of("shotgun", "repulsor", "repulsor_dome"));
+        net.minecraft.world.item.Item dome = BastionItems.REPULSOR_DOME_TURRET.get();
+        helper.assertTrue(!old.researched("repulsor_dome") && !old.unlocked(dome), "the Dome is still open through its old card");
+        helper.assertTrue(old.unlocked(BastionItems.REPULSOR_TURRET.get()), "the Repulsor's own research was lost");
+        helper.assertTrue(new dev.bastion.research.Research.State(true, java.util.Set.of("augment_core_mk3")).unlocked(dome), "Augment Core Mk3 does not open the Dome");
+        helper.succeed();
+    }
+
     /** Lowest corner of the dome's 2x2 base in the yard; its middle is at (15, _, 15). */
     private static final BlockPos DOME = new BlockPos(14, 2, 14);
 

@@ -481,6 +481,21 @@ public class PlasmaCannonUpgradeTests {
         return turret;
     }
 
+    /** A straggler 9 blocks in front of a crowd is within reach of it, and nearer: it must not be aimed at, wherever the 4-block grid falls. */
+    @GameTest(template = ARENA, batch = "densestIsTheMiddleNotTheEdge")
+    public static void densestIsTheMiddleNotTheEdge(GameTestHelper helper) {
+        for (int shift = 0; shift < 4; shift++) {
+            List<LivingEntity> all = new ArrayList<>();
+            for (double x : new double[] {11.5, 20, 20.5, 21, 21.5, 22}) {
+                LivingEntity husk = EntityType.HUSK.create(helper.getLevel());
+                husk.setPos(1000 + shift + x, 100, 1000);
+                all.add(husk);
+            }
+            helper.assertTrue(dev.bastion.weapon.types.ClusterBatteryWeapon.densest(all, 9).get(0) != all.get(0), "the straggler comes first with the grid shifted by " + shift);
+        }
+        helper.succeed();
+    }
+
     /** Four cells a shot: with three it holds fire and keeps them; a fourth and it fires, through whom it meets, at the crowd and not at the nearer loner. */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "supernovaTakesFourCellsForACrowd")
     public static void supernovaTakesFourCellsForACrowd(GameTestHelper helper) {
@@ -502,8 +517,10 @@ public class PlasmaCannonUpgradeTests {
                     "with 3 cells: " + turret.inventory().getStackInSlot(TurretInventory.AMMO_START) + ", " + turret.state());
             turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(BastionItems.PLASMA_CELL.get(), 5));
         });
+        String[] seen = {""}; // what the guard had taken while the well was open: a timeout only reports the last tick
         helper.succeedWhen(() -> {
-            helper.assertTrue(helper.getTick() > 100 && Implosion.near(helper.getLevel(), helper.absoluteVec(new Vec3(21, floor + 1, 13.5)), 5), "no supernova over the crowd, state " + turret.state());
+            helper.assertTrue(helper.getTick() > 100 && Implosion.near(helper.getLevel(), helper.absoluteVec(new Vec3(21, floor + 1, 13.5)), 5), "no supernova over the crowd, state " + turret.state() + seen[0]);
+            seen[0] = "; the one in its way had taken " + hurts.all;
             helper.assertTrue(hurts.all.size() == 1 && near(hurts.first("turret_plasma"), 40), "the one in its way took " + hurts.all);
             helper.assertTrue(turret.inventory().getStackInSlot(TurretInventory.AMMO_START).getCount() == 1, "left " + turret.inventory().getStackInSlot(TurretInventory.AMMO_START));
             hurts.stop();

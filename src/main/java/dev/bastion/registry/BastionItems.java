@@ -95,6 +95,9 @@ public final class BastionItems {
     /** Pushes mobs away from the turrets, no damage; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> REPULSOR_TURRET = REGISTER.register("repulsor_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("repulsor")));
+    /** Repulsor Mk2 (0.6.4): pushes farther, shifts heavy mobs, sends enemy projectiles back; same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> REPULSOR_TURRET_MK2 = REGISTER.register("repulsor_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("repulsor_mk2"), BaseKind.STANDARD, "repulsor_turret"));
     /** A fast ion bolt; where it stops, every target within 3 blocks is zapped too; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> ION_RIFLE_TURRET = REGISTER.register("ion_rifle_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("ion_rifle")));
@@ -298,6 +301,7 @@ public final class BastionItems {
         if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
         if (module == PLASMA_REPEATER_TURRET.get()) return List.of(PLASMA_REPEATER_TURRET_MK2.get(), HYPERION_ARRAY_TURRET.get());
         if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
+        if (module == REPULSOR_TURRET.get()) return List.of(REPULSOR_TURRET_MK2.get(), REPULSOR_DOME_TURRET.get());
         if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());
         return List.of();
     }

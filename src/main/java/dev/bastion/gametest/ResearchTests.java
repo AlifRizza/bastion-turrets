@@ -105,7 +105,7 @@ public class ResearchTests {
 
     @GameTest(template = ARENA, batch = "treeIsWhole")
     public static void treeIsWhole(GameTestHelper helper) {
-        helper.assertTrue(ResearchTree.ALL.size() == 67, "expected 67 nodes, got " + ResearchTree.ALL.size());
+        helper.assertTrue(ResearchTree.ALL.size() == 66, "expected 66 nodes, got " + ResearchTree.ALL.size());
         Set<String> ids = new HashSet<>();
         Set<String> cells = new HashSet<>();
         for (ResearchNode node : ResearchTree.ALL) {
@@ -149,7 +149,7 @@ public class ResearchTests {
             helper.assertTrue(node.requires().contains(base), node.id() + " should require " + base + ", requires " + node.requires());
             turrets++;
         }
-        helper.assertTrue(turrets == 20, "expected 20 researchable turrets, got " + turrets);
+        helper.assertTrue(turrets == 19, "expected 19 researchable turrets, got " + turrets);
         helper.succeed();
     }
 

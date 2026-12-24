@@ -159,6 +159,7 @@ Dibuat dengan alur CLAUDE.md "Hybrid SFX Design & Sample Kitbashing Workflow", d
 | `supernova.fire` | tembakan Plasma Cannon -5 st, sub kick, boom, dan whoosh katalog; -15,1 LUFS; didengar sampai 72 blok | clean |
 | `supernova.hold` | peluruhan Plasma Cannon -7 st yang berdenyut makin cepat (6 ke 22 kali per dtk), dengung Tesla, ledakan besar katalog dibalik di akhir; 1,5 dtk = pull_ticks 30; -21,1 LUFS, true peak -2,1 dBTP | clean; "a deep cinematic whoosh" z +3,2 |
 | `supernova.burst` (2) | ledakan besar katalog (seed 3 dan 7) + ledakan Plasma Cannon -5 st + crack Tesla -4 st + sub punch + gema lapangan; -15,9 / -17,2 LUFS, true peak ≤ -1,1 dBTP; didengar sampai 112 blok | clean; "an explosion" z +4,3 |
+| `repulsor.deflect` (3), `repulsor.deflect_tail` | 0.6.4, `deflector_sfx()` (`cut_sfx.py --only deflector`): bel meja katalog diturunkan 4 st dan digetarkan 70 kali per dtk, denting pedang dan perisai katalog, zap Ion dan embusan Repulsor (take user); 0,9 dtk; -18,4 / -17,0 / -17,1 LUFS, true peak ≤ -2,2 dBTP; didengar sampai 48 blok, versi jauh sampai 96; paling banyak 4 berbunyi per tick | clean; "a triangle hit" z +3,5; untuk "a sci-fi energy shield deflecting a shot" z +3,5 |
 | field Static Field | memakai `tesla.crackle` yang sudah ada, pitch ~0,7, volume 0,35, dua kali per detik (ThunderEffects) | – |
 
 Dengar dulu: `build/sfx-sheets/060_hybrid_schedule.wav` (Autocannon dekat 0,0 s / jauh 3,2 s, Flak 6,2 s, Anti-Air dekat
@@ -1959,3 +1960,4 @@ Kaki laba-laba robot berderap, satu per langkah saat berjalan atau memanjat; pel
 ```text
 A small robot spider scuttling across a stone floor: rapid light metallic taps of six thin steel legs in a quick skittering rhythm, with a faint servo whir under it. Light and quiet, a small machine, not organic: no hissing, no squeaks. Steady from start to end. Realistic, close-mic, isolated sound effect, no music, no voices.
 ```
+

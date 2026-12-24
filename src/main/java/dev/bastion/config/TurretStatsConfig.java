@@ -44,7 +44,7 @@ public final class TurretStatsConfig {
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
     public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
-            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
+            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "repulsor_mk2", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
             "mortar", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
@@ -52,7 +52,7 @@ public final class TurretStatsConfig {
             Map.entry("machine_gun_mk2", "Gatling Mk2"), Map.entry("autocannon", "Vulcan Autocannon"), Map.entry("shotgun", "Scattergun Mk1"), Map.entry("shotgun_mk2", "Scattergun Mk2"), Map.entry("flak_cannon", "Hellstorm Flak Cannon"),
             Map.entry("sniper", "Longshot"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
-            Map.entry("repulsor", "Repulsor"), Map.entry("ion_rifle", "Ion Projector"),
+            Map.entry("repulsor", "Repulsor Mk1"), Map.entry("repulsor_mk2", "Repulsor Mk2"), Map.entry("ion_rifle", "Ion Projector"),
             Map.entry("plasma_repeater", "Plasma Repeater Mk1"), Map.entry("plasma_repeater_mk2", "Plasma Repeater Mk2"), Map.entry("hyperion_array", "Hyperion Plasma Array"), Map.entry("missile_launcher", "Hydra Missile Pod"),
             Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar"),
             Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon Mk1"), Map.entry("plasma_cannon_mk2", "Plasma Cannon Mk2"), Map.entry("supernova_cannon", "Supernova Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
@@ -118,8 +118,12 @@ public final class TurretStatsConfig {
             Map.entry("cruise_speed", new Key("Top speed in blocks per tick.", 0.01, 100)),
             Map.entry("death_damage", new Key("Damage a spider's burst deals when it dies.", 0, 10000)),
             Map.entry("death_radius", new Key("Reach of a dying spider's burst in blocks.", 0, 16)),
+            Map.entry("deflect_charges", new Key("Enemy projectiles it can deflect at once (0 = it deflects none).", 0, 256)),
+            Map.entry("deflect_radius", new Key("How close in blocks an enemy projectile gets before it is deflected.", 0, 64)),
+            Map.entry("deflect_recharge", new Key("Ticks until it can deflect one more.", 0.05, 12000)),
             Map.entry("dive_ticks", new Key("Ticks it dives straight down.", 1, 1200)),
             Map.entry("hang_ticks", new Key("Ticks it waits out of sight at the top before it dives.", 0, 1200)),
+            Map.entry("heavy_push", new Key("Share of repulsorHeavyMobPush (bastion-common.toml) that heavy mobs get from it; 0 = it cannot move them.", 0, 10)),
             Map.entry("hold_ticks", new Key("Ticks it waits over its silo before its engine lights.", 0, 1200)),
             Map.entry("drag", new Key("Share of its speed an arrow keeps each tick in the air (vanilla arrows 0.99; below 1).", 0.5, 0.999)),
             Map.entry("drone_ammo", new Key("Bullets a drone carries (refilled when it docks and relaunches).", 1, 10000)),
@@ -127,6 +131,7 @@ public final class TurretStatsConfig {
             Map.entry("drone_speed", new Key("A drone's flying speed in blocks per tick.", 0.01, 4)),
             Map.entry("drones_per_wave", new Key("Drones in one wave.", 1, 64)),
             Map.entry("energy_capacity", new Key("FE the turret's capacitor holds.", 0, 3000000)),
+            Map.entry("energy_per_deflect", new Key("FE for each projectile it deflects.", 0, 10000000)),
             Map.entry("energy_per_drone", new Key("FE for each new drone (with a Hive Drone item).", 0, 10000000)),
             Map.entry("energy_per_shot", new Key("FE per shot.", 0, 10000000)),
             Map.entry("falloff_end", new Key("Distance in blocks where pellet damage bottoms out.", 0, 256)),
@@ -155,7 +160,7 @@ public final class TurretStatsConfig {
             Map.entry("kamikaze_damage", new Key("Damage of a drone's kamikaze burst.", 0, 10000)),
             Map.entry("kamikaze_health", new Key("Share of its HP (0 to 1) below which a drone dives kamikaze.", 0, 1)),
             Map.entry("kamikaze_radius", new Key("Reach of a kamikaze burst in blocks.", 0, 16)),
-            Map.entry("knockback", new Key("Knockback strength (Repulsor: about how many blocks a target is thrown; Repulsor Dome: that at the edge of its reach, +1 block per block closer).", 0, 100)),
+            Map.entry("knockback", new Key("Knockback strength (Repulsors: about how many blocks a target at the edge of their reach is thrown, +1 block per block closer).", 0, 100)),
             Map.entry("launch_speed", new Key("Speed out of the tube in blocks per tick.", 0.01, 100)),
             Map.entry("lead_accuracy", new Key("How well it aims ahead of moving targets (0 = not at all, 1 = perfectly).", 0, 1)),
             Map.entry("lift", new Key("Upward push.", 0, 10)),

@@ -22,7 +22,7 @@ MODELS = {"turret_base": "turret_base", "gun_turret": "gun_turret", "gun_turret_
           "fortress_turret_base": "fortress_turret_base",
           "missile_launcher_turret": "missile_launcher_turret", "flamethrower_turret": "flamethrower_turret", "flamethrower_turret_mk2": "flamethrower_turret", "blue_inferno_turret": "blue_inferno_turret",
           "tesla_turret": "tesla_turret", "tesla_turret_mk2": "tesla_turret", "thunderhead_turret": "thunderhead_turret", "laser_rifle_turret": "laser_rifle_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "laser_scythe_turret": "laser_scythe_turret", "railgun_turret": "railgun_turret", "mortar_turret": "mortar_turret",
-          "repulsor_turret": "repulsor_turret", "repulsor_dome_turret": "repulsor_dome_turret",
+          "repulsor_turret": "repulsor_turret", "repulsor_turret_mk2": "repulsor_turret", "repulsor_dome_turret": "repulsor_dome_turret",
           "ion_rifle_turret": "ion_rifle_turret", "plasma_repeater_turret": "plasma_repeater_turret", "plasma_repeater_turret_mk2": "plasma_repeater_turret", "hyperion_array_turret": "hyperion_array_turret", "plasma_cannon_turret": "plasma_cannon_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "supernova_cannon_turret": "supernova_cannon_turret", "javelin_turret": "javelin_turret", "brood_cannon_turret": "brood_cannon_turret", "hive_carrier_turret": "hive_carrier_turret",
           "part_workstation": "part_workstation", "part_assembler": "part_assembler",
           "module_workstation": "module_workstation", "ammo_workstation": "ammo_workstation", "charging_station": "charging_station",
@@ -67,7 +67,7 @@ def bounds(geo, only=None, rotated=False, mk2=False):
         return name == "pitch_pivot" and geo in HELD_PITCH and only is None  # part items draw their bones level
 
     for bone in bones:
-        if only is not None and bone["name"] not in only or bone["name"].startswith("mk2_") and not mk2:
+        if only is not None and bone["name"] not in only or bone["name"].startswith(("mk2_", "glow_mk2_")) and not mk2:
             continue
         for c in bone.get("cubes", []):
             o, sz = c["origin"], c["size"]

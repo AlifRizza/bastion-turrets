@@ -27,7 +27,7 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class BastionNetwork {
-    private static final String PROTOCOL = "18"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds
+    private static final String PROTOCOL = "19"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds; 19 (0.6.4): DeflectEvent
     /** Every S->C turret packet only reaches players this close (PLAN 4.8). */
     public static final double BROADCAST_RADIUS = 96;
 

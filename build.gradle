@@ -75,6 +75,7 @@ minecraft {
                 if (project.hasProperty('stressCount')) property 'bastion.stressCount', project.findProperty('stressCount')
                 if (project.hasProperty('stressMobs')) property 'bastion.stressMobs', project.findProperty('stressMobs')
                 if (project.hasProperty('stressWeapon')) property 'bastion.stressWeapon', project.findProperty('stressWeapon')
+                if (project.hasProperty('stressArrows')) property 'bastion.stressArrows', project.findProperty('stressArrows')
                 if (project.hasProperty('stressMob')) property 'bastion.stressMob', project.findProperty('stressMob')
                 // -Pjfr=<file>: Java Flight Recorder profile of the whole run (inspect with `jfr print`)
                 if (project.hasProperty('jfr')) jvmArg "-XX:StartFlightRecording=filename=${project.findProperty('jfr')},settings=profile"

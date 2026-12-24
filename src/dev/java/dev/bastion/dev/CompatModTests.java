@@ -178,6 +178,45 @@ public class CompatModTests {
     }
 
     /**
+     * A TaCZ bullet a husk fires at a Repulsor Dome comes back and hurts the husk (spec 2026-12-24, 6): TaCZ looks for its
+     * victims itself, along the bullet's own motion, without the vanilla impact event.
+     */
+    @GameTest(template = "yard", timeoutTicks = 60, batch = "taczBulletsAreDeflected")
+    public static void taczBulletsAreDeflected(GameTestHelper helper) throws ReflectiveOperationException {
+        Class<?> bulletClass, pair;
+        try {
+            bulletClass = Class.forName("com.tacz.guns.entity.EntityKineticBullet");
+            pair = Class.forName("com.tacz.guns.resource.pojo.data.gun.ExtraDamage$DistanceDamagePair");
+        } catch (ClassNotFoundException absent) {
+            helper.succeed();
+            return;
+        }
+        BlockPos dome = new BlockPos(14, 2, 14);
+        dev.bastion.turret.LargeTurretBaseBlock.placeAt(helper.getLevel(), helper.absolutePos(dome), BastionBlocks.LARGE_TURRET_BASE.get());
+        TurretBaseBlockEntity turret = (TurretBaseBlockEntity) helper.getBlockEntity(dome);
+        turret.inventory().setStackInSlot(TurretInventory.WEAPON, new ItemStack(BastionItems.REPULSOR_DOME_TURRET.get()));
+        turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(BastionItems.CREATIVE_AMMO.get()));
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 2, 15));
+        Projectile bullet = (Projectile) bulletClass.getConstructor(EntityType.class, Level.class)
+                .newInstance(ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("tacz", "bullet")), helper.getLevel());
+        bullet.setOwner(husk);
+        java.util.LinkedList<Object> damage = new java.util.LinkedList<>();
+        damage.add(pair.getConstructor(float.class, float.class).newInstance(1000f, 6f));
+        Vec3 from = helper.absoluteVec(new Vec3(3.5, 3.4, 15.5));
+        for (var set : java.util.Map.<String, Object>of("damageAmount", damage, "distanceAmount", 1000f, "damageModifier", 1f, "life", 100,
+                "speed", 6f, "pierce", 1, "startPos", from, "gunId", new ResourceLocation("tacz", "ak47"), "gunDisplayId", new ResourceLocation("tacz", "ak47_display"), "ammoId", new ResourceLocation("tacz", "762x39")).entrySet()) {
+            java.lang.reflect.Field field = bulletClass.getDeclaredField(set.getKey());
+            field.setAccessible(true);
+            field.set(bullet, set.getValue());
+        }
+        bullet.setPos(from);
+        bullet.setDeltaMovement(6, 0, 0);
+        helper.runAtTickTime(20, () -> helper.getLevel().addFreshEntity(bullet));
+        helper.succeedWhen(() -> helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk was not hit by its own bullet: bullet at "
+                + bullet.position().subtract(from) + ", removed " + bullet.isRemoved()));
+    }
+
+    /**
      * TaCZ picks what its bullets hit with EntityUtil.findEntityOnPath (entities that are isPickable and not spectators).
      * A path straight through a turret's hitbox must find the hitbox, or gun bullets fly through turrets.
      */

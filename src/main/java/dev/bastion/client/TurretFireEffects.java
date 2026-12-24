@@ -154,7 +154,7 @@ public final class TurretFireEffects {
         }
         if (fx == WeaponFx.REPULSOR) { // the wave follows the barrel, not the first pushed mob
             Vec3 aim = turret.toWorld(Vec3.directionFromRotation(turret.renderPitch(1), turret.renderYaw(1)));
-            RepulsorEffects.wave(level, event, client, muzzle, aim, data == null ? 3 : data.range(), color);
+            RepulsorEffects.wave(level, event, client, muzzle, aim, data == null ? 3 : data.range(), data == null ? 35 : data.params().getOrDefault("cone_angle", 35f), color);
             return;
         }
         if (fx == WeaponFx.REPULSOR_DOME) {

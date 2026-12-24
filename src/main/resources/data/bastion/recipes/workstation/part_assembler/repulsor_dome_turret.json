@@ -4,6 +4,14 @@
   "category": "bastion:missile_launcher_turret",
   "ingredients": [
     {
+      "item": "bastion:repulsor_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
       "item": "bastion:dome_core",
       "count": 1
     },

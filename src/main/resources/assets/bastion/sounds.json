@@ -707,6 +707,32 @@
       }
     ]
   },
+  "repulsor.deflect": {
+    "subtitle": "subtitles.bastion.repulsor.deflect",
+    "sounds": [
+      {
+        "name": "bastion:repulsor/deflect_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:repulsor/deflect_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:repulsor/deflect_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "repulsor.deflect_tail": {
+    "subtitle": "subtitles.bastion.repulsor.deflect_tail",
+    "sounds": [
+      {
+        "name": "bastion:repulsor/deflect_tail",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "repulsor.push_tail": {
     "subtitle": "subtitles.bastion.repulsor.push_tail",
     "sounds": [

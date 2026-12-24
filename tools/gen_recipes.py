@@ -79,9 +79,6 @@ PARTS = {
     "repulsor_turret": {"repulsor_emitter": ({"iron_ingot": 2, "copper_ingot": 1, "piston": 1}, SMALL_PART),
                         "repulsor_coil": ({"copper_ingot": 2, "redstone": 2}, SMALL_PART),
                         "repulsor_mount": ({"iron_ingot": 1, "observer": 1}, SMALL_PART)},
-    "repulsor_dome_turret": {"dome_core": ({"diamond": 1, "redstone_block": 1, "piston": 2}, LARGE_PART),
-                             "dome_pylons": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
-                             "dome_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)},
     "ion_rifle_turret": {"ion_barrel": ({"iron_ingot": 2, "copper_ingot": 1, "amethyst_shard": 1}, SPECIAL_PART),
                          "ion_capacitor": ({"copper_ingot": 2, "redstone": 2, "gold_ingot": 1}, SMALL_PART),
                          "ion_mount": ({"iron_ingot": 1, "observer": 1}, SMALL_PART)},
@@ -105,7 +102,7 @@ PARTS = {
                             "hive_relay": ({"diamond": 1, "observer": 2, "lightning_rod": 1}, LARGE_PART),
                             "hive_bays": ({"iron_ingot": 6, "piston": 3, "redstone_block": 1}, LARGE_PART)},
 }
-LARGE = {"large_turret_base", "missile_launcher_turret", "tesla_turret", "railgun_turret", "mortar_turret", "repulsor_dome_turret", "plasma_cannon_turret", "anti_air_turret"}
+LARGE = {"large_turret_base", "missile_launcher_turret", "tesla_turret", "railgun_turret", "mortar_turret", "plasma_cannon_turret", "anti_air_turret"}
 HUGE = {"javelin_turret", "brood_cannon_turret", "hive_carrier_turret"}  # Fortress Turret Base modules: a longer, costlier assembly
 PART_COUNT = {"missile_pod": 2}  # the launcher has two pods
 
@@ -123,12 +120,17 @@ TOOLS = {"repair_kit": ({"iron_ingot": 2, "copper_ingot": 1, "redstone": 1}, 60,
 MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_turret", "shotgun_turret_mk2": "shotgun_turret",
        "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret",
        "tesla_turret_mk2": "tesla_turret", "rocket_launcher_turret_mk2": "rocket_launcher_turret",
-       "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret"}
+       "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "repulsor_turret_mk2": "repulsor_turret"}
 # Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
 # Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
 MK3 = {"executioner_turret": ("gun_turret_mk2", {
     "executioner_barrel": ({"iron_block": 2, "iron_ingot": 4, "obsidian": 2}, LARGE_PART),
     "executioner_scope": ({"iron_block": 1, "spyglass": 2, "redstone": 4}, LARGE_PART)}),
+       # Older than the upgrades (0.2.0), a Mk3 since 0.6.4: it keeps all three of its parts.
+       "repulsor_dome_turret": ("repulsor_turret_mk2", {
+    "dome_core": ({"diamond": 1, "redstone_block": 1, "piston": 2}, LARGE_PART),
+    "dome_pylons": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
+    "dome_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)}),
        "autocannon_turret": ("machine_gun_turret_mk2", {
     "autocannon_barrels": ({"iron_block": 2, "iron_ingot": 4, "copper_ingot": 2}, LARGE_PART),
     "autocannon_drum": ({"iron_block": 1, "redstone_block": 1, "hopper": 1}, LARGE_PART)}),

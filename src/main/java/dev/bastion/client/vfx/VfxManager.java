@@ -19,6 +19,7 @@ import dev.bastion.client.HiveEffects;
 import dev.bastion.client.JavelinEffects;
 import dev.bastion.client.MortarEffects;
 import dev.bastion.client.overwatch.OverwatchArc;
+import dev.bastion.client.DeflectEffects;
 import dev.bastion.client.RepulsorEffects;
 import dev.bastion.client.TeslaEffects;
 import dev.bastion.client.particle.VfxParticle;
@@ -117,6 +118,7 @@ public final class VfxManager {
         TeslaEffects.tick(mc.level);
         MortarEffects.tick(mc.level);
         RepulsorEffects.tick();
+        DeflectEffects.tick(mc.level);
         BurnEffects.tick(mc.level);
         StunEffects.tick(mc.level);
         SuperheatEffects.tick(mc.level);
@@ -157,6 +159,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) RailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) MortarEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) RepulsorEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        if (Minecraft.getInstance().level != null) DeflectEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) FlameJetRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) TurretHolograms.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) OverwatchArc.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
@@ -192,6 +195,7 @@ public final class VfxManager {
         TeslaEffects.clear();
         MortarEffects.clear();
         RepulsorEffects.clear();
+        DeflectEffects.clear();
         BurnEffects.clear();
         StunEffects.clear();
         SuperheatEffects.clear();
