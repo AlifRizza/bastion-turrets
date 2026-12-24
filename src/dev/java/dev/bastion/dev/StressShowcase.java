@@ -199,6 +199,9 @@ public final class StressShowcase {
             if (weapon instanceof WeaponModuleItem module && module.kind() == BaseKind.LARGE) {
                 LargeTurretBaseBlock.placeAt(level, pos, BastionBlocks.LARGE_TURRET_BASE.get());
                 Showcase.arm((TurretBaseBlockEntity) level.getBlockEntity(pos), weapon);
+            } else if (weapon instanceof WeaponModuleItem module && module.kind() == BaseKind.FORTRESS) {
+                dev.bastion.turret.FortressTurretBaseBlock.placeAt(level, pos, BastionBlocks.FORTRESS_TURRET_BASE.get());
+                Showcase.arm((TurretBaseBlockEntity) level.getBlockEntity(pos), weapon);
             } else {
                 Showcase.place(level, pos, Direction.UP, weapon, TurretTier.T3);
             }

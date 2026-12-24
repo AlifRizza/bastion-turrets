@@ -23,6 +23,12 @@ public final class BastionConfig {
     public static final ForgeConfigSpec.IntValue WORKSTATION_MAX_INPUT;
     public static final ForgeConfigSpec.BooleanValue MORTAR_BLOCK_FIRE;
     public static final ForgeConfigSpec.IntValue STUN_IMMUNITY_TICKS;
+    public static final ForgeConfigSpec.DoubleValue SUPERHEAT_ARMOR;
+    public static final ForgeConfigSpec.DoubleValue SUPERHEAT_MAX_ARMOR_LOSS;
+    public static final ForgeConfigSpec.DoubleValue SUPERHEAT_DAMAGE;
+    public static final ForgeConfigSpec.IntValue SUPERHEAT_TICKS;
+    public static final ForgeConfigSpec.IntValue SUPERHEAT_SLOW_STACKS;
+    public static final ForgeConfigSpec.IntValue SUPERHEAT_HEAVY_SLOW_STACKS;
     public static final ForgeConfigSpec.IntValue FEED_HUB_ENERGY_CAPACITY;
     public static final ForgeConfigSpec.IntValue FEED_HUB_MAX_INPUT;
     public static final ForgeConfigSpec.IntValue FEED_HUB_ITEMS_PER_TICK;
@@ -79,6 +85,24 @@ public final class BastionConfig {
         STUN_IMMUNITY_TICKS = b
                 .comment("Ticks a mob cannot be stunned again after a Static Shock stun ends (Tesla Coil Mk2, Thunderhead Obelisk), so turrets cannot hold it forever.")
                 .defineInRange("stunImmunityTicks", 20, 0, 200);
+        SUPERHEAT_ARMOR = b
+                .comment("Superheated (Plasma Repeaters, Hyperion Plasma Array): share of its armor a target loses per stack (0.08 = 8 %).")
+                .defineInRange("superheatArmorPerStack", 0.08, 0, 1);
+        SUPERHEAT_MAX_ARMOR_LOSS = b
+                .comment("Most of its armor Superheated ever takes from a target (0.6 = 60 %).")
+                .defineInRange("superheatMaxArmorLoss", 0.6, 0, 1);
+        SUPERHEAT_DAMAGE = b
+                .comment("How much more everything hurts a Superheated target, per stack (0.05 = 5 %).")
+                .defineInRange("superheatDamagePerStack", 0.05, 0, 10);
+        SUPERHEAT_TICKS = b
+                .comment("Ticks the stacks of Superheated last after the last hit; then all go at once.")
+                .defineInRange("superheatTicks", 100, 1, 12000);
+        SUPERHEAT_SLOW_STACKS = b
+                .comment("Stacks from which Superheated slows a target by 15 % (Plasma Repeater Mk2, Hyperion Plasma Array).")
+                .defineInRange("superheatSlowStacks", 3, 1, 100);
+        SUPERHEAT_HEAVY_SLOW_STACKS = b
+                .comment("Stacks from which it slows by 30 %.")
+                .defineInRange("superheatHeavySlowStacks", 6, 1, 100);
         FEED_HUB_ENERGY_CAPACITY = b
                 .comment("FE each Feed Hub block stores; a merged structure holds this times its blocks.")
                 .defineInRange("feedHubEnergyCapacity", 50000, 0, Integer.MAX_VALUE);

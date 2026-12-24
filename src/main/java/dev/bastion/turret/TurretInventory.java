@@ -90,6 +90,17 @@ public class TurretInventory extends ItemStackHandler {
         return -1;
     }
 
+    /** Whether it holds {@code count} ammo items (Creative Ammo is enough for any). */
+    public boolean ammoFor(int count) {
+        for (int i = 0; i < ammoSlots(); i++) {
+            ItemStack stack = getStackInSlot(AMMO_START + i);
+            if (!isAmmo(stack)) continue;
+            if (stack.is(BastionItems.CREATIVE_AMMO.get())) return true;
+            count -= stack.getCount();
+        }
+        return count <= 0;
+    }
+
     /** Whether the current tier unlocks this slot (the Connector slot is always open, except on a makeshift base). */
     public boolean isActive(int slot) {
         if (slot >= MODIFIER_START && kind.get() == BaseKind.MAKESHIFT) return false; // no modifier slots, no Connector

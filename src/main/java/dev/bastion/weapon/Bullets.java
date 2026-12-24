@@ -108,7 +108,12 @@ public final class Bullets {
     /** Fires one bullet per direction from the context's muzzle and reports the shot (see {@link #launch}). */
     public static void fire(FireContext context, WeaponType type, int muzzle, List<Vec3> directions, double speed, int pierce,
                             Predicate<Entity> canHit, Hit onHit) {
-        double range = context.stats().range();
+        fire(context, type, muzzle, directions, speed, context.stats().range(), pierce, canHit, onHit);
+    }
+
+    /** As above, but they end after {@code range} blocks (Supernova Cannon: its ball goes off in the middle of a crowd). */
+    public static void fire(FireContext context, WeaponType type, int muzzle, List<Vec3> directions, double speed, double range, int pierce,
+                            Predicate<Entity> canHit, Hit onHit) {
         List<Bullet> fired = create(context.level(), Collections.nCopies(directions.size(), context.muzzle()), directions, speed, range,
                 pierce, canHit, onHit);
         List<TurretFireEvent.Shot> shots = new ArrayList<>(fired.size());

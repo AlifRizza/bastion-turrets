@@ -1039,7 +1039,92 @@ def plasma_repeater(path):
     k.bone("sensor", "body", pivot=(0, 11.7, -3.2), cubes=[k.box("scope", -1.0, 11.2, -4.0, 1.0, 12.2, -2.4)])
     k.bone("glow_lens", "sensor", pivot=(0, 11.7, -4.05), cubes=[k.box("lens", -0.6, 11.4, -4.05, 0.6, 12.0, -4.0)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -16.8))
+    # Mk2 (0.6.3): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. A coil
+    # jacket round the barrel, cheeks on the chamber above and below its windows, a second plasma tank on the back with a
+    # hazard band.
+    k.bone("mk2_shroud", "barrel_0", pivot=(0, P, -13.0), cubes=octagon_z(k, "mk2jacket", 2.3, P, -14.9, -13.7) + octagon_z(k, "mk2jacket2", 2.35, P, -12.6, -11.4))
+    k.bone("mk2_armor", "body", pivot=(0, P, 0), cubes=[k.box(tag, *sorted((s * 3.3, s * 4.5))[:1], y0, -9.3, *sorted((s * 3.3, s * 4.5))[1:], y1, -4.4)
+                                                        for s in (-1, 1) for tag, y0, y1 in (("mk2cheek", 3.4, 5.7), ("mk2brow", 8.3, 10.1))])
+    k.bone("mk2_tank", "body", pivot=(0, P, 7), cubes=octagon_z(k, "mk2tank", 2.5, P, 6.9, 10.4) + octagon_z(k, "mk2cap", 1.7, P, 10.4, 11.2))
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=octagon_z(k, "mk2band", 2.65, P, 8.1, 9.1))
     k.write("plasma_repeater_turret", path, bounds=(3, 2.5), offset=(0, 0.5, 0))
+
+
+HY_P, HY_RING, HY_TIP = 18.0, 5.9, -35.0  # Hyperion axle height, barrel circle radius, barrel mouths (hyperion_array.json pivot_height, muzzle_length)
+
+
+class SizedKit(Kit):
+    """A Kit that gives every size of box its own UV tag."""
+
+    def box(self, tag, x0, y0, z0, x1, y1, z1, **kw):
+        return super().box(f"{tag}~{x1 - x0:.2f}x{y1 - y0:.2f}x{z1 - z0:.2f}", x0, y0, z0, x1, y1, z1, **kw)
+
+
+def hyperion_array(path):
+    """Hyperion Plasma Array (0.6.3, Mk3 of the Plasma Repeater, Large Turret Base; look approved by the user 2026-12-24 from
+    build/design-refs/hyperion_blockout.png): a caged plasma sun between two tall arms, its plasma running down a glowing
+    spine into six coil barrels that spin round it between three containment rings (barrel_cluster: the client turns it), two
+    fans of heat fins on the back that spread while it vents (vent_l / vent_r). muzzle_0 = the top barrel's mouth."""
+    k = SizedKit(256)
+    P, core, back = HY_P, 7.6, 1.0  # the cage's half-width and the middle of the sun along Z
+
+    def ring(tag, r, thick, z0, z1):  # eight bars round the Z axis: a ring to see through
+        side = 2 * r * TAN22
+        return [k.box(tag, -side / 2, P + r - thick, z0 - 0.06 * (i % 2), side / 2, P + r, z1 - 0.06 * (i % 2), rot=[0, 0, 45 * i], pivot=[0, P, z0]) for i in range(8)]
+
+    k.bone("root")
+    fork = k.octagon("turn", 13, 0, 1.8) + k.chamfer("pedestal", 9.5, 3, 1.8, 4.6)
+    strips, hubs = [], []
+    for s in (-1, 1):
+        def span(a, b): return sorted((s * a, s * b))
+        (a0, a1), (b0, b1), (c0, c1), (g0, g1) = span(10.6, 14.2), span(8.0, 10.6), span(14.2, 15.2), span(15.2, 15.3)
+        fork += [k.box("arm", a0, 1.6, -4.6, a1, P + 2.4, 4.6), k.box("armcap", a0 + 0.3, P + 2.4, -3.2, a1 - 0.3, P + 4.0, 3.2),
+                 k.box("armfoot", b0, 1.9, -4.2, b1, 5.0, 4.2), k.box("armrib", c0, 3.4, -2.6, c1, P - 2.4, 2.6)]
+        strips.append(k.box("armglow", g0, 5.0, -0.6, g1, P - 4.0, 0.6))
+        hubs += k.rod_x("hub", P, 0, *span(7.4, 10.6), 6.4) + k.rod_x("hubcap", P, 0, *span(14.2, 15.8), 5.2)
+    k.bone("yaw_pivot", "root", cubes=fork)
+    k.bone("glow_arms", "yaw_pivot", cubes=strips)
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("axle", "pitch_pivot", pivot=(0, P, 0), cubes=hubs)
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0))
+    z = back
+    k.bone("glow_core", "body", pivot=(0, P, z), cubes=tube_z(k, "sun", 6.1, 0, P, z - 2.6, z + 2.6) + tube_z(k, "sun", 5.2, 0, P, z - 4.8, z + 4.8)
+           + tube_z(k, "sun", 3.6, 0, P, z - 5.5, z + 5.5))
+    cage = ring("band", core, 1.3, z - 1.0, z + 1.0) + tube_z(k, "plate", 6.6, 0, P, z - 8.0, z - 5.6) + tube_z(k, "plate", 6.6, 0, P, z + 5.6, z + 8.4)
+    cage += [k.box("rib", -0.8, P + 6.0, z - 6.4, 0.8, P + core + 0.4, z + 6.4, rot=[0, 0, 22.5 + 45 * i], pivot=[0, P, z]) for i in range(8)]
+    k.bone("cage", "body", pivot=(0, P, z), cubes=cage)
+    k.bone("rear", "body", pivot=(0, P, z + 8), cubes=tube_z(k, "rearcap", 5.0, 0, P, z + 8.4, z + 10.6))
+    k.bone("rear_bore", "rear", pivot=(0, P, z + 10.7), cubes=tube_z(k, "rearhole", 3.4, 0, P, z + 10.6, z + 10.9))
+    k.bone("glow_rear", "rear", pivot=(0, P, z + 11), cubes=tube_z(k, "rearglow", 2.2, 0, P, z + 10.9, z + 11.2))
+    for name, s in (("vent_l", -1), ("vent_r", 1)):
+        fins, hot = [], []
+        for i, angle in enumerate((18, 40, 62)):
+            turn, high = [0, 0, -s * (90 - angle)], P + 14.4 - 0.7 * i
+            fins.append(k.box("fin", -1.5, P + 6.2, z + 5.8 + 0.06 * i, 1.5, high, z + 7.4 + 0.06 * i, rot=turn, pivot=[0, P, z]))
+            hot.append(k.box("finglow", -0.35, P + 7.6, z + 5.66 + 0.06 * i, 0.35, high - 0.8, z + 7.54 + 0.06 * i, rot=turn, pivot=[0, P, z]))
+        k.bone(name, "body", pivot=(s * 4.5, P + 3, z + 6.6), cubes=fins)
+        k.bone("glow_" + name, name, pivot=(s * 4.5, P + 3, z + 6.6), cubes=hot)
+    k.bone("collar", "body", pivot=(0, P, z - 8), cubes=tube_z(k, "collar", 8.0, 0, P, z - 10.4, z - 8.0) + tube_z(k, "lip", 7.2, 0, P, z - 11.6, z - 10.4))
+    root = z - 11.6
+    circle = [(round(HY_RING * math.cos(math.radians(90 + 60 * i)), 4), round(P + HY_RING * math.sin(math.radians(90 + 60 * i)), 4)) for i in range(6)]
+    barrels, bores, coils = [], [], []
+    for cx, cy in circle:
+        barrels += tube_z(k, "barrel", 1.45, cx, cy, HY_TIP + 1.6, root) + tube_z(k, "mouth", 1.95, cx, cy, HY_TIP, HY_TIP + 2.2)
+        bores += tube_z(k, "bore", 1.15, cx, cy, HY_TIP - 0.2, HY_TIP)
+        coils += tube_z(k, "mouthglow", 0.7, cx, cy, HY_TIP - 0.45, HY_TIP - 0.2)
+        for at in (-16.0, -18.4, -25.2, -27.6):
+            coils += tube_z(k, "coil", 1.75, cx, cy, at - 0.55, at + 0.55)
+    k.bone("barrel_cluster", "body", pivot=(0, P, root), cubes=barrels)
+    k.bone("rings", "barrel_cluster", pivot=(0, P, -22), cubes=ring("cring", HY_RING + 2.5, 1.5, -14.2, -12.3) + ring("cring", HY_RING + 2.6, 1.5, -22.8, -20.9)
+           + ring("cring", HY_RING + 2.5, 1.5, -31.6, -29.7) + [k.box("spoke", -0.7, P - HY_RING, z0 + 0.3 + 0.06 * i, 0.7, P + HY_RING, z0 + 1.5 + 0.06 * i, rot=[0, 0, 60 * i], pivot=[0, P, z0])
+                                                               for z0 in (-22.8, -31.6) for i in range(3)])
+    k.bone("bores", "barrel_cluster", pivot=(0, P, HY_TIP), cubes=bores)
+    k.bone("glow_spine", "barrel_cluster", pivot=(0, P, -22), cubes=tube_z(k, "spine", 1.9, 0, P, -30.6, root) + tube_z(k, "spinetip", 1.2, 0, P, -32.4, -30.6))
+    k.bone("glow_barrels", "barrel_cluster", pivot=(0, P, -22), cubes=coils)
+    k.bone("sensor", "body", pivot=(0, P + 8.6, z - 6), cubes=[k.box("scope", -1.7, P + 7.6, z - 8.6, 1.7, P + 10.2, z - 3.6)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 9, z - 8.6), cubes=[k.box("lens", -1.0, P + 8.3, z - 8.72, 1.0, P + 9.6, z - 8.6)])
+    k.bone("muzzle_0", "barrel_cluster", pivot=(*circle[0], HY_TIP - 0.2))
+    k.write("hyperion_array_turret", path, bounds=(6, 4), offset=(0, 1, 0))
 
 
 # Plasma Cannon v2 (user 2026-10-10 06:28, reference: Kromlech "Battle Tank Turret: Plasma Cannon"): a big armoured tank
@@ -1096,7 +1181,93 @@ def plasma_cannon(path):
     # One round muzzle (user 06:35: two slots looked odd): a dark octagon in the cap's face, a lip of cap around it.
     k.bone("bore", "barrel_0", pivot=(0, P, PC_TIP), cubes=octagon_z(k, "bore", 3.0, P, PC_TIP - 0.05, PC_TIP + 0.05))
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, PC_TIP - 0.3))
+    # Mk2 (0.6.3): mk2_* bones show only on the Mk2 module (WeaponModel); added last so the Mk1's UV layout stays. What
+    # throws the crowd together shows: four magnet claws round the muzzle (inside its length), two field coils over the
+    # ribs, a plasma tank on each flank of the hull, a hazard band on the cap.
+    claws = [k.box("mk2claw", -1.3, P + 4.6, PC_TIP + 0.4, 1.3, P + 7.4, PC_TIP + 7.6, rot=[0, 0, 45 + 90 * i], pivot=[0, P, PC_TIP]) for i in range(4)]
+    claws += [k.box("mk2clawtip", -0.9, P + 3.7, PC_TIP - 1.4, 0.9, P + 6.5, PC_TIP + 0.4, rot=[0, 0, 45 + 90 * i], pivot=[0, P, PC_TIP]) for i in range(4)]
+    k.bone("mk2_claws", "barrel_0", pivot=(0, P, PC_TIP), cubes=claws)
+    k.bone("mk2_coils", "barrel_0", pivot=(0, P, -21.0), cubes=octagon_z(k, "mk2coil", 5.9, P, -25.9, -23.7) + octagon_z(k, "mk2coil2", 5.95, P, -18.3, -16.1))
+    tanks, bands = [], []
+    for s in (-1, 1):
+        tanks += tube_z(k, "mk2tank", 2.5, s * 13.4, 11.2, -4.0, 9.0) + tube_z(k, "mk2tankcap", 1.7, s * 13.4, 11.2, -5.2, -4.0)
+        bands += tube_z(k, "mk2tankglow", 2.62, s * 13.4, 11.2, 0.6, 1.6) + tube_z(k, "mk2tankglow", 2.62, s * 13.4, 11.2, 4.0, 5.0)
+    k.bone("mk2_tanks", "yaw_pivot", pivot=(0, 11, 2), cubes=tanks)
+    k.bone("glow_mk2_tanks", "mk2_tanks", pivot=(0, 11, 2), cubes=bands)
+    k.bone("mk2_stripe", "barrel_0", pivot=(0, P, -32), cubes=octagon_z(k, "mk2band", 5.55, P, -32.9, -31.4))
     k.write("plasma_cannon_turret", path, bounds=(4, 3), offset=(0, 1, 0))
+
+
+# Supernova Cannon (0.6.3, Mk3 of the Plasma Cannon). supernova_cannon.json: pivot_height = SN_P / 16, muzzle_length = -SN_ORB / 16.
+SN_P, SN_TIP, SN_ORB = 27.0, -48.0, -30.0
+
+
+def supernova_cannon(path):
+    """Supernova Cannon for the Fortress Turret Base (spec 2026-12-24; the look is mine, not yet approved by the user): no
+    barrel but an open jaw: four heavy prongs reach out of a reactor breech and close in at the tip, and a captive plasma sun
+    hangs between them in the open (glow_orb: the clips let it go with a shot and grow it again). Three gyro rings turn
+    round the prongs (gyro_0..2: WeaponModel turns them, faster as it charges), two tall towers carry it, four heat sinks fan out behind. muzzle_0 = the sun: the shot is that sun."""
+    k = SizedKit(256)
+    P, orb = SN_P, SN_ORB
+
+    def ring(tag, r, thick, z0, z1):  # eight bars round the Z axis: a ring to see through
+        side = 2 * r * TAN22
+        return [k.box(tag, -side / 2, P + r - thick, z0 - 0.06 * (i % 2), side / 2, P + r, z1 - 0.06 * (i % 2), rot=[0, 0, 45 * i], pivot=[0, P, z0]) for i in range(8)]
+
+    def spokes(tag, x0, y0, z0, x1, y1, z1, turn=45, n=4):  # the same box round the Z axis
+        return [k.box(tag, x0, y0, z0 - 0.06 * i, x1, y1, z1 - 0.06 * i, rot=[0, 0, turn + 360 / n * i], pivot=[0, P, z0]) for i in range(n)]
+
+    k.bone("root")
+    towers = k.octagon("turn", 19.5, 0, 2.2) + k.octagon("pedestal", 14.5, 2.2, 5.2)
+    plates, strips, hubs = [], [], []
+    for s in (-1, 1):
+        def span(a, b): return sorted((s * a, s * b))
+        (a0, a1), (b0, b1), (c0, c1), (g0, g1) = span(17.2, 21.6), span(11.0, 17.2), span(21.6, 22.8), span(22.8, 22.9)
+        towers += [k.box("tower", a0, 1.8, -6.6, a1, P + 3.2, 6.6), k.box("towercap", a0 + 0.4, P + 3.2, -4.8, a1 - 0.4, P + 5.6, 4.8),
+                   k.box("towerfoot", b0, 2.4, -6.0, b1, 7.4, 6.0), k.box("buttress", a0 + 0.6, 1.9, 6.6, a1 - 0.6, P - 9.0, 10.6),
+                   k.box("buttress", a0 + 0.6, 1.9, -10.6, a1 - 0.6, P - 9.0, -6.6)]
+        plates += [k.box("plate", c0, 4.2, -5.0, c1, P - 7.4, -1.4), k.box("plate", c0, 4.2, 1.4, c1, P - 7.4, 5.0)]
+        strips += [k.box("towerglow", c0 + 0.25, 5.4, -0.8, c1 - 0.25, P - 8.4, 0.8)]
+        hubs += k.rod_x("hub", P, 0, *span(9.0, 17.2), 8.6) + k.rod_x("hubcap", P, 0, *span(21.6, 23.4), 7.4)
+        strips += k.rod_x("hubglow", P, 0, *span(23.4, 23.55), 4.0)
+    k.bone("yaw_pivot", "root", cubes=towers)
+    k.bone("plates", "yaw_pivot", pivot=(0, 12, 0), cubes=plates)
+    k.bone("glow_strips", "yaw_pivot", pivot=(0, 12, 0), cubes=strips)
+    k.bone("glow_deck", "yaw_pivot", pivot=(0, 4, 0), cubes=k.ring8("deckglow", 14.5, 3.4, 4.2, 0.12, width=8))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("axle", "pitch_pivot", pivot=(0, P, 0), cubes=hubs)
+    # Reactor breech: a drum, its lit throat facing the jaw, a collar the prongs grow from.
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=tube_z(k, "drum", 9.6, 0, P, -4.0, 9.0) + tube_z(k, "drumback", 7.6, 0, P, 9.0, 13.0)
+           + tube_z(k, "collar", 11.4, 0, P, -7.6, -4.0))
+    k.bone("drum_ribs", "body", pivot=(0, P, 3), cubes=ring("drumrib", 10.6, 1.2, -1.4, 0.2) + ring("drumrib", 10.6, 1.2, 2.6, 4.2) + ring("drumrib", 10.6, 1.2, 6.4, 8.0))
+    k.bone("glow_drum", "body", pivot=(0, P, 3), cubes=tube_z(k, "drumglow", 9.75, 0, P, 0.8, 2.0) + tube_z(k, "drumglow", 9.75, 0, P, 4.8, 5.8))
+    k.bone("throat", "body", pivot=(0, P, -7.6), cubes=tube_z(k, "throat", 6.6, 0, P, -8.2, -7.6))
+    k.bone("glow_throat", "body", pivot=(0, P, -8), cubes=tube_z(k, "throatglow", 4.8, 0, P, -8.6, -8.2) + tube_z(k, "lance", 1.3, 0, P, orb + 7.6, -8.6))
+    k.bone("rear_bore", "body", pivot=(0, P, 13), cubes=tube_z(k, "rearhole", 5.4, 0, P, 13.0, 13.4))
+    k.bone("glow_rear", "body", pivot=(0, P, 13.4), cubes=tube_z(k, "rearglow", 3.6, 0, P, 13.4, 13.8))
+    # The jaw: each prong in three steps, thick at the root, leaning in towards the tip.
+    k.bone("prongs", "body", pivot=(0, P, -8), cubes=spokes("prong", -2.4, P + 8.6, -27.0, 2.4, P + 12.8, -5.0) + spokes("prongb", -2.0, P + 9.2, -39.0, 2.0, P + 12.4, -26.0))
+    k.bone("claws", "body", pivot=(0, P, -40), cubes=spokes("claw", -1.8, P + 6.4, -44.4, 1.8, P + 11.6, -38.6) + spokes("clawtip", -1.3, P + 3.8, SN_TIP, 1.3, P + 8.8, -43.6))
+    k.bone("prong_armor", "body", pivot=(0, P, -16), cubes=spokes("prongplate", -1.7, P + 12.8, -21.0, 1.7, P + 13.5, -9.0))
+    k.bone("glow_prongs", "body", pivot=(0, P, -20), cubes=spokes("pronglight", -0.6, P + 8.3, -37.4, 0.6, P + 9.4, -9.4) + spokes("clawlight", -0.5, P + 5.9, -43.2, 0.5, P + 6.6, -39.4))
+    for i, (z, r) in enumerate(((-14.0, 15.6), (-24.4, 15.6), (-34.8, 15.2))):
+        k.bone(f"gyro_{i}", "body", pivot=(0, P, z), cubes=ring("gyro", r, 1.5, z - 1.5, z + 1.5) + [
+            k.box("lug", -1.6, P + r, z - 1.0, 1.6, P + r + 0.9, z + 1.0, rot=[0, 0, 90 * j], pivot=[0, P, z]) for j in range(4)])
+        k.bone(f"glow_gyro_{i}", f"gyro_{i}", pivot=(0, P, z), cubes=ring("gyroglow", r - 0.35, 0.8, z - 1.72, z - 1.5) + ring("gyroglow", r - 0.35, 0.8, z + 1.5, z + 1.72))
+    k.bone("glow_orb", "body", pivot=(0, P, orb), cubes=tube_z(k, "sun", 7.0, 0, P, orb - 2.6, orb + 2.6) + tube_z(k, "sun", 6.0, 0, P, orb - 4.9, orb + 4.9)
+           + tube_z(k, "sun", 4.2, 0, P, orb - 6.4, orb + 6.4) + tube_z(k, "sun", 2.2, 0, P, orb - 7.2, orb + 7.2))
+    for name, s in (("vent_l", -1), ("vent_r", 1)):
+        fins, hot = [], []
+        for i, angle in enumerate((22, 52)):
+            turn, high = [0, 0, -s * (90 - angle)], P + 16.6 - 0.8 * i
+            fins.append(k.box("sink", -2.0, P + 7.0, 9.2 + 0.06 * i, 2.0, high, 11.4 + 0.06 * i, rot=turn, pivot=[0, P, 9]))
+            hot.append(k.box("sinkglow", -0.45, P + 8.6, 9.06 + 0.06 * i, 0.45, high - 1.0, 11.54 + 0.06 * i, rot=turn, pivot=[0, P, 9]))
+        k.bone(name, "body", pivot=(s * 5, P + 4, 10), cubes=fins)
+        k.bone("glow_" + name, name, pivot=(s * 5, P + 4, 10), cubes=hot)
+    k.bone("sensor", "body", pivot=(0, P + 11.6, 0), cubes=[k.box("scope", -2.0, P + 10.6, -2.6, 2.0, P + 14.0, 5.0)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 12.4, -2.6), cubes=[k.box("lens", -1.2, P + 11.5, -2.74, 1.2, P + 13.2, -2.6)])
+    k.bone("muzzle_0", "body", pivot=(0, P, orb))
+    k.write("supernova_cannon_turret", path, bounds=(8, 6), offset=(0, 1.5, 0))
 
 
 # --- early game (PLAN "Turret early game", Tampilan): rustic, wood / stone / iron / rope / leather, no glow, no sensor ---
@@ -1826,7 +1997,9 @@ repulsor(f"{out}/repulsor_turret.geo.json")
 repulsor_dome(f"{out}/repulsor_dome_turret.geo.json")
 ion_rifle(f"{out}/ion_rifle_turret.geo.json")
 plasma_repeater(f"{out}/plasma_repeater_turret.geo.json")
+hyperion_array(f"{out}/hyperion_array_turret.geo.json")
 plasma_cannon(f"{out}/plasma_cannon_turret.geo.json")
+supernova_cannon(f"{out}/supernova_cannon_turret.geo.json")
 cobblestone_turret(f"{out}/cobblestone_turret.geo.json")
 snowball_repeater(f"{out}/snowball_repeater.geo.json")
 potato_shotgun(f"{out}/potato_shotgun.geo.json")

@@ -102,9 +102,17 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     public static final WeaponFx PLASMA_REPEATER = new WeaponFx(VfxPresets.PLASMA_MUZZLE, VfxPresets.PLASMA_HIT, VfxPresets.PLASMA_HIT,
             0.28f, 1f, 18f, false, false, BastionSounds.PLASMA_REPEATER_FIRE, BastionSounds.PLASMA_REPEATER_FIRE);
 
-    /** A big slow ball that bursts into a ring of small ones (PlasmaEffects); a heavy kick. */
+    /** The Repeater's balls from six spinning barrels, ten a second (0.6.3). */
+    public static final WeaponFx HYPERION_ARRAY = new WeaponFx(VfxPresets.PLASMA_MUZZLE, VfxPresets.PLASMA_HIT, VfxPresets.PLASMA_HIT,
+            0.32f, 1f, 9f, false, false, BastionSounds.HYPERION_FIRE, BastionSounds.HYPERION_FIRE);
+
+    /** A big slow ball that implodes where it lands (PlasmaEffects, ImplosionEffects); a heavy kick. */
     public static final WeaponFx PLASMA_CANNON = new WeaponFx(VfxPresets.PLASMA_CANNON_MUZZLE, VfxPresets.PLASMA_BURST, VfxPresets.PLASMA_BURST,
             0.6f, 1f, 110f, false, false, BastionSounds.PLASMA_CANNON_FIRE, BastionSounds.PLASMA_CANNON_FIRE);
+
+    /** The captive sun itself leaves the jaw (0.6.3); the clip kicks the whole gun, the spring adds little. */
+    public static final WeaponFx SUPERNOVA_CANNON = new WeaponFx(VfxPresets.SUPERNOVA_MUZZLE, VfxPresets.PLASMA_BURST, VfxPresets.PLASMA_BURST,
+            1f, 1f, 60f, false, false, BastionSounds.SUPERNOVA_FIRE, BastionSounds.SUPERNOVA_FIRE);
 
     /** No tracer and no recoil: a still silo cold-launches a missile that flies as an entity (JavelinEffects). */
     public static final WeaponFx JAVELIN = new WeaponFx(VfxPresets.JAVELIN_LAUNCH, v -> {}, v -> {},
@@ -136,8 +144,8 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
             Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),
-            Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER),
-            Map.entry(Bastion.id("plasma_cannon"), PLASMA_CANNON), Map.entry(Bastion.id("cobblestone"), COBBLESTONE),
+            Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER), Map.entry(Bastion.id("hyperion_array"), HYPERION_ARRAY),
+            Map.entry(Bastion.id("plasma_cannon"), PLASMA_CANNON), Map.entry(Bastion.id("supernova_cannon"), SUPERNOVA_CANNON), Map.entry(Bastion.id("cobblestone"), COBBLESTONE),
             Map.entry(Bastion.id("snowball"), SNOWBALL), Map.entry(Bastion.id("potato"), POTATO),
             Map.entry(Bastion.id("arrow_launcher"), ARROW_LAUNCHER), Map.entry(Bastion.id("javelin"), JAVELIN),
             Map.entry(Bastion.id("brood_cannon"), BROOD_CANNON), Map.entry(Bastion.id("hive_carrier"), HIVE_CARRIER));

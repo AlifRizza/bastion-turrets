@@ -215,10 +215,19 @@ MODEL_MATERIALS = {
                          "coils": "steel", "glow_coils": "emitter", "glow_tip": "emitter"},
     "plasma_repeater_turret": {"yaw_pivot": "armor", "axle": "steel", "body": "armor", "body_frame": "frame", "chamber": "hex",
                                "glow_chamber": "emitter", "glow_strips": "emitter", "barrel_0": "steel", "bore": "bore",
-                               "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter"},
+                               "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter",
+                               "mk2_shroud": "frame", "mk2_armor": "armor", "mk2_tank": "hex", "mk2_stripe": "hazard"},
+    "hyperion_array_turret": {"yaw_pivot": "armor", "glow_arms": "emitter", "axle": "steel", "glow_core": "emitter", "cage": "hex", "rear": "frame", "rear_bore": "bore",
+                              "glow_rear": "emitter", "vent_l": "frame", "vent_r": "frame", "glow_vent_l": "emitter", "glow_vent_r": "emitter", "collar": "armor",
+                              "barrel_cluster": "steel", "rings": "armor", "bores": "bore", "glow_spine": "emitter", "glow_barrels": "emitter", "sensor": "steel", "glow_lens": "emitter"},
     "plasma_cannon_turret": {"yaw_pivot": "armor", "hull_plates": "hex", "rivets": "steel", "dome": "steel", "glow_strips": "emitter",
                              "vent_l": "vent", "vent_r": "vent", "sensor": "steel", "glow_lens": "emitter", "body": "armor",
-                             "barrel_0": "steel", "coils": "frame", "glow_coils": "emitter", "bore": "bore"},
+                             "barrel_0": "steel", "coils": "frame", "glow_coils": "emitter", "bore": "bore",
+                             "mk2_claws": "armor", "mk2_coils": "copper", "mk2_tanks": "hex", "glow_mk2_tanks": "emitter", "mk2_stripe": "hazard"},
+    "supernova_cannon_turret": {"yaw_pivot": "armor", "plates": "hex", "glow_strips": "emitter", "glow_deck": "emitter", "axle": "steel", "body": "armor", "drum_ribs": "frame",
+                                "glow_drum": "emitter", "throat": "bore", "glow_throat": "emitter", "rear_bore": "bore", "glow_rear": "emitter", "prongs": "steel", "claws": "armor",
+                                "prong_armor": "hex", "glow_prongs": "emitter", **{f"gyro_{i}": "frame" for i in range(3)}, **{f"glow_gyro_{i}": "emitter" for i in range(3)},
+                                "glow_orb": "emitter", "vent_l": "frame", "vent_r": "frame", "glow_vent_l": "emitter", "glow_vent_r": "emitter", "sensor": "steel", "glow_lens": "emitter"},
     "thunderhead_turret": {"deck": "hex", "glow_deck": "emitter", "obelisk": "armor", "coils": "copper", "glow_seams": "emitter",
                            "pylons": "steel", "glow_pylons": "emitter", "halo_0": "frame", "halo_1": "frame", "halo_2": "frame",
                            "glow_halo_0": "emitter", "glow_halo_1": "emitter", "glow_halo_2": "emitter", "crown": "steel", "glow_crown": "emitter"},
@@ -1771,6 +1780,70 @@ def plasma_sheets():
     return body, core
 
 
+# --- Superheated (client SuperheatEffects): plasma shining out of cracks, laid over whatever mob is hot ------------------
+
+SUPERHEAT = 128  # px a block, where a mob has 16
+
+
+def tiled_noise(n, cells, seed):
+    """Smooth noise that tiles, mean 0, deviation 1."""
+    k = np.sqrt(sum(np.square(f) for f in np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n, indexing="ij")))
+    f = np.fft.ifft2(np.fft.fft2(np.random.default_rng(seed).normal(size=(n, n))) * np.exp(-((k - cells) / (cells * 0.45)) ** 2)).real
+    return f / f.std()
+
+
+def superheat(level):
+    """Cracks for level 0 (a stack or two: a few hairlines) to 3 (all of them, wide open), 4 = molten: the crust is gone, white-hot,
+    green where it cools. RGB is the light, alpha how far the crust has charred over the mob underneath (premultiplied; never
+    under a tenth, which the shader throws away). One tile is one block."""
+    n = SUPERHEAT
+    v, u = (np.mgrid[0:n, 0:n] + 0.5) / n
+    u = u + 0.020 * tiled_noise(n, 5, 731) + 0.0045 * tiled_noise(n, 17, 732)
+    v = v + 0.020 * tiled_noise(n, 5, 733) + 0.0045 * tiled_noise(n, 17, 734)
+    grid, rng, seeds = 4, np.random.default_rng(735), []
+    for i in range(grid):
+        for j in range(grid):
+            seeds.append(((i + 0.2 + 0.6 * rng.random()) / grid, (j + 0.2 + 0.6 * rng.random()) / grid))
+    d = np.sort(np.stack([np.hypot((u - a + 0.5) % 1 - 0.5, (v - b + 0.5) % 1 - 0.5) for a, b in seeds]), axis=0)
+    gap = d[1] - d[0]                                              # 0 on the border between two plates
+    calm = np.clip(0.5 + 0.32 * tiled_noise(n, 3, 736), 0, 1)      # where the cracks open first
+    if level == 4:
+        scum = np.clip(0.5 + 0.30 * tiled_noise(n, 6, 737) + 0.16 * tiled_noise(n, 15, 738), 0, 1)
+        heat, char = np.clip(1.02 + 0.40 * scum + 0.25 * np.exp(-(gap / 0.06) ** 2), 0, 1.6), np.full((n, n), 0.95)
+    else:
+        share, wide, base, crust = ((0.46, 0.0085, 0.02, 0.20), (0.70, 0.0105, 0.05, 0.38), (0.92, 0.0135, 0.09, 0.56), (1.2, 0.018, 0.15, 0.70))[level]
+        open_ = np.clip((share - calm) / 0.20, 0, 1)
+        heat = open_ * (1.5 * np.exp(-(gap / wide) ** 2) + 0.36 * np.exp(-gap / (wide * 3.4))) + base * (0.45 + 1.1 * calm)
+        char = np.clip(crust * (0.75 + 0.5 * calm), 0.12, 0.85)
+    ramp = np.array([[0, 0, 0, 0], [0.30, 0.02, 0.30, 0.10], [0.70, 0.16, 0.95, 0.36], [1.05, 0.62, 1.0, 0.70], [1.4, 1, 1, 0.96]])
+    rgb = np.stack([np.interp(heat, ramp[:, 0], ramp[:, c]) for c in (1, 2, 3)], -1)
+    return np.dstack([rgb, char])
+
+
+# --- Plasma Cannon implosions and the Supernova's burning ground (client ImplosionEffects) --------------------------------
+
+def vortex():
+    """What an implosion drags in, seen from above: threads of light wound into the middle, soft everywhere."""
+    x, y = grid(512)
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    wind = 2.7 * np.log(r + 0.06)
+    warp = 0.55 * tiled_noise(512, 5, 760) + 0.22 * tiled_noise(512, 13, 761)
+    arms = sum(w * np.clip(np.cos(n * (a + wind) + s + k * warp), 0, 1) ** p for n, w, p, s, k in ((3, 0.55, 5, 0.0, 0.9), (7, 0.42, 9, 1.7, 1.3), (15, 0.30, 12, 4.1, 1.6)))
+    haze = 0.16 * np.clip(0.5 + 0.4 * tiled_noise(512, 7, 762), 0, 1)
+    band = np.clip((1 - r) / 0.42, 0, 1) ** 1.4 * np.clip((r - 0.05) / 0.16, 0, 1)
+    return white(np.clip(arms + haze, 0, 1) * band * (0.55 + 0.75 * np.exp(-(r / 0.42) ** 2)))
+
+
+def plasma_web():
+    """Threads of plasma crawling over the ground; tiles both ways."""
+    n = 256
+    a, b, c = tiled_noise(n, 3.2, 770), tiled_noise(n, 6.5, 771), tiled_noise(n, 13, 772)
+    f, g = a + 0.35 * b + 0.12 * c, np.roll(b, 91, 0) + 0.3 * c
+    threads = np.exp(-(f / 0.16) ** 2) + 0.55 * np.exp(-(g / 0.12) ** 2)
+    glow = 0.40 * np.exp(-(f / 0.6) ** 2) + 0.12
+    return white(np.clip(threads * (0.75 + 0.25 * np.clip(b, -1, 1)) + glow, 0, 1))
+
+
 def blast_glow():
     """Round glow with no edge at all: the flash and, stretched, the jets."""
     x, y = grid(128)
@@ -1863,7 +1936,8 @@ VFX_SPRITES = {
     "vfx/pebble.png": pebble, "vfx/snow_clump.png": snow_clump, "vfx/potato_chunk.png": potato_chunk,
     "vfx/blast_smoke.png": lambda: blast_sheets()[0], "vfx/blast_fire.png": lambda: blast_sheets()[1],
     "vfx/plasma_body.png": lambda: plasma_sheets()[0], "vfx/plasma_core.png": lambda: plasma_sheets()[1],
-    "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
+    **{f"vfx/superheat_{i}.png": (lambda i=i: superheat(i)) for i in range(5)},
+    "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
     "vfx/arc.png": arc, "vfx/smoke_trail.png": smoke_strip, "vfx/flame_jet.png": flame_strip, "vfx/fire_sheet.png": fire_sheet, "vfx/beam.png": beam_strip, "vfx/orb.png": orb, "vfx/flare.png": flare,
 }
 
@@ -1949,7 +2023,7 @@ TEXTURES = {
     "entity/turret_mortar_shell.png": lambda: paint_model("entity/turret_mortar_shell")[0],
     "entity/turret_mortar_shell_e.png": lambda: paint_model("entity/turret_mortar_shell")[1],
     **{f"item/{name}{suffix}.png": (lambda name=name, i=i: paint_model(name)[i])
-       for name in ("ion_rifle_turret", "plasma_repeater_turret", "plasma_cannon_turret") for i, suffix in ((0, ""), (1, "_e"))},
+       for name in ("ion_rifle_turret", "plasma_repeater_turret", "hyperion_array_turret", "plasma_cannon_turret", "supernova_cannon_turret") for i, suffix in ((0, ""), (1, "_e"))},
     "item/hive_carrier_turret.png": lambda: paint_model("hive_carrier_turret")[0],
     "item/hive_carrier_turret_e.png": lambda: paint_model("hive_carrier_turret")[1],
     "item/brood_cannon_turret.png": lambda: paint_model("brood_cannon_turret")[0],

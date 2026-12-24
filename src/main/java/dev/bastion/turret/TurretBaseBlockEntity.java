@@ -898,16 +898,17 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     private boolean hasAmmo(StatSheet stats) {
-        return ammoCredit + 1e-4f >= stats.ammoPerShot() || inventory.findAmmoSlot() >= 0;
+        float missing = stats.ammoPerShot() - ammoCredit - 1e-4f;
+        return missing <= 0 || inventory.ammoFor((int) Math.ceil(missing));
     }
 
     /**
-     * Ammo is paid per item but spent per shot, so 0.5 per shot means one item every two shots.
+     * Ammo is paid per item but spent per shot, so 0.5 per shot means one item every two shots, 4 means four at once.
      * Ammo Recycler (PLAN 4.6) makes some shots free.
      */
     private void consumeAmmo(StatSheet stats, ServerLevel level) {
         if (stats.ammoSaveChance() > 0 && level.random.nextFloat() < stats.ammoSaveChance()) return;
-        if (ammoCredit + 1e-4f < stats.ammoPerShot()) {
+        while (ammoCredit + 1e-4f < stats.ammoPerShot()) {
             int slot = inventory.findAmmoSlot();
             if (slot < 0) return;
             lastAmmo = inventory.getStackInSlot(slot).copyWithCount(1);

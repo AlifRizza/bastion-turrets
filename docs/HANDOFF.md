@@ -7,8 +7,31 @@ Store/upload material: `docs/release/` (DESCRIPTION.md, DESCRIPTION.curseforge.h
 
 ## 0. Where we stopped
 
-**NEXT: plasma overhaul, Repeater path** (spec and plan `2026-12-23-plasma-repeater-overhaul*` in `docs/superpowers/`, approved by the user,
-"native"; Hyperion blockout approved 2026-12-24 00:01). The Plasma Cannon path gets its own spec after it.
+**NOW (2026-12-24): 0.6.3 plasma overhaul, part 1: the Plasma Repeater's path** (spec and plan `2026-12-23-plasma-repeater-overhaul*` in
+`docs/superpowers/`, user "setuju" 23:48, "native" 23:55, Hyperion blockout approved 2026-12-24 00:01), committed 2026-12-24 (not pushed, not uploaded), `mod_version`
+0.6.3. Ledger `.superpowers/sdd/2026-12-23-plasma-repeater-overhaul/progress.md`. `turret/Superheat` (server map like `TurretStun`: stacks,
+armour and speed modifiers, `LivingHurtEvent` bonus, molten state; shared numbers in `BastionConfig` superheat*), `Hitscan.aside` (plasma hits
+put vanilla's hurt cooldown back, `LivingEntityAccessor`), `PlasmaRepeaterWeapon.heat`; `HyperionArrayWeapon` adds `weapon/Meltdown` (queue per
+dimension, 8 bursts a tick, chain = 3 stacks to the 2 nearest; no endless chain because molten mobs take no stacks). PROTOCOL 18 (`SuperheatSync`;
+`MeltdownBurst`, a TurretEvents kind). Client `SuperheatEffects`: every hot mob is drawn a second time through its own renderer into a
+`VertexConsumer` that keeps the faces and lays cracks on them (`BastionRenderTypes.modelHeat`, equal depth, premultiplied; sheets
+`gen_textures.py superheat`), so any mod's mobs work; a renderer that throws is left out (`REFUSED`). Dev scene `-Pshowcase=superheat`.
+Final review Opus 5.6 xhigh 2026-12-24 01:20: 3 important, 11 minor, all fixed 01:47, 685/685.
+
+**Part 2: the Plasma Cannon's path** (user 2026-12-24 01:49 "lanjut plasma cannon lgsg, saya mau tinggal tidur": built without asking; spec and
+plan `2026-12-24-plasma-cannon-overhaul*`, ledger `.superpowers/sdd/2026-12-24-plasma-cannon-overhaul/progress.md` with my rulings), in the same
+commit. `weapon/Implosion`: where a Cannon's ball ends a well opens for `pull_ticks`; each tick it sets the speed of every valid target in
+`pull_radius` so all arrive as it ends, in a disc by room per mob (vanilla cramming hurts over 24 in one spot, and hundreds shoving stall the
+server; cramming damage is cancelled for 3 s), then collisions (`slam_damage`), blast, `turret/Searing` (turret_sear bypasses armor; own map,
+`SearSync`). A holding well (Supernova) lifts and swings them, Endermen cannot teleport. Mobs without AI do not move (vanilla). `SupernovaCannonWeapon`:
+densest crowd (`ClusterBatteryWeapon.densest`), the ball flies through whom it meets and ends at the aimed distance (`Bullets.fire` with a range),
+fragments = bullets that meet no one + `StaticFields.Kind.PLASMA`. `ammo_per_shot` over 1 works now (it took one item at most). Impact kinds IMPLOSION,
+PLASMA_BLAST, SUPERNOVA, PLASMA_POOL. Client `ImplosionEffects` (vortex and web textures from `gen_textures.py`), `SearEffects`; `gyro_0..2` bones turn in
+`WeaponModel`. Dev scene `-Pshowcase=cannon`. Final review Opus 5.6 xhigh
+2026-12-24 02:49: 2 important, 9 minor, all fixed, 701/701. The Supernova's look, name and numbers were mine; the user played all five plasma turrets (11:45–11:52) and said "commit" at 12:02.
+
+**Next: 0.6.4, the Repulsor's path** (spec `docs/superpowers/specs/2026-12-24-repulsor-upgrades-design.md`, user "setuju" 12:02): Repulsor Mk2 is new, the Repulsor
+Dome becomes its Mk3, both send enemy projectiles back. Makeshift turrets never get upgrades, Fortress ones probably not (Mk2 at most).
 
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,
@@ -1564,7 +1587,7 @@ player per level tick.
   TurretTeslaFlameTests 7 (flamethrower sweeps to next target), TurretLaserTests 4, TurretWorkstationTests 7, dev
   CreatePlacementTests 1, dev PipezEnergyTests 1. Negative controls were checked for the bullet pass-through and sweep tests.
 - **Scenes** (`-Pshowcase=<name> -PshowcaseWorld=showcase_fx`): default, `weapons`, `missiles`, `automation`,
-  `elemental`, `laser`, `workshop`, `stress`, `blasts` (scratch copy), `icon`, `railgun`, `mortar`, `feedhub`, `repulsor`, `health`, `placement`, `modules`. Shots in
+  `elemental`, `laser`, `workshop`, `stress`, `blasts`, `superheat` and `cannon` (scratch copies), `icon`, `railgun`, `mortar`, `feedhub`, `repulsor`, `health`, `placement`, `modules`. Shots in
   `run/screenshots/showcase_*.png`. Store shots: add `-PnoDevMods` (no ToroHealth numbers).
 - **Load test**: `-Pshowcase=stress -PstressCount=200 [-Pjfr=<file>]` over the spawn chunks; `[stress]` MSPT/FPS lines.
   `-PstressMobs=400 -PstressWeapon=machine_gun_turret` (a comma list mixes weapons, large ones too; the last phase wipes the blasts to show their cost) (10-10): 400 zombies packed as /bastiondev spawns them, measured
@@ -1591,7 +1614,9 @@ player per level tick.
   model glow is white and holograms green (known limit in DESCRIPTION.md).
 - Dev commands: `/bastiondev zombie|skeleton|ravager [hp <= 5000] [count <= 200]` (+ `busser [hp] [count] [variant]` when Spore is
   loaded, variant via Busser#setVariant(int): default 0, kidnapper 1, kamikaze 2, noxious 3 = stingers, transporter 4; `owndamage true|false`) (DevCommands raises the max_health
-  cap by reflection, dev only; dev test `devCommandSpawnsTankyMobs`), `/bastiondev automation [report]`, `/bastion vfx <preset>`.
+  cap by reflection, dev only; dev test `devCommandSpawnsTankyMobs`), `/bastiondev automation [report]`, `/bastion vfx <preset>`,
+  `/bastiondev turret <name> [tier] [unlimitedHealth]` (2026-12-24: one turret by its display name as one word; `turrets` gives
+  all and drops what does not fit, as creative `Inventory.add` deletes items when full).
 
 ## 8. Backlog / known gaps
 

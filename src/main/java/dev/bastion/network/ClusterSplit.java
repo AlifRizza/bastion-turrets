@@ -13,15 +13,18 @@ import java.util.function.Supplier;
 /**
  * S->C a Cluster Battery's parent rocket split at {@code at} into bomblets: each one's speed (blocks per tick), bullet id and
  * the point it falls towards. Clients draw them falling; the BulletImpact for its id stops one. Travels in TurretEvents.
+ * A Supernova Cannon's fragments travel the same way.
  *
- * @param rocket the parent rocket (entity id), whose smoke trail ends here
+ * @param rocket the parent rocket (entity id), whose smoke trail ends here; -1 for the Supernova's
+ * @param color  the fragments' plasma colour (RGB); -1 for bomblets
  */
-public record ClusterSplit(int rocket, Vec3 at, float[] speeds, int[] bullets, Vec3[] ends) {
+public record ClusterSplit(int rocket, Vec3 at, float[] speeds, int[] bullets, Vec3[] ends, int color) {
     /** Most bomblets in a packet (the config allows 32 a rocket). */
     private static final int MAX = 256;
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeVarInt(rocket);
+        buf.writeInt(rocket);
+        buf.writeInt(color);
         buf.writeDouble(at.x).writeDouble(at.y).writeDouble(at.z);
         int count = Math.min(bullets.length, MAX); // no more than decode reads: the rest of the tick's messages follow
         buf.writeVarInt(count);
@@ -34,7 +37,7 @@ public record ClusterSplit(int rocket, Vec3 at, float[] speeds, int[] bullets, V
     }
 
     public static ClusterSplit decode(FriendlyByteBuf buf) {
-        int rocket = buf.readVarInt();
+        int rocket = buf.readInt(), color = buf.readInt();
         Vec3 at = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
         int count = Mth.clamp(buf.readVarInt(), 0, MAX);
         float[] speeds = new float[count];
@@ -45,7 +48,7 @@ public record ClusterSplit(int rocket, Vec3 at, float[] speeds, int[] bullets, V
             bullets[i] = buf.readVarInt();
             ends[i] = at.add(buf.readFloat(), buf.readFloat(), buf.readFloat());
         }
-        return new ClusterSplit(rocket, at, speeds, bullets, ends);
+        return new ClusterSplit(rocket, at, speeds, bullets, ends, color);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

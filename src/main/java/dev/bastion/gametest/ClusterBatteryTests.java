@@ -220,7 +220,7 @@ public class ClusterBatteryTests {
     @GameTest(template = ARENA, batch = "clusterSplitSurvivesTheWire")
     public static void clusterSplitSurvivesTheWire(GameTestHelper helper) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        new ClusterSplit(42, new Vec3(100, 80, -30), new float[]{1.25f, 1.5f}, new int[]{7, 900}, new Vec3[]{new Vec3(103, 68, -28), new Vec3(98, 68, -35)}).encode(buf);
+        new ClusterSplit(42, new Vec3(100, 80, -30), new float[]{1.25f, 1.5f}, new int[]{7, 900}, new Vec3[]{new Vec3(103, 68, -28), new Vec3(98, 68, -35)}, 0x3DFF6E).encode(buf);
         ClusterSplit back = ClusterSplit.decode(buf);
         helper.assertTrue(back.rocket() == 42 && back.at().equals(new Vec3(100, 80, -30)) && Arrays.equals(back.speeds(), new float[]{1.25f, 1.5f})
                 && Arrays.equals(back.bullets(), new int[]{7, 900}) && back.ends()[1].distanceTo(new Vec3(98, 68, -35)) < 1e-3, "decoded " + back);

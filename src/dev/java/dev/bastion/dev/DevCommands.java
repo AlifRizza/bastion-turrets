@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -39,7 +40,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -60,6 +60,8 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Dev-only test helpers (src/dev; in the release jar never, in the -PwithDevCommands test jar yes). {@code /bastiondev zombie|skeleton|ravager [health] [count]} spawns
@@ -69,6 +71,8 @@ import java.util.Locale;
  * Create belt/arm/funnel test rig next to you, {@code /bastiondev automation report} shows what reached each turret.
  * {@code /bastiondev turrets [t1|t2|t3] [unlimitedHealth]} gives every weapon on its base with Creative Ammo, ready to place (T3
  * by default); with {@code true} the turrets take no damage (user 2026-10-27).
+ * {@code /bastiondev turret <name> [t1|t2|t3] [unlimitedHealth]} gives just that one, by its name in the game
+ * ({@code supernova_cannon}): there are more turrets than inventory slots (user 2026-12-24).
  * {@code /bastiondev ai true|false}: the test mobs walk and attack (the default) or stand still with no AI, and
  * {@code /bastiondev knockbackimmune true|false}: they take no knockback; both apply to the mobs already out and every new one
  * (user 2026-10-20). Repulsors still shove mobs on the server config's heavy list by its heavy push.
@@ -143,13 +147,11 @@ public final class DevCommands {
                                     + ": " + mobs + " now, and every new one"), true);
                             return mobs;
                         })))
-                .then(Commands.literal("turrets") // every weapon, ready to place: no assembling for tests (user 10-10)
-                        .executes(c -> giveTurrets(c.getSource(), TurretTier.T3, false))
-                        .then(Commands.argument("tier", StringArgumentType.word())
-                                .suggests((c, builder) -> SharedSuggestionProvider.suggest(List.of("t1", "t2", "t3"), builder))
-                                .executes(c -> giveTurrets(c.getSource(), tier(c), false))
-                                .then(Commands.argument("unlimitedHealth", BoolArgumentType.bool())
-                                        .executes(c -> giveTurrets(c.getSource(), tier(c), BoolArgumentType.getBool(c, "unlimitedHealth"))))))
+                .then(armed(Commands.literal("turrets"), c -> null)) // every weapon, ready to place: no assembling for tests (user 10-10)
+                .then(Commands.literal("turret") // one of them, picked by name (user 12-24)
+                        .then(armed(Commands.argument("turret", StringArgumentType.word())
+                                .suggests((c, builder) -> SharedSuggestionProvider.suggest(modules().map(DevCommands::commandName), builder)),
+                                c -> StringArgumentType.getString(c, "turret"))))
                 .then(Commands.literal("spawn") // any mob by its id, vanilla or modded, as /summon lists them (user 10-27)
                         .then(Commands.argument("mob", ResourceArgument.resource(event.getBuildContext(), Registries.ENTITY_TYPE))
                                 .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
@@ -164,17 +166,38 @@ public final class DevCommands {
                 .then(mob("ravager", EntityType.RAVAGER, null)));
     }
 
+    /** {@code [t1|t2|t3] [unlimitedHealth]} after {@code node}; {@code name} reads the turret asked for, null for all of them. */
+    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T armed(T node, Function<CommandContext<CommandSourceStack>, String> name) {
+        return node.executes(c -> giveTurrets(c.getSource(), name.apply(c), TurretTier.T3, false))
+                .then(Commands.argument("tier", StringArgumentType.word())
+                        .suggests((c, builder) -> SharedSuggestionProvider.suggest(List.of("t1", "t2", "t3"), builder))
+                        .executes(c -> giveTurrets(c.getSource(), name.apply(c), tier(c), false))
+                        .then(Commands.argument("unlimitedHealth", BoolArgumentType.bool())
+                                .executes(c -> giveTurrets(c.getSource(), name.apply(c), tier(c), BoolArgumentType.getBool(c, "unlimitedHealth")))));
+    }
+
+    private static Stream<WeaponModuleItem> modules() {
+        return BastionItems.REGISTER.getEntries().stream().map(RegistryObject::get)
+                .filter(WeaponModuleItem.class::isInstance).map(WeaponModuleItem.class::cast);
+    }
+
+    /** The name the player sees, as one word: "Salvo Pod Mk2" is salvo_pod_mk2 (its id still says rocket_launcher). */
+    private static String commandName(WeaponModuleItem module) {
+        return module.getDescription().getString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
+    }
+
     /**
-     * One base per weapon module (a Large Turret Base for the big ones, a Fortress for the huge ones, a tierless Makeshift
+     * One base per weapon module, or only the one called {@code name} (a Large Turret Base for the big ones, a Fortress for the huge ones, a tierless Makeshift
      * Turret Base for the early ones)
      * at {@code tier}, holding the weapon and Creative Ammo (which also pays energy weapons' shots), into the player's
      * inventory: placed, it fires; {@code unlimited}, it takes no damage.
      */
-    private static int giveTurrets(CommandSourceStack source, TurretTier tier, boolean unlimited) throws CommandSyntaxException {
+    private static int giveTurrets(CommandSourceStack source, @Nullable String name, TurretTier tier, boolean unlimited) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        int given = 0;
-        for (RegistryObject<Item> entry : BastionItems.REGISTER.getEntries()) {
-            if (!(entry.get() instanceof WeaponModuleItem module)) continue;
+        List<WeaponModuleItem> picked = modules().filter(module -> name == null || commandName(module).equals(name)).toList();
+        if (picked.isEmpty()) throw new SimpleCommandExceptionType(Component.literal("No turret is called " + name + ": press Tab for the names")).create();
+        int dropped = 0;
+        for (WeaponModuleItem module : picked) {
             boolean early = module.kind() == BaseKind.MAKESHIFT;
             ItemStack base = switch (module.kind()) {
                 case MAKESHIFT -> new ItemStack(BastionItems.MAKESHIFT_TURRET_BASE.get());
@@ -189,13 +212,19 @@ public final class DevCommands {
             if (unlimited) base.getOrCreateTagElement("BlockEntityTag").putBoolean("Invulnerable", true);
             base.setHoverName(Component.empty().append(module.getDescription()).append(early ? "" : " " + tier.name())
                     .append(unlimited ? " (unlimited HP)" : ""));
-            if (!player.getInventory().add(base)) player.drop(base, false);
-            given++;
+            // Checked first: in creative, add() to a full inventory says yes and deletes the item.
+            if (player.getInventory().getFreeSlot() < 0) {
+                player.drop(base, false);
+                dropped++;
+            } else {
+                player.getInventory().add(base);
+            }
         }
-        int count = given;
-        source.sendSuccess(() -> Component.literal("Gave " + count + " armed " + tier.name() + " turrets (Creative Ammo inside"
-                + (unlimited ? ", unlimited HP" : "") + ")"), true);
-        return count;
+        String what = name == null ? picked.size() + " armed " + tier.name() + " turrets"
+                : picked.get(0).getDescription().getString() + (picked.get(0).kind() == BaseKind.MAKESHIFT ? "" : " " + tier.name());
+        String floor = dropped == 0 ? "" : ", " + dropped + " at your feet: the inventory is full";
+        source.sendSuccess(() -> Component.literal("Gave " + what + " (Creative Ammo inside" + (unlimited ? ", unlimited HP" : "") + ")" + floor), true);
+        return picked.size();
     }
 
     private static TurretTier tier(CommandContext<CommandSourceStack> c) {

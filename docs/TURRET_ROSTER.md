@@ -1,4 +1,4 @@
-# Daftar turret (2026-12-22, 0.6.2)
+# Daftar turret (2026-12-24, 0.6.3)
 
 Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata singkat + Mk, Mk3 = [codename] [tipe], tanpa kata "Turret"; sama di en_us dan id_id. ID item tidak berubah; di 0.6.x tooltip menulis "Formerly: <nama lama>".
 
@@ -19,11 +19,11 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 13 | Beam Lance Mk1 | Laser Rifle Turret | `laser_rifle_turret` | 1x1 | charge 2,5 dtk, satu sinar 28 dmg, 40 blok | tembus semua target di satu garis, berhenti di blok |
 | 14 | Repulsor | – | `repulsor_turret` | 1x1 | gelombang dorong kerucut ±35°, 5 blok, tanpa damage, pakai FE | knockback 4 blok + terangkat |
 | 15 | Ion Projector | Ion Rifle Turret | `ion_rifle_turret` | 1x1 | bolt ion 8 dmg tiap 0,8 dtk, 32 blok, pakai FE | medan ion: target lain dalam 3 blok kena 5 dmg (tembus tembok) |
-| 16 | Plasma Repeater | Plasma Repeater Turret | `plasma_repeater_turret` | 1x1 | bola plasma beruntun 5 dmg, 4 per dtk, 24 blok | splash 3 dmg radius 1,2; panas |
+| 16 | Plasma Repeater Mk1 | Plasma Repeater Turret | `plasma_repeater_turret` | 1x1 | bola plasma beruntun 5 dmg, 4 per dtk, 24 blok | splash 3 dmg radius 1,2; panas; Superheated maks 5 stack: tiap stack armor −8% dan semua damage ke target +5%, hilang 5 dtk setelah hit terakhir |
 | 17 | Hellfire Mortar | Mortar Turret | `mortar_turret` | Large 2x2 | peluru melengkung tinggi 20 dmg radius 1,5, tiap 3 dtk, 40 blok, hanya target darat, tanpa lead | petak api 3x3 selama 5 dtk yang membakar siapa pun di dalamnya (3 dmg/dtk, 3 dtk) |
 | 18 | Railgun | Railgun Turret | `railgun_turret` | Large 2x2 | charge 3 dtk, slug 60 dmg, 80 blok, pakai Rail Slug + FE, selalu memilih target terbesar | abaikan armor, ×2 ke boss, gelombang kejut melempar target dalam 4 blok |
 | 19 | Tesla Coil Mk1 | Tesla Coil Turret | `tesla_turret` | Large 2x2 | charge 0,6 dtk, 5 petir 10 dmg ke target acak dalam 16 blok (maks 2 per target), tidak berputar, pakai FE | – |
-| 20 | Plasma Cannon | Plasma Cannon Turret | `plasma_cannon_turret` | Large 2x2 | charge 1 dtk, bola plasma besar yang lambat, 18 dmg | ledakan 14 dmg radius 4 (separuh di tepi), tanpa knockback, tanpa merusak blok |
+| 20 | Plasma Cannon Mk1 | Plasma Cannon Turret | `plasma_cannon_turret` | Large 2x2 | charge 1 dtk, bola plasma lambat 18 dmg, tiap 2,5 dtk, 40 blok (min 4) | di titik kena medannya runtuh: semua target sah dalam 4 blok disedot jadi satu selama 0,4 dtk, lalu ledakan 14 dmg radius 4 (7 di tepi); Ionized Searing: 3 dmg/dtk menembus armor 3 dtk, gerak −30%; boss tidak ditarik |
 | 21 | Hydra Missile Pod | Missile Launcher Turret | `missile_launcher_turret` | Large 2x2 | 12 rudal pelacak dari 2 pod, 7 dmg + splash 6 radius 2,2, 48 blok; mode tunggal atau salvo 12 yang dibagi ke semua target | homing; knockback |
 | 22 | Repulsor Dome | – | `repulsor_dome_turret` | Large 2x2 | kubah dorong ke segala arah, 9 blok, tanpa damage, pakai FE, maks 64 target | knockback 6 blok di tepi, makin dekat makin kuat; tembus tembok |
 | 23 | Vulcan Autocannon *(Mk3 Gatling)* | Autocannon Turret | `autocannon_turret` | Large 2x2 | 3 laras putar berat, 8 dmg, 8,5 per dtk, 32 blok | Slowness II; panas |
@@ -44,17 +44,21 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 38 | Thunderhead Obelisk *(Mk3 Tesla Coil)* | – | `thunderhead_turret` | Fortress 3x3 | charge 2 dtk, sinyal ion ke langit, lalu 5 petir dari langit berjeda 0,2 dtk ke target darat acak di bawah langit terbuka dalam 32 blok (bisa menumpuk), 24 dmg + ledakan radius 3 (12 di tepi), tiap 6 dtk, 15.000 FE; tidak berputar | stun 0,3 dtk; musuh terbang di jalur petir menerima sambarannya (tanpa field); sambaran di tanah meninggalkan Static Field 5 dtk radius 5: 2 dmg + stun 0,3 dtk tiap 0,5 dtk, hanya target sah; field yang bertumpuk menumpuk damage penuh |
 | 39 | Salvo Pod Mk2 | – | `rocket_launcher_turret_mk2` | 1x1 | seperti Salvo Pod Mk1, 12 dmg langsung + ledakan 16 dmg radius 4,5; tunggal tiap 1,8 dtk, salvo 4 roket tiap 5,4 dtk (Mk1 7,2) | shrapnel: tiap ledakan meninggalkan serpihan di tanah 1,5 dtk seluas ledakannya, 2 dmg tiap 0,5 dtk ke target sah; yang bertumpuk dijumlahkan |
 | 40 | Devastator Cluster Battery *(Mk3 Salvo Pod)* | – | `cluster_battery_turret` | Large 2x2 | 4 roket induk sekaligus ke kerumunan darat terpadat dalam 56 blok (min 8), pecah 12 blok di atasnya jadi 24 bom merata di radius 10; tiap bom 80 dmg di pusat, radius 3,5; tiap 8 dtk, 4 Rockets | lewat atas tembok; di bawah atap pecah tepat di bawahnya dan areanya mengecil (ruang minimal 5 blok); tanpa batas damage per mob |
+| 41 | Plasma Repeater Mk2 | – | `plasma_repeater_turret_mk2` | 1x1 | seperti Plasma Repeater Mk1, 7 dmg + splash 4 | Superheated maks 8 stack (armor −60%, damage +40%); Slowness mulai 3 stack (−15%) dan 6 stack (−30%) |
+| 42 | Hyperion Plasma Array *(Mk3 Plasma Repeater)* | – | `hyperion_array_turret` | Large 2x2 | 6 laras berputar, 10 bola plasma per dtk, 7 dmg + splash 4, 32 blok; panas (±8 dtk menembak, vent 4 dtk); pindah dari target yang meleleh | Superheated seperti Mk2; di 8 stack, atau mati dengan ≥ 3 stack: Plasma Meltdown 8 dmg radius 2,5 dan 3 stack ke 2 target terdekat (berantai); target lalu meleleh 2 dtk dengan efek penuh |
+| 43 | Plasma Cannon Mk2 | – | `plasma_cannon_turret_mk2` | Large 2x2 | seperti Plasma Cannon Mk1, 25 dmg langsung + ledakan 20 dmg radius 5; tarikan 5,5 blok selama 0,3 dtk | yang bertubrukan saat ditarik kena 8 dmg; Ionized Searing 4 dmg/dtk 4 dtk |
+| 44 | Supernova Cannon *(Mk3 Plasma Cannon)* | – | `supernova_cannon_turret` | Fortress 3x3 | bola plasma raksasa ke kerumunan terpadat dalam 48 blok (min 8), menembus yang dilewati (40 dmg) dan runtuh di tengah kerumunan: 9 blok disedot, diangkat, dan ditahan 1,5 dtk, lalu supernova 80 dmg radius 8 (40 di tepi); tiap 10 dtk, 4 Plasma Cell | tubrukan 12 dmg; Searing 5 dmg/dtk 5 dtk dan armor hilang seluruhnya; 8 pecahan 10 dmg meninggalkan cincin plasma di tanah 5 dtk (3 dmg tiap 0,5 dtk, hanya target sah); boss tidak ditarik |
 
 Angka = nilai bawaan JSON (`data/bastion/turret_weapons/*.json`); server bisa mengubahnya lewat `config/bastion-turrets.toml`.
 
-## Jumlah per base (40)
+## Jumlah per base (44)
 
 | Base | Jumlah | Turret |
 |---|---|---|
 | Makeshift | 4 | #1–4 |
-| 1x1 | 16 | #5–16, #29, #31, #33, #39 |
-| Large 2x2 | 15 | #17–25, #30, #32, #34, #35, #37, #40 |
-| Fortress 3x3 | 5 | #26–28, #36, #38 |
+| 1x1 | 17 | #5–16, #29, #31, #33, #39, #41 |
+| Large 2x2 | 17 | #17–25, #30, #32, #34, #35, #37, #40, #42, #43 |
+| Fortress 3x3 | 6 | #26–28, #36, #38, #44 |
 
 ## Jalur upgrade (Mk1 → Mk2 → Mk3)
 
@@ -69,4 +73,6 @@ Mk2 dibuat di Module Workstation dari Mk1; Mk3 dirakit di Part Assembler dari Mk
 | Beam Lance Mk1 (#13) | Beam Lance Mk2 (#31) | Laser Scythe (#32, Large) |
 | Interceptor Mk1 (#25, Large) | Interceptor Mk2 (#35, Large) | Aegis Skyguard (#36, Fortress) |
 | Salvo Pod Mk1 (#11) | Salvo Pod Mk2 (#39) | Devastator Cluster Battery (#40, Large) |
+| Plasma Repeater Mk1 (#16) | Plasma Repeater Mk2 (#41) | Hyperion Plasma Array (#42, Large) |
+| Plasma Cannon Mk1 (#20, Large) | Plasma Cannon Mk2 (#43, Large) | Supernova Cannon (#44, Fortress) |
 | Tesla Coil Mk1 (#19, Large) | Tesla Coil Mk2 (#37, Large) | Thunderhead Obelisk (#38, Fortress) |

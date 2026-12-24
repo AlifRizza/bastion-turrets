@@ -203,7 +203,8 @@ The user's sibling mods, loaded from their last builds (`../Xersian/build/libs/x
 - [ ] Plasma Repeater: three slightly different shots; Turret base: deploy, idle hum (loops without a click), repair, destroyed (a Large Turret Base sounds bigger).
 - [ ] Volume: the new sounds sit about as loud as the turrets still on placeholders (Rocket, Tesla, ...).
 - [ ] Zombies hit by turrets groan at most twice a second each and quieter than before (config `turretHurtSoundInterval` 10 ticks, `turretHurtSoundVolume` 0.5); their death sound is unchanged. No sound when a bullet, plasma ball or ion bolt lands (removed for now).
-- [ ] `/bastiondev turrets [t1|t2|t3] [true|false]` (dev runs and the `-dev` jar): one armed base per weapon (Large Turret Base for the big ones) with Creative Ammo; place one and it fires. With `true` (user 2026-10-27) the names end in "(unlimited HP)" and the placed turrets take no damage: a ravager, a creeper or an owner with `/bastiondev owndamage true` never lowers their HP; broken with a pickaxe and placed again, still unlimited. Without it (or `false`) they take damage as before.
+- [ ] `/bastiondev turret <name> [t1|t2|t3] [true|false]` (user 2026-12-24; dev runs and the `-dev` jar): just one armed turret, by its name in the game, e.g. `/bastiondev turret supernova_cannon t3`. Tab lists the names, and part of one is enough (`cannon`, `mk2`). Without a tier it is T3; the early turrets have none.
+- [ ] `/bastiondev turrets [t1|t2|t3] [true|false]` (dev runs and the `-dev` jar): one armed base per weapon (Large Turret Base for the big ones) with Creative Ammo; place one and it fires. There are more than fit the inventory: the rest lie at your feet, in creative too. With `true` (user 2026-10-27) the names end in "(unlimited HP)" and the placed turrets take no damage: a ravager, a creeper or an owner with `/bastiondev owndamage true` never lowers their HP; broken with a pickaxe and placed again, still unlimited. Without it (or `false`) they take damage as before.
 - [ ] `/bastiondev spawn <mob> [health] [count]` (user 2026-10-27): tab lists every mob, vanilla and modded (as `/summon`). `/bastiondev spawn minecraft:pillager 300 5`: five pillagers with crossbows, 300 HP each, no armour, adults; `/bastiondev spawn minecraft:zombie 300 10`: no baby zombies, no extra zombies when hit, all exactly 300 HP; `/bastiondev spawn minecraft:oak_boat` refuses (not a mob). `ai` and `knockbackimmune` apply to them too.
 
 ## Repulsor & Repulsor Dome
@@ -1158,3 +1159,62 @@ through a whole volley, `showcase_upgrades_fire_23_volleyKK.png`).
     FPS (Mac M4, client, 400 zombies, 2026-12-22): 20 Cluster Batteries 73, 60 Salvo Pods Mk2 45-48.
 16. **Multiplayer**: a 0.6.1 client cannot join a 0.6.2 server (network protocol 17).
 17. GameTests: `SalvoPodUpgradeTests` (14), `ClusterBatteryTests` (29).
+
+## Plasma overhaul, part 1: Plasma Repeater (0.6.3)
+
+Spec `docs/superpowers/specs/2026-12-23-plasma-repeater-overhaul-design.md`. Scene: `-Pshowcase=superheat -PshowcaseWorld=<scratch copy>`
+(a row with 0 / 1 / 3 / 5 / 8 stacks and a molten mob by night and by day, a chain of Meltdowns, a Hyperion at work;
+`-PstressMob=mod:mob` puts that mob in the row).
+
+1. **Superheated (Mk1)**: a Plasma Repeater Mk1 on a tough mob: green cracks open on its body and spread with every hit, up to 5
+   stacks in ~1.5 s; they flare as a hit lands and fade ~5 s after the last. No vanilla icon or particles over its head.
+2. **It softens for others**: the same mob takes more from any turret and from your sword (+25 % at 5 stacks); in armor the
+   difference is bigger. Your blows land in full while the Repeater keeps firing.
+3. **Mk2**: Module Workstation: Repeater Mk1 + Augment Core Mk2. Looks: coil jacket on the barrel, second tank with a hazard band.
+   Up to 8 stacks, the whole body cracked; the mob slows from 3 stacks and more from 6.
+4. **Hyperion Plasma Array**: Part Assembler: Repeater Mk2 + Augment Core Mk3 + Hyperion Barrel Array + Cascade Core; Large Turret
+   Base only. Six barrels spin while it has a target, a stream of balls, about 8 s of fire; then the glow turns hot, the fins open and
+   it vents for 4 s.
+5. **Plasma Meltdown**: 30 zombies in a crowd: the first bursts after three balls, arcs jump to two neighbours, and it runs through
+   the crowd. A tough mob bursts at 8 stacks, stays white-hot for 2 s and then heats up from nothing again.
+6. **Turning away**: with two tough mobs it swings to the other one while the first is molten; with one it keeps firing at it.
+7. **Not targets**: villagers, pets and trusted players in the crowd are neither hurt nor heated, also not by the chain.
+8. **Bosses**: a Wither gets the cracks and takes more damage.
+9. **Other mods' mobs**: Xersian mobs show the cracks on their own shape; with Embeddium, Oculus and ImmediatelyFast it looks the same.
+10. **Overwatch**: steer the Hyperion: it stays on what you aim at, molten or not.
+11. **Codex, JEI, config**: the Repeater's Codex page lists both upgrades; `[plasma_repeater_mk2]` and `[hyperion_array]` in
+    `bastion-turrets.toml` (`superheat_cap`, `meltdown_*`, `molten_ticks`); the shared numbers in `bastion-common.toml` (`superheat*`).
+12. **Sounds**: listen first to `build/sfx-sheets/063_hyperion_schedule.wav` (3 s of fire with six Meltdowns, the vent at 3.6 s, three
+    Meltdowns from 6.6 s, four Repeater shots from 8.4 s to compare).
+13. **Load** (Mac M4, client, 2026-12-24): 5 Hyperions on 300 zombies that cannot die: 11.7 ms a tick (12.2 without turrets), 53 FPS (79
+    without); 10 Hyperions and 10 Repeaters Mk2 on 400: 13.5 ms (12.6), 49 FPS (133).
+14. **Multiplayer**: a 0.6.2 client cannot join a 0.6.3 server (network protocol 18).
+15. GameTests: `SuperheatTests` (16), `HyperionTests` (20).
+
+## Plasma overhaul, part 2: Plasma Cannon (0.6.3)
+
+Spec `docs/superpowers/specs/2026-12-24-plasma-cannon-overhaul-design.md`. Scene: `-Pshowcase=cannon -PshowcaseWorld=<scratch copy>` (the three
+models, the Mk1's implosion by day and night, the searing, a Supernova Cannon on a crowd by night and day).
+
+1. **Implosion (Mk1)**: a Plasma Cannon Mk1 on a loose group of zombies: where the ball lands a green vortex turns inward, everyone within 4
+   blocks slides into the middle, and then the blast you know goes off. Use mobs with AI (`/bastiondev spawn` is fine); a NoAI mob stays put.
+2. **Ionized Searing**: survivors have small green ions circling their bodies for 3 s; they lose 3 health a second, armor or not, and walk slower.
+   Water does not stop it.
+3. **Mk2**: Module Workstation: Cannon Mk1 + Augment Core Mk2. Looks: four claws round the muzzle, copper coils on the barrel, a tank on each
+   flank. The pull reaches 5.5 blocks, and mobs thrown together take 8 damage.
+4. **Supernova Cannon**: Part Assembler: Cannon Mk2 + Augment Core Mk3 + Supernova Barrel + Singularity Core; Fortress Turret Base only. It
+   takes 4 Plasma Cells a shot and fires every 10 s. Its rings spin up as it charges.
+5. **Supernova**: on ~40 zombies: the ball goes through the first ones and stops in the middle; a dark star opens over them, lifts and holds them
+   for 1.5 s, then the supernova; eight comets fly out and leave a ring of burning plasma for 5 s. No mob dies of the fall.
+6. **Together**: put a Cluster Battery or a Mortar beside it: the pulled crowd is one target for them.
+7. **Not targets**: villagers, pets, trusted players and your own mounts are neither pulled nor hurt, also not by the plasma on the ground.
+8. **Bosses**: a Wither is not pulled but takes the blast and the searing. Iron golems and other heavy mobs barely move.
+9. **Endermen** cannot teleport out while a Supernova holds them.
+10. **Overwatch**: steer the Supernova Cannon: its ball goes off where you aim.
+11. **Under a roof, on a wall, over water**: the pull still works; the core sits lower where there is no room.
+12. **Codex, JEI, config**: the Cannon's Codex page lists both upgrades; `[plasma_cannon_mk2]` and `[supernova_cannon]` in
+    `bastion-turrets.toml` (`pull_*`, `sear_*`, `slam_damage`, `shard*`, `pool_*`).
+13. **Sounds**: listen first to `build/sfx-sheets/064_supernova_schedule.wav`.
+14. **Load** (Mac M4, client, 300 zombies that cannot die, 2026-12-24): 5 Supernova Cannons 10.5 ms a tick (9.1 without), 70 FPS (97); 20
+    Cannons Mk2 9.5 ms (8.4), 83 FPS (185); 10 mixed turrets (both, Salvo Pod Mk2, Repeater Mk2) on 100: 4.1 ms (3.8), 96 FPS (269).
+15. GameTests: `PlasmaCannonUpgradeTests` (16).

@@ -874,5 +874,56 @@
       "band_2",
       "band_3"
     ]
+  },
+  "hyperion_barrels": {
+    "model": "hyperion_array_turret",
+    "texture": "item/hyperion_array_turret",
+    "bones": [
+      "barrel_cluster",
+      "rings",
+      "bores",
+      "glow_spine",
+      "glow_barrels"
+    ]
+  },
+  "supernova_barrel": {
+    "model": "supernova_cannon_turret",
+    "texture": "item/supernova_cannon_turret",
+    "bones": [
+      "prongs",
+      "claws",
+      "prong_armor",
+      "glow_prongs",
+      "gyro_0",
+      "gyro_1",
+      "gyro_2",
+      "glow_gyro_0",
+      "glow_gyro_1",
+      "glow_gyro_2"
+    ]
+  },
+  "supernova_core": {
+    "model": "supernova_cannon_turret",
+    "texture": "item/supernova_cannon_turret",
+    "bones": [
+      "body",
+      "drum_ribs",
+      "glow_drum",
+      "throat",
+      "glow_throat",
+      "rear_bore",
+      "glow_rear"
+    ]
+  },
+  "hyperion_core": {
+    "model": "hyperion_array_turret",
+    "texture": "item/hyperion_array_turret",
+    "bones": [
+      "glow_core",
+      "cage",
+      "rear",
+      "rear_bore",
+      "glow_rear"
+    ]
   }
 }

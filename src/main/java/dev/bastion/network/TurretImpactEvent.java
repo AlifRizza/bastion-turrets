@@ -30,10 +30,13 @@ public record TurretImpactEvent(Vec3 pos, int kind, float scale, Vec3 normal, in
      * pos (on the ground, or on the flyer that took it), normal.y = how far above pos it starts, scale = its blast radius, source = its colour (RGB).
      * STATIC_FIELD: a Thunderhead field on the ground centred on pos, scale = seconds it lasts, normal.x = its radius, normal.y = ticks between its pulses,
      * source = its colour (RGB). SHRAPNEL: the same, for the shrapnel of a Salvo Pod Mk2 rocket. BOMBLET_BLAST: a Cluster Battery bomblet, scale = blast radius / 3.5.
+     * IMPLOSION: a Plasma Cannon's ball collapsing at pos, scale = ticks it pulls, normal.x = its reach, normal.y = 1 when it holds
+     * them (Supernova Cannon), source = its colour (RGB). PLASMA_BLAST / SUPERNOVA: the blast that ends it, scale = its radius,
+     * normal = the face it ended on, source = its colour. PLASMA_POOL: like STATIC_FIELD, for the plasma a Supernova's fragment leaves.
      */
     public static final int DESTROYED = 0, TIER_UP = 1, ROCKET_BLAST = 2, MISSILE_BLAST = 3, MORTAR_BLAST = 4, FIRE_PATCH = 5, JAVELIN_BLAST = 6,
             BROOD_LAND = 7, BROOD_OPEN = 8, SPIDER_BURST = 9, DRONE_SHOT = 10, DRONE_KAMIKAZE = 11, EXECUTE = 12,
-            THUNDER_STRIKE = 13, STATIC_FIELD = 14, SHRAPNEL = 15, BOMBLET_BLAST = 16;
+            THUNDER_STRIKE = 13, STATIC_FIELD = 14, SHRAPNEL = 15, BOMBLET_BLAST = 16, IMPLOSION = 17, PLASMA_BLAST = 18, SUPERNOVA = 19, PLASMA_POOL = 20;
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeDouble(pos.x);

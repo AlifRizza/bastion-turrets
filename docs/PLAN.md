@@ -779,12 +779,14 @@ Blok **Feed Hub**: turret base standar 1x1 dipasang di sisi-sisinya (punggung ba
 - `range` 24, `fire_interval` 5 tick (4/dtk), `turn_speed` 10, `aim_tolerance` 2, pitch -35..90.
 - Heat (sistem MG yang sudah ada): `heat_per_shot` 8, `heat_dissipation_per_second` 15, `max_heat` 100, `overheat_ticks` 60. Kira-kira 6 dtk menembak, lalu vent 3 dtk.
 - Ammo `bastion:ammo/plasma`, `ammo_per_shot` 0,1 (10 tembakan per cell).
+- **Superheated** (0.6.3, `turret/Superheat`): tiap target yang terluka oleh bola atau percikannya mendapat satu stack, maksimal `superheat_cap` 5; armor −8% dan damage dari apa pun +5% per stack, 5 dtk sejak stack terakhir. Hit plasma tidak memulai jeda kebal vanilla (`Hitscan.aside`).
 - Peran: single target lebih lemah dari MG (sekitar 20 vs 30 dmg/dtk), unggul di gerombolan rapat; bola lambat bisa meleset ke target cepat (disengaja).
 - Module: Range, Damage Amplifier (langsung dan splash), Overclock, Rapid Cycler, Coolant Loop, Targeting AI, Ammo Recycler. Penetrator tidak berlaku.
 
 **Plasma Cannon** (modul besar, Large Turret Base 2x2; Plasma Cell)
 - Charge `charge_ticks` 20 (bola tumbuh di moncong), lalu bola besar `orb_speed` 0,8 blok/tick, `lead_accuracy` 0,9. Berhenti di target sah pertama atau block; target yang kena `damage` **18**.
 - **Ledakan ala BFG 9000 Vic's Point Blank** (user 2026-10-10 06:01, ganti cincin 12 pecahan yang sering meleset ke depan; charge dan tembakan tetap sama, 06:06): di titik berhenti bola meledak dengan radius `blast_radius` **4** blok. Setiap target sah dalam radius (jarak ke kotak tubuh) kena `blast_damage` **14** di tengah, turun linear ke **7** di tepi; target yang kena langsung dapat 18 + ledakan. Tanpa line of sight, tanpa knockback, tidak merusak block, tidak mengenai non-target. Bola yang terbang sampai batas range tanpa kena apa-apa tidak meledak.
+- **Implosion dan Ionized Searing** (0.6.3, spec `2026-12-24-plasma-cannon-overhaul-design.md`): sebelum meledak, medannya menyedot semua target sah dalam `pull_radius` 4 blok ke titik itu selama `pull_ticks` 8; yang terluka oleh ledakan menerima `sear_damage` 3 per detik menembus armor selama `sear_ticks` 60 dan 30% lebih lambat. Boss tidak ditarik.
 - `range` 40, `min_range` 4, `fire_interval` 30 + `charge_ticks` 20 = siklus 50 tick (state machine mengisi setelah cooldown), `turn_speed` 4, `aim_tolerance` 1,5, pitch -30..60. Ammo `bastion:ammo/plasma`, `ammo_per_shot` 1.
 - Module: Range, Damage Amplifier (bola dan ledakan), Overclock, Rapid Cycler, Targeting AI, Ammo Recycler. Penetrator dan Autoloader tidak berlaku.
 
@@ -1806,6 +1808,13 @@ empat laras; revisi user 21:31, disetujui 21:49). Turret lain menyusul di 0.6.x 
 Jalur Salvo Pod (0.6.2, user 2026-12-22, spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`): Salvo Pod
 Mk2 (12 + 16 dmg, radius 4,5, salvo 5,4 dtk, shrapnel 1,5 dtk) → **Devastator Cluster Battery** (Large Base: 4 roket induk pecah
 jadi 24 bom merata di atas kerumunan terpadat, 56 blok, tanpa batas damage per mob).
+Jalur Plasma Repeater (0.6.3, user 2026-12-23, spec `docs/superpowers/specs/2026-12-23-plasma-repeater-overhaul-design.md`): debuff
+**Superheated** (stack; armor −8% dan semua damage +5% per stack) di Mk1 juga → Plasma Repeater Mk2 (7 dmg, 8 stack, Slowness) →
+**Hyperion Plasma Array** (Large Base: 10 bola per dtk, Plasma Meltdown berantai).
+Jalur Plasma Cannon (0.6.3, user 2026-12-24, spec `docs/superpowers/specs/2026-12-24-plasma-cannon-overhaul-design.md`): bolanya
+sekarang **menyedot** target ke titik impak (`weapon/Implosion`), baru meledak, dan meninggalkan **Ionized Searing** (`turret/Searing`) →
+Plasma Cannon Mk2 (tarikan 5,5 blok, tubrukan 8 dmg) → **Supernova Cannon** (Fortress: menahan kerumunan 1,5 dtk di udara, supernova 80 dmg,
+armor hilang, 8 pecahan dengan tanah plasma).
 
 ---
 

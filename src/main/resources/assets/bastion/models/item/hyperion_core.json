@@ -1,0 +1,142 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "side",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        135,
+        0
+      ],
+      "translation": [
+        -1.18,
+        -11.48,
+        -4.05
+      ],
+      "scale": [
+        0.667,
+        0.667,
+        0.667
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -5.74,
+        -0.79
+      ],
+      "scale": [
+        0.316,
+        0.316,
+        0.316
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        -1.5,
+        -10.82,
+        -0.0
+      ],
+      "scale": [
+        0.596,
+        0.596,
+        0.596
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -11.48,
+        1.59
+      ],
+      "scale": [
+        0.632,
+        0.632,
+        0.632
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -3.0,
+        -7.11
+      ],
+      "scale": [
+        0.421,
+        0.421,
+        0.421
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -3.0,
+        -7.11
+      ],
+      "scale": [
+        0.421,
+        0.421,
+        0.421
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        170,
+        0
+      ],
+      "translation": [
+        -0.21,
+        -8.92,
+        1.21
+      ],
+      "scale": [
+        0.491,
+        0.491,
+        0.491
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        190,
+        0
+      ],
+      "translation": [
+        0.21,
+        -8.92,
+        1.21
+      ],
+      "scale": [
+        0.491,
+        0.491,
+        0.491
+      ]
+    }
+  }
+}

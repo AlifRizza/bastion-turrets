@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:plasma_repeater_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:hyperion_barrels",
+      "count": 1
+    },
+    {
+      "item": "bastion:hyperion_core",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:hyperion_array_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

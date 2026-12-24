@@ -183,6 +183,8 @@ public final class ClientTurret {
         WeaponData data = turret.inventory().weaponData();
         if (weapon != null) {
             if (podYawTarget != null) easePods(weapon);
+            // The Hyperion's barrels turn only for the look of it (no spin-up on the server): with a target, and while it vents, slowly.
+            if (data != null && data.type().equals(BastionWeaponTypes.HYPERION_ARRAY.getId())) spinTarget = state == TurretState.OVERHEAT ? 0.12f : engaged || state == TurretState.ACQUIRING ? 1 : 0;
             weapon.prevSpinAngle = weapon.spinAngle;
             weapon.spinSpeed += (spinTarget * MAX_SPIN_SPEED - weapon.spinSpeed) * 0.2f;
             weapon.spinAngle += weapon.spinSpeed;
@@ -240,6 +242,7 @@ public final class ClientTurret {
         if (state == TurretState.OVERHEAT && lastState != TurretState.OVERHEAT) {
             VfxManager.play(VfxPresets.OVERHEAT_STEAM, at, new Vec3(0, 1, 0), VfxParams.of().seed(level.getGameTime()));
             var vent = data != null && data.type().equals(BastionWeaponTypes.PLASMA_REPEATER.getId()) ? BastionSounds.PLASMA_VENT
+                    : data != null && data.type().equals(BastionWeaponTypes.HYPERION_ARRAY.getId()) ? BastionSounds.HYPERION_VENT
                     : BastionSounds.MACHINE_GUN_OVERHEAT;
             level.playLocalSound(at.x, at.y, at.z, vent.get(), SoundSource.HOSTILE, 0.9f, 1f, false);
         } else if (state == TurretState.OVERHEAT && level.getGameTime() % 5 == 0) {
@@ -257,10 +260,11 @@ public final class ClientTurret {
                     : BastionWeaponTypes.RAILGUN.getId().equals(type) ? BastionSounds.RAILGUN_CHARGE
                     : BastionWeaponTypes.REPULSOR.getId().equals(type) ? BastionSounds.REPULSOR_CHARGE
                     : BastionWeaponTypes.REPULSOR_DOME.getId().equals(type) ? BastionSounds.DOME_CHARGE
-                    : BastionWeaponTypes.PLASMA_CANNON.getId().equals(type) ? BastionSounds.PLASMA_CANNON_CHARGE : BastionSounds.SNIPER_CHARGE;
-            // The laser charges are cut to their default charge (Laser Rifle 50 ticks, Laser Scythe 40): another charge_ticks
+                    : BastionWeaponTypes.PLASMA_CANNON.getId().equals(type) ? BastionSounds.PLASMA_CANNON_CHARGE
+                    : BastionWeaponTypes.SUPERNOVA_CANNON.getId().equals(type) ? BastionSounds.SUPERNOVA_CHARGE : BastionSounds.SNIPER_CHARGE;
+            // The laser charges and the Supernova's are cut to their default charge (Laser Rifle 50 ticks, the others 40): another charge_ticks
             // (config) plays them faster or slower so they still end on the shot.
-            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.LASER_SCYTHE_CHARGE ? 40 : 0;
+            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
             float speed = made > 0 && data != null ? Mth.clamp(made / Math.max(1f, data.params().getOrDefault("charge_ticks", made)), 0.5f, 2f) : 1f;
             level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
         } else if (state != TurretState.CHARGING) {
@@ -316,17 +320,26 @@ public final class ClientTurret {
             weapon.focusSpeed = progress >= 0 ? 0.05f + 0.7f * progress * progress : Math.max(0.02f, weapon.focusSpeed * 0.92f);
             weapon.prevFocusAngle = weapon.focusAngle;
             weapon.focusAngle += weapon.focusSpeed;
-        } else if (data.type().equals(BastionWeaponTypes.PLASMA_CANNON.getId())) {
+        } else if (BastionWeaponTypes.plasmaCannon(data.type())) {
             // The ball grows at the muzzle (LaserChargeRenderer) with light streaming in; the chamber glow turns teal, fades after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
             float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : -1;
             weapon.chargeColor = color & 0xFFFFFF;
             weapon.chargeGlow = progress < 0 ? Math.max(0, weapon.chargeGlow - 0.07f) : Math.min(1, 0.3f + progress);
             if (progress >= 0) LaserEffects.gathering(level, this, progress, color);
-        } else if (data.type().equals(BastionWeaponTypes.PLASMA_REPEATER.getId())) {
+            if (data.type().equals(BastionWeaponTypes.SUPERNOVA_CANNON.getId())) {
+                // Its sun always glows; the rings round it turn slowly, spin up with the charge and wind down after the shot.
+                weapon.chargeGlow = Math.max(weapon.chargeGlow, 0.75f);
+                weapon.focusSpeed = progress >= 0 ? 0.03f + 0.38f * progress * progress : Math.max(0.03f, weapon.focusSpeed * 0.95f);
+                weapon.prevFocusAngle = weapon.focusAngle;
+                weapon.focusAngle += weapon.focusSpeed;
+            }
+        } else if (data.type().equals(BastionWeaponTypes.PLASMA_REPEATER.getId()) || data.type().equals(BastionWeaponTypes.HYPERION_ARRAY.getId())) {
             // The glow turns teal as the barrel heats; above half heat the usual overheat red takes over (glowColor).
             weapon.chargeColor = color & 0xFFFFFF;
-            weapon.chargeGlow = Math.min(1, weapon.heat * 2) * (1 - Mth.clamp((weapon.heat - 0.5f) / 0.5f, 0, 1));
+            // The Hyperion shows its plasma: green from the start, and hot only near the end.
+            weapon.chargeGlow = data.type().equals(BastionWeaponTypes.HYPERION_ARRAY.getId()) ? 1 - 0.8f * Mth.clamp((weapon.heat - 0.65f) / 0.35f, 0, 1)
+                    : Math.min(1, weapon.heat * 2) * (1 - Mth.clamp((weapon.heat - 0.5f) / 0.5f, 0, 1));
         } else if (data.type().equals(BastionWeaponTypes.JAVELIN.getId())) {
             // Blast doors: they swing open once it has a target and stay open between shots; idle, they shut.
             boolean open = state == TurretState.ACQUIRING || state == TurretState.AIMING || state == TurretState.CHARGING
@@ -379,12 +392,14 @@ public final class ClientTurret {
         }
         // The Autocannon (0.6.0) is a Machine Gun with heavy barrels: the same whir, pitched down.
         boolean autocannon = data != null && data.type().equals(BastionWeaponTypes.AUTOCANNON.getId());
-        boolean machineGun = autocannon || data != null && data.type().equals(BastionWeaponTypes.MACHINE_GUN.getId());
-        float whir = autocannon ? 0.7f : 1f;
+        boolean hyperion = data != null && data.type().equals(BastionWeaponTypes.HYPERION_ARRAY.getId());
+        boolean machineGun = autocannon || hyperion || data != null && data.type().equals(BastionWeaponTypes.MACHINE_GUN.getId());
+        float whir = autocannon ? 0.7f : hyperion ? 0.85f : 1f;
         // Machine Gun (user 10-11): the barrels' whir underneath, the shots (TurretFireEffects) on top. The whir: its
         // spin-up as the barrels start (the server's spin leaves 0), a loop that fades in over the last quarter of the
         // spin-up and out as they slow, its spin-down once they slow (once per slowdown, from a third of full spin).
-        if (machineGun && spinTarget > 0.7f && (spinLoop == null || spinLoop.finished())) {
+        // The Hyperion's starts once it can be heard: the sound engine drops a sound that starts at volume 0.
+        if (machineGun && spinTarget > 0.7f && (!hyperion || weapon != null && weapon.spinSpeed > 0.78f * MAX_SPIN_SPEED) && (spinLoop == null || spinLoop.finished())) {
             spinLoop = new TurretLoopSound(BastionSounds.MACHINE_GUN_SPIN_LOOP.get(), this,
                     () -> weapon == null ? 0 : Mth.clamp((weapon.spinSpeed / MAX_SPIN_SPEED - 0.75f) / 0.25f, 0f, 1f) * 0.9, () -> whir);
             sounds.play(spinLoop);

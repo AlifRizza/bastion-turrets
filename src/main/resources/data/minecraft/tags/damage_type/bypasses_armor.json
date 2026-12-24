@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "bastion:turret_rail"
+    "bastion:turret_rail",
+    "bastion:turret_sear"
   ]
 }

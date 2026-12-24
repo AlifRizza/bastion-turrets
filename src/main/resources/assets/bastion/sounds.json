@@ -777,6 +777,49 @@
       }
     ]
   },
+  "hyperion.fire": {
+    "subtitle": "subtitles.bastion.hyperion.fire",
+    "sounds": [
+      {
+        "name": "bastion:hyperion/fire_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:hyperion/fire_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:hyperion/fire_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "hyperion.vent": {
+    "subtitle": "subtitles.bastion.hyperion.vent",
+    "sounds": [
+      {
+        "name": "bastion:hyperion/vent",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "meltdown.burst": {
+    "subtitle": "subtitles.bastion.meltdown.burst",
+    "sounds": [
+      {
+        "name": "bastion:hyperion/meltdown_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:hyperion/meltdown_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:hyperion/meltdown_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "plasma.vent": {
     "subtitle": "subtitles.bastion.plasma.vent",
     "sounds": [
@@ -815,6 +858,59 @@
       {
         "name": "bastion:plasma/cannon_hit_1",
         "attenuation_distance": 48
+      }
+    ]
+  },
+  "plasma_cannon.implode": {
+    "subtitle": "subtitles.bastion.plasma_cannon.implode",
+    "sounds": [
+      {
+        "name": "bastion:plasma/cannon_implode_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:plasma/cannon_implode_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "supernova.charge": {
+    "subtitle": "subtitles.bastion.supernova.charge",
+    "sounds": [
+      {
+        "name": "bastion:supernova/charge",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "supernova.fire": {
+    "subtitle": "subtitles.bastion.supernova.fire",
+    "sounds": [
+      {
+        "name": "bastion:supernova/fire",
+        "attenuation_distance": 72
+      }
+    ]
+  },
+  "supernova.hold": {
+    "subtitle": "subtitles.bastion.plasma_cannon.implode",
+    "sounds": [
+      {
+        "name": "bastion:supernova/hold",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "supernova.burst": {
+    "subtitle": "subtitles.bastion.supernova.burst",
+    "sounds": [
+      {
+        "name": "bastion:supernova/burst_0",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "bastion:supernova/burst_1",
+        "attenuation_distance": 112
       }
     ]
   },

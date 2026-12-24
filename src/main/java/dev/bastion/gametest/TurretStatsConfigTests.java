@@ -203,7 +203,7 @@ public class TurretStatsConfigTests {
      */
     @GameTest(template = ARENA, batch = "configRejectsValuesTheTurretCannotUse")
     public static void configRejectsValuesTheTurretCannotUse(GameTestHelper helper) {
-        helper.assertTrue(spec("sniper", "ammo_per_shot").test(1) && !spec("sniper", "ammo_per_shot").test(1.5), "sniper ammo_per_shot is not 0 ~ 1");
+        helper.assertTrue(spec("sniper", "ammo_per_shot").test(4) && !spec("sniper", "ammo_per_shot").test(65), "sniper ammo_per_shot is not 0 ~ 64");
         for (String weapon : List.of("ion_rifle", "tesla", "repulsor", "repulsor_dome", "missile_launcher", "hive_carrier")) {
             helper.assertTrue(spec(weapon, "ammo_per_shot") == null, weapon + " lists ammo_per_shot, but it takes no ammo items");
         }

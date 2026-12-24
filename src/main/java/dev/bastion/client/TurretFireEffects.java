@@ -165,8 +165,8 @@ public final class TurretFireEffects {
             IonEffects.fire(level, event, fx, muzzle, direction, color);
             return;
         }
-        if (fx == WeaponFx.PLASMA_REPEATER || fx == WeaponFx.PLASMA_CANNON) { // glowing balls, splashes, the Cannon's burst (PlasmaEffects)
-            boolean cannon = fx == WeaponFx.PLASMA_CANNON;
+        if (fx == WeaponFx.PLASMA_REPEATER || fx == WeaponFx.HYPERION_ARRAY || fx == WeaponFx.PLASMA_CANNON || fx == WeaponFx.SUPERNOVA_CANNON) { // glowing balls, splashes, the Cannon's burst (PlasmaEffects)
+            boolean cannon = fx != WeaponFx.PLASMA_REPEATER && fx != WeaponFx.HYPERION_ARRAY;
             float normal = cannon ? 4 : 1.2f;
             PlasmaEffects.fire(level, event, fx, muzzle, direction, color, data == null ? normal : data.params().getOrDefault(cannon ? "blast_radius" : "splash_radius", normal));
             return;

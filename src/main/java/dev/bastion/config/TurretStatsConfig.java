@@ -44,8 +44,8 @@ public final class TurretStatsConfig {
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
     public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
-            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
-            "mortar", "repulsor_dome", "plasma_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
+            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
+            "mortar", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("gun", "Sentry Mk1"), Map.entry("gun_mk2", "Sentry Mk2"), Map.entry("executioner", "Executioner Rifle"), Map.entry("machine_gun", "Gatling Mk1"),
@@ -53,9 +53,9 @@ public final class TurretStatsConfig {
             Map.entry("sniper", "Longshot"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
             Map.entry("repulsor", "Repulsor"), Map.entry("ion_rifle", "Ion Projector"),
-            Map.entry("plasma_repeater", "Plasma Repeater"), Map.entry("missile_launcher", "Hydra Missile Pod"),
+            Map.entry("plasma_repeater", "Plasma Repeater Mk1"), Map.entry("plasma_repeater_mk2", "Plasma Repeater Mk2"), Map.entry("hyperion_array", "Hyperion Plasma Array"), Map.entry("missile_launcher", "Hydra Missile Pod"),
             Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun"), Map.entry("mortar", "Hellfire Mortar"),
-            Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
+            Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon Mk1"), Map.entry("plasma_cannon_mk2", "Plasma Cannon Mk2"), Map.entry("supernova_cannon", "Supernova Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
             Map.entry("cobblestone", "Cobble Slinger"), Map.entry("snowball", "Snow Repeater"), Map.entry("potato", "Spud Blaster"),
             Map.entry("arrow_launcher", "Volley Launcher"), Map.entry("javelin", "Javelin"), Map.entry("brood_cannon", "Broodmother Cannon"), Map.entry("hive_carrier", "Hive Carrier"));
 
@@ -73,7 +73,7 @@ public final class TurretStatsConfig {
             "fire_interval", new Key("Ticks between shots (lower = faster).", 0.5, 12000),
             "damage", new Key("Damage per hit.", 0, 10000),
             "spread", new Key("Inaccuracy in degrees.", 0, 90),
-            "ammo_per_shot", new Key("Ammo items used per shot (0.5 = one item every two shots; a shot never takes more than one).", 0, 1),
+            "ammo_per_shot", new Key("Ammo items used per shot (0.5 = one item every two shots, 4 = four for every shot).", 0, 64),
             "turn_speed", new Key("Degrees the weapon turns per tick.", 0, 180),
             "aim_tolerance", new Key("Degrees off target it still fires at.", 0, 180),
             "aim_lock_ticks", new Key("Ticks it must stay on target before its first shot.", 0, 200),
@@ -200,6 +200,29 @@ public final class TurretStatsConfig {
             Map.entry("spin_down_ticks", new Key("Ticks the barrels take to spin down.", 1, 12000)),
             Map.entry("spin_up_ticks", new Key("Ticks the barrels take to spin up.", 1, 12000)),
             Map.entry("splash_damage", new Key("Splash damage to targets around the impact.", 0, 10000)),
+            Map.entry("meltdown_damage", new Key("Damage of a Plasma Meltdown to everyone it reaches.", 0, 10000)),
+            Map.entry("meltdown_radius", new Key("Reach of a Plasma Meltdown in blocks.", 0, 16)),
+            Map.entry("meltdown_delay", new Key("Ticks between a target being hot enough and its Meltdown.", 0, 200)),
+            Map.entry("meltdown_spread_stacks", new Key("Stacks of Superheated a Meltdown passes on.", 0, 8)),
+            Map.entry("meltdown_spread_targets", new Key("How many of the nearest targets it passes them on to.", 0, 64)),
+            Map.entry("meltdown_death_stacks", new Key("Stacks from which a target it kills bursts too.", 1, 9)),
+            Map.entry("molten_ticks", new Key("Ticks a target stays molten after its Meltdown (full effect, no new stacks). Keep it well over meltdown_delay: this is what ends a chain.", 10, 1200)),
+            Map.entry("superheat_cap", new Key("Most stacks of Superheated its hits build up (each hit adds one; 0 = none).", 0, 8)),
+            Map.entry("superheat_slows", new Key("1 = its stacks also slow the target, 0 = they do not.", 0, 1)),
+            Map.entry("pull_radius", new Key("How far in blocks its ball pulls targets in before it bursts.", 0, 16)),
+            Map.entry("pull_ticks", new Key("Ticks it pulls them before it bursts (0 = it bursts at once).", 0, 200)),
+            Map.entry("slam_damage", new Key("Damage to each pulled target that runs into another one (0 = none).", 0, 10000)),
+            Map.entry("sear_damage", new Key("Damage per second of the searing its blast leaves, through armor.", 0, 10000)),
+            Map.entry("sear_ticks", new Key("Ticks the searing lasts; it also slows by 30 % (0 = none).", 0, 12000)),
+            Map.entry("sear_strips_armor", new Key("1 = a seared target has no armor, 0 = it keeps it.", 0, 1)),
+            Map.entry("shards", new Key("Plasma fragments its supernova throws out.", 0, 32)),
+            Map.entry("shard_damage", new Key("Damage of each fragment's burst.", 0, 10000)),
+            Map.entry("shard_radius", new Key("Reach of each fragment's burst in blocks.", 0, 16)),
+            Map.entry("shard_spread", new Key("How far from the supernova the fragments land, in blocks.", 0, 32)),
+            Map.entry("pool_radius", new Key("Radius in blocks of the burning plasma each fragment leaves on the ground.", 0, 16)),
+            Map.entry("pool_ticks", new Key("Ticks that plasma burns.", 1, 12000)),
+            Map.entry("pool_pulse_ticks", new Key("Ticks between its pulses.", 1, 200)),
+            Map.entry("pool_damage", new Key("Damage of each pulse.", 0, 10000)),
             Map.entry("splash_radius", new Key("Splash radius in blocks.", 0, 64)),
             Map.entry("stuck_ticks", new Key("Ticks an arrow stays stuck in a block before it vanishes (vanilla's 1200 at most).", 0, 1200)),
             Map.entry("turn_rate", new Key("Degrees it can turn per tick while homing.", 0, 180)),

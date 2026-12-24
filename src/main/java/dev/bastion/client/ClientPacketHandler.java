@@ -80,6 +80,18 @@ public final class ClientPacketHandler {
         StunEffects.set(message.entityId(), message.ticks(), message.color());
     }
 
+    public static void superheat(dev.bastion.network.SuperheatSync message) {
+        SuperheatEffects.set(message.entityId(), message.stacks(), message.ticks(), message.molten());
+    }
+
+    public static void sear(dev.bastion.network.SearSync message) {
+        SearEffects.set(message.entityId(), message.ticks(), message.stripped(), message.color());
+    }
+
+    public static void meltdown(dev.bastion.network.MeltdownBurst message) {
+        SuperheatEffects.meltdown(message);
+    }
+
     /** The Skyguard's pod aim: ClientTurret eases its pods to it, WeaponModel turns them. */
     public static void pods(dev.bastion.network.PodSync message) {
         ClientTurret client = ClientTurret.of(message.pos());
@@ -95,12 +107,15 @@ public final class ClientPacketHandler {
     }
 
     public static void bulletImpact(BulletImpact impact) {
+        ImplosionEffects.landed(impact.bullet());
         TracerRenderer.land(impact.bullet(), impact.end(), impact.normal(), impact.hit(), impact.blockState());
     }
 
     public static void clusterSplit(dev.bastion.network.ClusterSplit message) {
         var level = Minecraft.getInstance().level;
-        if (level != null) ClusterEffects.split(level, message);
+        if (level == null) return;
+        if (message.color() >= 0) ImplosionEffects.scatter(message);
+        else ClusterEffects.split(level, message);
     }
 
     public static void turretImpact(TurretImpactEvent event) {
@@ -124,6 +139,11 @@ public final class ClientPacketHandler {
         if (event.kind() == TurretImpactEvent.BOMBLET_BLAST) { // up to 24 a volley: no light, no shake of their own
             rocketBlast(level, event, VfxPresets.BOMBLET_EXPLOSION);
             ClusterEffects.blast(level, at);
+            return;
+        }
+        if (event.kind() == TurretImpactEvent.IMPLOSION || event.kind() == TurretImpactEvent.PLASMA_BLAST || event.kind() == TurretImpactEvent.SUPERNOVA
+                || event.kind() == TurretImpactEvent.PLASMA_POOL) {
+            ImplosionEffects.impact(level, event);
             return;
         }
         if (event.kind() == TurretImpactEvent.SHRAPNEL) { // comes with its rocket's own ROCKET_BLAST

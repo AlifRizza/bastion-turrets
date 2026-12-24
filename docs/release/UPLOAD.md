@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.2
+# Upload sheet: 0.6.3
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.2/bastion-1.20.1-0.6.2.jar` (built from its commit) |
-| Version number         | 0.6.2                                                     |
-| Version name           | Bastion Turrets 0.6.2                                     |
+| File                   | `build/upload/0.6.3/bastion-1.20.1-0.6.3.jar` (built from its commit) |
+| Version number         | 0.6.3                                                     |
+| Version name           | Bastion Turrets 0.6.3                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -69,6 +69,43 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
+
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` already say 44 turrets: use them with 0.6.3 only.
+
+## Changelog: 0.6.3
+
+Committed 2026-12-24, not uploaded yet. Upload folder: `build/upload/0.6.3/`.
+Network protocol 18: 0.6.2 clients cannot join a 0.6.3 server.
+
+```
+New: plasma that melts
+- Superheated: every target a Plasma Repeater hurts gets a stack, up to 5. Each stack melts 8 % of its armor (60 % at most) and makes
+  everything hurt it 5 % more: your other turrets, your sword, anything. Plasma cracks open on its body as it heats up. Your Plasma
+  Repeaters do this from now on.
+- Plasma Repeater Mk2 (Augment Core Mk2 at the Module Workstation): 7 damage and 4 of splash (was 5 and 3), up to 8 stacks, and
+  hot targets slow down.
+- Hyperion Plasma Array (Mk3 of the Plasma Repeater, Large Turret Base): six spinning barrels, ten plasma balls a second, 32 blocks.
+  Plasma Meltdown: a target heated all the way, or killed while hot, bursts for 8 damage around it and heats the two nearest, which
+  can burst in turn: crowds go off in a chain. Then it stays molten for 2 s, at its softest. 20 shots per Plasma Cell; it vents
+  after about 8 s of fire.
+- Plasma hits no longer swallow your own blows: a mob under plasma fire takes your full hit.
+- Config: the shared Superheated numbers are in bastion-common.toml (superheat...).
+
+New: plasma that pulls
+- The Plasma Cannon's ball now collapses where it lands: for a moment it pulls every target within 4 blocks into one spot, then bursts
+  in the middle of them. Your Plasma Cannons do this from now on; bosses stay put.
+- Ionized Searing: whoever a Plasma Cannon's blast hurts burns with plasma for 3 s: 3 damage a second straight through armor, and 30 %
+  slower.
+- Plasma Cannon Mk2 (Augment Core Mk2 at the Module Workstation): 25 + 20 damage (was 18 + 14), pulls from 5.5 blocks, and mobs thrown
+  into each other take 8 more. The searing lasts 4 s.
+- Supernova Cannon (Mk3 of the Plasma Cannon, Fortress Turret Base): sends a captive sun into the densest crowd within 48 blocks. A dark
+  star opens over them, lifts everyone within 9 blocks and holds them for 1.5 s, then goes supernova for 80 damage. Survivors have no
+  armor for 5 s, and eight fragments leave a ring of burning plasma. 4 Plasma Cells a shot, one every 10 s.
+- Config: ammo_per_shot can be more than 1 now.
+
+Renamed
+- Plasma Repeater -> Plasma Repeater Mk1, Plasma Cannon -> Plasma Cannon Mk1 (your turrets and configs are unchanged).
+```
 
 ## Changelog: 0.6.2
 

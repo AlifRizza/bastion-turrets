@@ -20,6 +20,10 @@
     "lead_accuracy": 0.9,
     "min_range": 4,
     "blast_radius": 4,
-    "blast_damage": 14
+    "blast_damage": 14,
+    "pull_radius": 4,
+    "pull_ticks": 8,
+    "sear_damage": 3,
+    "sear_ticks": 60
   }
 }

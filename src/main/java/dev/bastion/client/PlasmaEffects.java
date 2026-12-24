@@ -18,20 +18,19 @@ import net.minecraft.world.phys.Vec3;
 /** Plasma Repeater and Plasma Cannon (PLAN "Ion Rifle, Plasma Repeater & Plasma Cannon"): glowing balls instead of tracers and a burst where each lands. */
 public final class PlasmaEffects {
     /** Ball radii, well above a bullet tracer's width so plasma reads as balls of energy (user 2026-10-10). */
-    private static final float BOLT = 0.28f, ORB = 0.6f;
+    private static final float BOLT = 0.28f, ORB = 0.6f, SUN = 1.05f;
 
     private PlasmaEffects() {
     }
 
-    /** {@code radius} = the Cannon's blast or the Repeater's splash: the burst is sized to it. */
+    /** {@code radius} = the Repeater's splash: the burst is sized to it. A Cannon's ball only ends here; what follows comes as events (ImplosionEffects). */
     public static void fire(ClientLevel level, TurretFireEvent event, WeaponFx fx, Vec3 muzzle, Vec3 direction, int color, float radius) {
-        boolean cannon = fx == WeaponFx.PLASMA_CANNON;
+        boolean nova = fx == WeaponFx.SUPERNOVA_CANNON, cannon = nova || fx == WeaponFx.PLASMA_CANNON;
         VfxManager.play(fx.muzzle(), muzzle, direction, VfxParams.of().color(color).seed(event.seed()));
         for (TurretFireEvent.Shot shot : event.shots()) {
-            TracerRenderer.spawnOrb(shot.blockState(), muzzle, shot.end(), event.speed(), color, cannon ? ORB : BOLT, cannon ? 3f : 1.5f,
+            TracerRenderer.spawnOrb(shot.blockState(), muzzle, shot.end(), event.speed(), color, nova ? SUN : cannon ? ORB : BOLT, nova ? 6f : cannon ? 3f : 1.5f,
                     (end, normal, hit, blockState) -> {
-                        if (cannon) blast(level, end, normal, hit, color, radius);
-                        else splash(level, end, normal, hit, color, radius);
+                        if (!cannon) splash(level, end, normal, hit, color, radius);
                     });
         }
         TurretFireEffects.playShot(level, event, muzzle, fx, RandomSource.create(event.seed()));
@@ -49,12 +48,13 @@ public final class PlasmaEffects {
      * The Cannon's explosion (after Vic's Point Blank BFG 9000), sized to its radius, and a big green burn on the face it hit
      * or, when it burst on a mob, on the ground below.
      */
-    private static void blast(ClientLevel level, Vec3 end, Vec3 normal, int hit, int color, float radius) {
+    static void blast(ClientLevel level, Vec3 end, Vec3 normal, int rgb, float radius) {
         float scale = radius / 4f;
-        BlastWaves.plasma(level, end, hit == TurretFireEvent.BLOCK ? normal : Vec3.ZERO, radius, color, false);
+        int color = 0xFF000000 | rgb;
+        BlastWaves.plasma(level, end, normal, radius, color, false);
         VfxManager.play(VfxPresets.PLASMA_BURST, end, new Vec3(0, 1, 0), VfxParams.of().color(color).seed(end.hashCode()));
         Vec3 surface = end, face = normal;
-        if (hit != TurretFireEvent.BLOCK) {
+        if (normal.lengthSqr() < 0.5) {
             BlockHitResult down = level.clip(new ClipContext(end, end.add(0, -2.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
             surface = down.getType() == HitResult.Type.BLOCK ? down.getLocation() : null;
             face = new Vec3(0, 1, 0);

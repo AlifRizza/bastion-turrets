@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Laser Rifle and Plasma Cannon charging (the Cannon's orb 1.6x): light gathers at the emitter (muzzle_0) as an orb that grows from a spark to full size over the
+ * Laser Rifle and Plasma Cannon charging (the Cannon's orb 1.6x, the Supernova's 2.6x round its sun): light gathers at the emitter (muzzle_0) as an orb that grows from a spark to full size over the
  * charge and pulses faster as it fills, with a lens-flare streak across it in the last stretch. Particles streaming into
  * it come from LaserEffects. Halo alpha-blended (reads by day), glow and core additive.
  */
@@ -43,10 +43,10 @@ public final class LaserChargeRenderer {
             if (!(level.getBlockEntity(client.pos) instanceof TurretBaseBlockEntity turret) || turret.clientState() != TurretState.CHARGING) continue;
             WeaponData data = turret.inventory().weaponData();
             boolean laser = data != null && BastionWeaponTypes.laser(data.type());
-            boolean plasma = data != null && data.type().equals(BastionWeaponTypes.PLASMA_CANNON.getId());
+            boolean plasma = data != null && BastionWeaponTypes.plasmaCannon(data.type()), nova = data != null && data.type().equals(BastionWeaponTypes.SUPERNOVA_CANNON.getId());
             if (!laser && !plasma) continue;
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
-            orbs.add(new Orb(client.muzzles[0], client.chargeProgress(level.getGameTime(), partialTick, charge), data.energyColor(), plasma ? 1.6f : 1f));
+            orbs.add(new Orb(client.muzzles[0], client.chargeProgress(level.getGameTime(), partialTick, charge), data.energyColor(), nova ? 2.6f : plasma ? 1.6f : 1f));
         }
         if (orbs.isEmpty()) return;
         float time = level.getGameTime() + partialTick;

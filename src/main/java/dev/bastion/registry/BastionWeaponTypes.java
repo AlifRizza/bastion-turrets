@@ -65,7 +65,9 @@ public final class BastionWeaponTypes {
     public static final RegistryObject<WeaponType> REPULSOR_DOME = REGISTER.register("repulsor_dome", RepulsorDomeWeapon::new);
     public static final RegistryObject<WeaponType> ION_RIFLE = REGISTER.register("ion_rifle", IonRifleWeapon::new);
     public static final RegistryObject<WeaponType> PLASMA_REPEATER = REGISTER.register("plasma_repeater", PlasmaRepeaterWeapon::new);
+    public static final RegistryObject<WeaponType> HYPERION_ARRAY = REGISTER.register("hyperion_array", dev.bastion.weapon.types.HyperionArrayWeapon::new);
     public static final RegistryObject<WeaponType> PLASMA_CANNON = REGISTER.register("plasma_cannon", PlasmaCannonWeapon::new);
+    public static final RegistryObject<WeaponType> SUPERNOVA_CANNON = REGISTER.register("supernova_cannon", dev.bastion.weapon.types.SupernovaCannonWeapon::new);
     public static final RegistryObject<WeaponType> JAVELIN = REGISTER.register("javelin", JavelinWeapon::new);
     public static final RegistryObject<WeaponType> BROOD_CANNON = REGISTER.register("brood_cannon", BroodCannonWeapon::new);
     public static final RegistryObject<WeaponType> HIVE_CARRIER = REGISTER.register("hive_carrier", HiveCarrierWeapon::new);
@@ -78,6 +80,11 @@ public final class BastionWeaponTypes {
     /** A charged beam through every target in its line (charge sound and glow, pierce "∞"): the Laser Rifle and the Laser Scythe. */
     public static boolean laser(net.minecraft.resources.ResourceLocation type) {
         return LASER_RIFLE.getId().equals(type) || LASER_SCYTHE.getId().equals(type);
+    }
+
+    /** A charged plasma ball that implodes: the Plasma Cannons and the Supernova Cannon. */
+    public static boolean plasmaCannon(net.minecraft.resources.ResourceLocation type) {
+        return PLASMA_CANNON.getId().equals(type) || SUPERNOVA_CANNON.getId().equals(type);
     }
 
     /** A flame stream on the client (the jet, the pilot light, the roar): the Flamethrower and the Blue Inferno. */

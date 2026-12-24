@@ -139,7 +139,7 @@ public class ClusterBatteryWeapon extends WeaponType {
             if (stack.is(BastionItems.CREATIVE_AMMO.get())) return false;
             if (inventory.isAmmo(stack)) held += stack.getCount();
         }
-        return held < Math.round(data.param("rockets"));
+        return held < Math.round(data.param("rockets")) - 1 + Math.ceil(data.ammoPerShot()); // the turret pays ammo_per_shot for the first
     }
 
     @Override
@@ -424,7 +424,7 @@ public class ClusterBatteryWeapon extends WeaponType {
             ids[i] = bullet.id;
             falling.add(bullet);
         }
-        BastionNetwork.sendNear(bomblet.level(), from, new ClusterSplit(rocket, from, speeds, ids, points.toArray(Vec3[]::new)));
+        BastionNetwork.sendNear(bomblet.level(), from, new ClusterSplit(rocket, from, speeds, ids, points.toArray(Vec3[]::new), -1));
         Bullets.launch(falling);
     }
 }

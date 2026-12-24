@@ -396,7 +396,7 @@ public class TurretSystemsTests {
     /** The Shift tooltip of a module lists the turrets it changes something on, not every turret it fits (user 2026-10-07). */
     @GameTest(template = ARENA, batch = "moduleListsTurretsItWorksOn")
     public static void moduleListsTurretsItWorksOn(GameTestHelper helper) {
-        helper.assertTrue(Set.copyOf(worksOn(BastionItems.COOLANT_LOOP)).equals(Set.of("machine_gun", "machine_gun_mk2", "autocannon", "plasma_repeater")), "Coolant Loop: " + worksOn(BastionItems.COOLANT_LOOP));
+        helper.assertTrue(Set.copyOf(worksOn(BastionItems.COOLANT_LOOP)).equals(Set.of("machine_gun", "machine_gun_mk2", "autocannon", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array")), "Coolant Loop: " + worksOn(BastionItems.COOLANT_LOOP));
         helper.assertTrue(Set.copyOf(worksOn(BastionItems.PENETRATOR)).equals(Set.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "railgun", "anti_air", "anti_air_mk2", "skyguard")),
                 "Penetrator: " + worksOn(BastionItems.PENETRATOR));
         helper.assertTrue(Set.copyOf(worksOn(BastionItems.CHOKE_MODULE)).equals(Set.of("shotgun", "shotgun_mk2", "flak_cannon")), "Choke: " + worksOn(BastionItems.CHOKE_MODULE));

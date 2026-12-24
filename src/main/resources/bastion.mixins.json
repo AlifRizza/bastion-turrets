@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "bastion.refmap.json",
   "mixins": [
+    "LivingEntityAccessor",
     "compat.SporeHowitzerMixin",
     "compat.SporeUtilitiesMixin"
   ],

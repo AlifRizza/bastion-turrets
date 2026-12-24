@@ -8,7 +8,10 @@ import dev.bastion.client.BlastWaves;
 import dev.bastion.client.BurnEffects;
 import dev.bastion.client.ClusterEffects;
 import dev.bastion.client.ShrapnelEffects;
+import dev.bastion.client.ImplosionEffects;
+import dev.bastion.client.SearEffects;
 import dev.bastion.client.StunEffects;
+import dev.bastion.client.SuperheatEffects;
 import dev.bastion.client.ThunderEffects;
 import dev.bastion.client.ClientTurret;
 import dev.bastion.client.ControlHubEffects;
@@ -116,6 +119,9 @@ public final class VfxManager {
         RepulsorEffects.tick();
         BurnEffects.tick(mc.level);
         StunEffects.tick(mc.level);
+        SuperheatEffects.tick(mc.level);
+        SearEffects.tick(mc.level);
+        ImplosionEffects.tick(mc.level);
         ThunderEffects.tick(mc.level);
         ShrapnelEffects.tick();
         BlastWaves.tick();
@@ -133,10 +139,15 @@ public final class VfxManager {
         Camera camera = event.getCamera();
         float partialTick = event.getPartialTick();
         MultiBufferSource buffers = VfxManager::inOrder;
+        if (Minecraft.getInstance().level != null) SuperheatEffects.renderMobs(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level); // on the bodies, under everything
         DecalRenderer.render(poseStack, buffers, camera, partialTick);
         CasingRenderer.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) SmokeTrailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        ImplosionEffects.renderGround(poseStack, buffers, camera, partialTick);
         BlastWaves.render(poseStack, buffers, camera, partialTick); // under the shots, arcs and beams that run through it
+        SuperheatEffects.renderBursts(poseStack, buffers, camera, partialTick);
+        if (Minecraft.getInstance().level != null) SearEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        ImplosionEffects.render(poseStack, buffers, camera, partialTick);
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
         BeamRenderer.render(poseStack, buffers, camera, partialTick);
@@ -183,6 +194,9 @@ public final class VfxManager {
         RepulsorEffects.clear();
         BurnEffects.clear();
         StunEffects.clear();
+        SuperheatEffects.clear();
+        SearEffects.clear();
+        ImplosionEffects.clear();
         ThunderEffects.clear();
         ShrapnelEffects.clear();
         BlastWaves.clear();

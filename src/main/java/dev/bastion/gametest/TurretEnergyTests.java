@@ -1,6 +1,7 @@
 package dev.bastion.gametest;
 
 import dev.bastion.Bastion;
+import dev.bastion.weapon.WeaponDataLoader;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.network.IonField;
 import dev.bastion.registry.BastionBlocks;
@@ -232,14 +233,14 @@ public class TurretEnergyTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(hotAt[0] >= 0, "never overheated, heat " + turret.heat());
-            // +8 a shot, 4 shots/s, -15/s: ~23 shots (~113 damage at 4.92 a shot after the husk's armour).
-            helper.assertTrue(atHot[0] >= 70 && atHot[0] <= 150, "overheated after ~" + atHot[0] / 4.92f + " shots, expected 15-30");
+            // +8 a shot, 4 shots/s, -15/s: ~23 shots, each up to 6.2 after the husk's armour (Superheated: +25% from the sixth on).
+            helper.assertTrue(atHot[0] >= 85 && atHot[0] <= 185, "overheated after ~" + atHot[0] / 6.2f + " shots, expected 15-30");
             helper.assertTrue(helper.getTick() >= hotAt[0] + 50, "venting");
             helper.assertTrue(lost(husk) == settled[0], "fired while venting");
         });
     }
 
-    /** One Plasma Cell = 10 shots: the lone husk loses ~49 and the turret runs dry. */
+    /** One Plasma Cell = 10 shots: the lone husk loses ~58 (5 a shot, 6.25 once it is Superheated through) and the turret runs dry. */
     @GameTest(template = RANGE, timeoutTicks = 200, batch = "repeaterTenShotsPerCell")
     public static void repeaterTenShotsPerCell(GameTestHelper helper) {
         TurretBaseBlockEntity turret = mount(helper, REPEATER, BastionItems.PLASMA_REPEATER_TURRET.get());
@@ -247,7 +248,7 @@ public class TurretEnergyTests {
         LivingEntity husk = tank(helper, new BlockPos(8, 2, 5));
         helper.succeedWhen(() -> {
             helper.assertTrue(turret.state() == TurretState.NO_AMMO, "still firing, state " + turret.state());
-            helper.assertTrue(lost(husk) >= 45 && lost(husk) <= 50.5f, "10 shots should take ~49, took " + lost(husk));
+            helper.assertTrue(lost(husk) >= 54 && lost(husk) <= 59.5f, "10 shots should take ~58, took " + lost(husk));
         });
     }
 
@@ -337,8 +338,8 @@ public class TurretEnergyTests {
         LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(9, 2, 5));
         var level = helper.getLevel();
         helper.runAtTickTime(20, () -> Bullets.launch(Bullets.create(level, List.of(helper.absoluteVec(new Vec3(2.5, 2.5, 3.5))),
-                List.of(new Vec3(1, 0, 0)), 0.8, 20, 0, HUSKS, PlasmaCannonWeapon.orb(level, 18, new PlasmaCannonWeapon.Blast(4, 14), HUSKS,
-                        BastionDamageTypes.of(level, BastionDamageTypes.TURRET_PLASMA)))));
+                List.of(new Vec3(1, 0, 0)), 0.8, 20, 0, HUSKS, PlasmaCannonWeapon.orb(level, 18, PlasmaCannonWeapon.rule(WeaponDataLoader.get(Bastion.id("plasma_cannon")), 1, false), HUSKS,
+                        BastionDamageTypes.of(level, BastionDamageTypes.TURRET_PLASMA), null))));
         helper.succeedWhen(() -> {
             helper.assertTrue(lost(beside) >= 6.5f && lost(behind) >= 6.5f, "blast took " + lost(beside) + " beside, " + lost(behind) + " behind the wall");
             helper.assertTrue(lost(cow) == 0, "the cow was hit");

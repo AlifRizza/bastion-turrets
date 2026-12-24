@@ -1,5 +1,7 @@
 package dev.bastion.client.render;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.Util;
@@ -104,6 +106,37 @@ public final class BastionRenderTypes extends RenderType {
                     .setLayeringState(POLYGON_OFFSET_LAYERING)
                     .createCompositeState(false)));
 
+    /**
+     * Light shining out of a mob, drawn over its own model a second time (SuperheatEffects): the colour is added, the alpha
+     * darkens the mob underneath (premultiplied), and only on the very pixels the model drew (equal depth, as the
+     * enchantment glint does it), so holes in its texture stay holes.
+     */
+    private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("bastion_premultiplied", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+    }, () -> {
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+
+    private static final Function<ResourceLocation, RenderType> MODEL_HEAT = Util.memoize(texture -> heat(texture, EQUAL_DEPTH_TEST, NO_LAYERING));
+    /** For a model that is not drawn twice at the same spot (an angry Enderman trembles): on its faces or a hair in front. */
+    private static final Function<ResourceLocation, RenderType> LOOSE_MODEL_HEAT = Util.memoize(texture -> heat(texture, LEQUAL_DEPTH_TEST, POLYGON_OFFSET_LAYERING));
+
+    private static RenderType heat(ResourceLocation texture, DepthTestStateShard depth, LayeringStateShard layering) {
+        return create("bastion_model_heat", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 4096, false, false,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                        .setTextureState(new TextureStateShard(texture, true, false))
+                        .setTransparencyState(PREMULTIPLIED)
+                        .setDepthTestState(depth)
+                        .setLayeringState(layering)
+                        .setCullState(NO_CULL)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setOverlayState(OVERLAY)
+                        .createCompositeState(false));
+    }
+
     private BastionRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
                                boolean crumbling, boolean sort, Runnable setup, Runnable clear) {
         super(name, format, mode, bufferSize, crumbling, sort, setup, clear);
@@ -132,6 +165,11 @@ public final class BastionRenderTypes extends RenderType {
     /** Vertex order as {@link #smoothLit}; additive, use LightTexture.FULL_BRIGHT. */
     public static RenderType smoothGlow(ResourceLocation texture) {
         return SMOOTH_GLOW.apply(texture);
+    }
+
+    /** Vertex order: position, colour, uv, overlay, light, normal (a model's own). */
+    public static RenderType modelHeat(ResourceLocation texture, boolean loose) {
+        return (loose ? LOOSE_MODEL_HEAT : MODEL_HEAT).apply(texture);
     }
 
     /** Placement hologram boxes: flat colour, translucent, both sides, no depth write. */

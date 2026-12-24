@@ -535,6 +535,18 @@ public final class VfxPresets {
     /** A small burn on the struck block that fades within ~2 s. */
     public static final VfxPreset PLASMA_SCORCH = v -> v.scorch(0.35f, 40);
 
+    /** Hot air off a Superheated mob (SuperheatEffects). */
+    public static final VfxPreset SUPERHEAT_STEAM = v -> v
+            .burst(BastionParticles.SMOKE_PUFF.get(), 1, UP, 20, 0.035f, 0.8f, 22, Curve.EASE_OUT, 0x58D8FFE2);
+
+    /** A drop of molten armour falling off a molten mob. */
+    public static final VfxPreset MOLTEN_DROP = v -> v
+            .burst(BastionParticles.SPARK.get(), 1, v.direction(), 30, 0.05f, 0.7f, 14, Curve.LINEAR, 0xFFCFFFDC);
+
+    /** Beside a Plasma Meltdown's strings: a spray of sparks. No light: a chain sets off many at once. */
+    public static final VfxPreset MELTDOWN = v -> v
+            .burst(BastionParticles.SPARK.get(), 7, UP, 170, 0.4f, 0.7f, 9, Curve.LINEAR, v.params().color());
+
     /** The big ball leaving the barrel: a flash in a white one, a wide ring, a puff of smoke, a hard light, a kick. */
     public static final VfxPreset PLASMA_CANNON_MUZZLE = v -> v
             .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 5f, 4, Curve.PULSE, v.params().color())
@@ -555,6 +567,23 @@ public final class VfxPresets {
             .shake(0.6f, 12)
             .flash(0.3f, 10);
 
+    /** A Plasma Cannon's ball collapsing (ImplosionEffects draws it): only its light. */
+    public static final VfxPreset IMPLOSION = v -> v.light(12, 8);
+    /** A Supernova's dark star opening: light and a low tremble while it holds. */
+    public static final VfxPreset SINGULARITY = v -> v.light(15, 30).shake(0.18f, 30);
+    public static final VfxPreset SUPERNOVA = v -> v
+            .burst(BastionParticles.SPARK.get(), 44, UP, 180, 1.2f, 1.5f, 20, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.EMBER.get(), 30, UP, 120, 0.3f, 1.1f, 60, Curve.FLICKER, v.params().color())
+            .light(15, 20)
+            .shake(1.1f, 24)
+            .flash(0.55f, 12);
+    public static final VfxPreset SUPERNOVA_MUZZLE = v -> v
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 8f, 5, Curve.PULSE, v.params().color())
+            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 4f, 4, Curve.PULSE, 0xFFEAFFF6)
+            .ring(BastionParticles.MUZZLE_RING.get(), v.origin().add(v.direction().scale(1.2)), v.direction(), 0.1f, 5f, 9, Curve.EASE_OUT, v.params().color())
+            .burst(BastionParticles.SPARK.get(), 16, v.direction(), 40, 0.8f, 1f, 12, Curve.LINEAR, v.params().color())
+            .light(15, 6)
+            .shake(0.55f, 14);
     /** The blast's burn on the ground or the struck face: glows green and cools, about 3.5 blocks across, fades in ~15 s. */
     public static final VfxPreset PLASMA_SCORCH_BIG = v -> v.scorch(1.8f * v.params().scale(), 300);
 
@@ -789,6 +818,8 @@ public final class VfxPresets {
         ALL.put("plasma_scorch", PLASMA_SCORCH);
         ALL.put("plasma_cannon_muzzle", PLASMA_CANNON_MUZZLE);
         ALL.put("plasma_burst", PLASMA_BURST);
+        ALL.put("supernova", SUPERNOVA);
+        ALL.put("supernova_muzzle", SUPERNOVA_MUZZLE);
         ALL.put("plasma_scorch_big", PLASMA_SCORCH_BIG);
         ALL.put("flak_pellet_blast", FLAK_PELLET_BLAST);
         ALL.put("cluster_launch", CLUSTER_LAUNCH);

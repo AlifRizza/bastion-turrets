@@ -151,6 +151,14 @@ Dibuat dengan alur CLAUDE.md "Hybrid SFX Design & Sample Kitbashing Workflow", d
 | `cluster.tail` | launch, thoomp dan raungan yang sama diredam 900 Hz + gema 2 dtk; -18,5 LUFS; didengar sampai 112 blok | clean; "a deep cinematic boom" z +3,4; p_real 0,54 |
 | `cluster.split` (2) | letupan katalog -3 st + desis launch (high-pass 1,2 kHz) 9 dB di bawah, 0,36 dtk; true peak -3,5 dBTP; sekali per salvo | clean; "a punchy impact hit" z +3,7; p_real 0,61 / 0,85 |
 | `cluster.bomblet` (3) | kedua ledakan take Missile Launcher (1,89 / 5,17 dtk, dipotong dari puncaknya) +2..+4 st, high-pass 90 Hz (tanpa itu terbaca kick drum), diperpendek (ring 0,27 dtk), letupan katalog 6 dB di bawah; -18,8..-19,3 LUFS, true peak ≤ -2,7 dBTP; paling banyak 4 dari 24 bom yang berbunyi per salvo | clean; "a small explosion" z +2,8 / +3,4 / +3,1; p_real 0,63 / 0,83 / 0,52 |
+| `hyperion.fire` (3) | 0.6.3, `hyperion_sfx()` (`cut_sfx.py --only hyperion`): tiga tembakan Repeater dari take user (`plasma_gun.mp3` 3,08-3,82 dtk) -3..-4 st, gonggongan tembakan Plasma Cannon (`plasma_cannon_generated.wav`, high-pass 700 Hz, +3 st) 7 dB di bawah, high-pass 70 Hz (10 per detik: low end-nya menumpuk), 0,3 dtk; true peak ≤ -2,0 dBTP; didengar sampai 40 blok | clean (3/3); "a sci-fi plasma gun shot" z +4,0; p_real 0,22 (energi sintetis, wajar); jadwal game z +4,8 untuk "a rapid fire plasma minigun" |
+| `hyperion.vent` | peluruhan ledakan Plasma Cannon jadi napas uap (`texture`, high-pass 900 Hz), charge udara katalog (`sfx/earshot/charge_air.wav`) dibalik, clank 15 dB di bawah; -20,5 LUFS; 2,4 dtk; didengar sampai 32 blok | clean; "steam venting" z +2,8; p_real 0,82 |
+| `meltdown.burst` (3) | crack take Tesla (3,302 / 8,185 dtk) +1,5 st di atas ledakan Plasma Cannon (2,36 / 5,62 dtk) +3..+5 st yang dipotong pendek 3 dB di bawah, letupan katalog 9 dB di bawah; -17,9..-19,8 LUFS; paling banyak 4 bunyi per 10 tick | clean (3/3); "an electric energy burst" z +2,7..+2,8; p_real 0,65 |
+| `plasma_cannon.implode` (2) | 0.6.3, `supernova_sfx()` (`cut_sfx.py --only supernova`): ledakan Plasma Cannon (2,36 / 5,62 dtk) +1,5 / +2,5 st diputar mundur, tarikan napas katalog 4 dB di bawah, membesar 0,42 dtk lalu berhenti tepat saat `plasma_cannon.hit` masuk; -16,4 / -16,8 LUFS, true peak ≤ -2,7 dBTP; didengar sampai 40 blok | 1 dari 2 clean, varian 0 "tail cut" (disengaja: ledakan menyambungnya); "a fast whoosh" z +3,3 |
+| `supernova.charge` | charge Plasma Cannon satu oktaf turun dan dua kali lebih panjang (2 dtk = charge_ticks 40), whoosh dalam katalog dibalik 7 dB di bawah; -19,7 LUFS | clean; "a deep cinematic whoosh" z +3,1 |
+| `supernova.fire` | tembakan Plasma Cannon -5 st, sub kick, boom, dan whoosh katalog; -15,1 LUFS; didengar sampai 72 blok | clean |
+| `supernova.hold` | peluruhan Plasma Cannon -7 st yang berdenyut makin cepat (6 ke 22 kali per dtk), dengung Tesla, ledakan besar katalog dibalik di akhir; 1,5 dtk = pull_ticks 30; -21,1 LUFS, true peak -2,1 dBTP | clean; "a deep cinematic whoosh" z +3,2 |
+| `supernova.burst` (2) | ledakan besar katalog (seed 3 dan 7) + ledakan Plasma Cannon -5 st + crack Tesla -4 st + sub punch + gema lapangan; -15,9 / -17,2 LUFS, true peak ≤ -1,1 dBTP; didengar sampai 112 blok | clean; "an explosion" z +4,3 |
 | field Static Field | memakai `tesla.crackle` yang sudah ada, pitch ~0,7, volume 0,35, dua kali per detik (ThunderEffects) | – |
 
 Dengar dulu: `build/sfx-sheets/060_hybrid_schedule.wav` (Autocannon dekat 0,0 s / jauh 3,2 s, Flak 6,2 s, Anti-Air dekat
@@ -159,6 +167,10 @@ Dengar dulu: `build/sfx-sheets/060_hybrid_schedule.wav` (Autocannon dekat 0,0 s 
 Dengar dulu (0.6.1): `build/sfx-sheets/061_thunderhead_schedule.wav` (charge 0-2 dtk, 5 sambaran berjeda 0,2 dtk, lalu crackle field 3 dtk): puncak -2,0 dBFS, -14,7 LUFS, tanpa clipping.
 
 Dengar dulu (0.6.2): `build/sfx-sheets/062_cluster_schedule.wav` (salvo 0,2 dtk, pecah 2,2 dtk, empat bom mulai 2,65 dtk berjeda 0,2 dtk, salvo jauh 4,6 dtk): puncak -0,3 dBFS, -14,6 LUFS, tanpa clipping. Belum didengar user.
+
+Dengar dulu (0.6.3): `build/sfx-sheets/063_hyperion_schedule.wav` (tembakan 0,2-3,2 dtk dengan enam Meltdown, vent 3,6 dtk, tiga Meltdown mulai 6,6 dtk, empat tembakan Repeater mulai 8,4 dtk sebagai pembanding).
+
+Dengar dulu (0.6.3, Cannon): `build/sfx-sheets/064_supernova_schedule.wav` (dua tembakan Mk1 dengan sedotan dan ledakan mulai 0,2 dan 2,9 dtk; Supernova: charge 6,4 dtk, tembak 8,4, tahan 9,6, supernova 11,1): puncak -3,1 dBFS. Belum didengar user.
 
 ## Prompt MiniMax H3 per turret (untuk SFX berikutnya)
 

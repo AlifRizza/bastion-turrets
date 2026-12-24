@@ -20,6 +20,9 @@ public final class BastionDamageTypes {
     /** Plasma Repeater and Plasma Cannon; not in is_fire, so fire-immune mobs still take it. */
     public static final ResourceKey<DamageType> TURRET_PLASMA = ResourceKey.create(Registries.DAMAGE_TYPE, Bastion.id("turret_plasma"));
 
+    /** Ionized Searing (turret.Searing); in minecraft:bypasses_armor, not a fire. */
+    public static final ResourceKey<DamageType> TURRET_SEAR = ResourceKey.create(Registries.DAMAGE_TYPE, Bastion.id("turret_sear"));
+
     private BastionDamageTypes() {
     }
 

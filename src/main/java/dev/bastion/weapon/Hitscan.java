@@ -4,6 +4,7 @@ import dev.bastion.api.TurretHitEvent;
 import dev.bastion.compat.TargetDummyCompat;
 import dev.bastion.damage.BastionDamageTypes;
 import dev.bastion.damage.TurretHurtSounds;
+import dev.bastion.mixin.LivingEntityAccessor;
 import dev.bastion.turret.TurretHitboxEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -27,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /** Instant-hit shots shared by every MVP weapon (PLAN 7): one ray per bullet or pellet. */
@@ -136,6 +138,20 @@ public final class Hitscan {
         boolean hurt = TurretHurtSounds.hurt(target, source, amount);
         TargetDummyCompat.afterTurretHurt(target); // and its DPS
         return hurt;
+    }
+
+    /**
+     * Runs {@code hits} on {@code target} and puts vanilla's hurt cooldown back as it was. A rapid weapon otherwise keeps
+     * its target in a cooldown of its own for good, and a player's blow counts only for what it exceeds that hit by.
+     * Returns what {@code hits} does: whether they landed.
+     */
+    public static boolean aside(Entity target, BooleanSupplier hits) {
+        int cooldown = target.invulnerableTime;
+        float last = target instanceof LivingEntityAccessor living ? living.bastion$lastHurt() : 0;
+        boolean landed = hits.getAsBoolean();
+        target.invulnerableTime = cooldown;
+        if (target instanceof LivingEntityAccessor living) living.bastion$lastHurt(last);
+        return landed;
     }
 
     /** A hit with a real impact point: {@link TurretHitEvent} first (body-part mods), then the damage. */

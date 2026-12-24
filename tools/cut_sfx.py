@@ -422,6 +422,76 @@ def cluster_sfx():
     write("cluster/tail.ogg", level(finish(stack(3.0, (muffle(far, 900), 0, 0), (outdoor(far[:int(0.8 * RATE)], 2.0, 0.55, 700, seed=46), 0.05, -6)), 0.8), -20.5))
 
 
+def hyperion_sfx():
+    """Hyperion Plasma Array and Plasma Meltdown (0.6.3, spec 2026-12-23). Shot: the Repeater's own three (user's
+    plasma_gun.mp3), 3 to 4 semitones down with the Plasma Cannon's bark (its take's shot, high-passed) on top, short: ten a
+    second run into one stream, so each is a few dB under a Repeater shot. Vent: the Cannon's long decay turned to a steady
+    breath (texture), a catalogue air charge let out over it, a clank as the fins open. Meltdown: the Tesla take's crack, a
+    little up, on the Cannon's hit 4 semitones up and cut short, with a pop for its edge: wet and electric, no boom."""
+    gun = load("plasma_gun.mp3")
+    cannon = scaled(load("plasma_cannon_generated.wav"), 1.33, 1.63, -14.0)
+    tesla = scaled(load("tesla_coil_generated.wav"), 3.31, 3.61, -14.0)
+    bark = peaked(highpass(pitch(cut(cannon, 1.33, 1.60, fade_in=0.002, fade_out=0.15), 2 ** (3 / 12)), 700))
+    for v, (t0, t1) in enumerate(((3.082, 3.322), (3.322, 3.572), (3.572, 3.822))):
+        shot = peaked(pitch(cut(gun, t0, t1, fade_in=0.001, fade_out=0.08), 2 ** (-(3 + 0.5 * v) / 12)))
+        write(f"hyperion/fire_{v}.ogg", level(finish(highpass(stack(0.30, (shot, 0, 0), (bark, 0.004, -7)), 70), 0.12, ring=0.075), -18.5, peak_cap=-2.0))
+    breath = peaked(texture(cannon, ((2.9, 4.4), (6.2, 7.1)), 2.4, seed=91))
+    breath = highpass(breath, 900) * np.exp(-np.arange(len(breath)) / RATE / 1.0)  # steam, not a rumble: it read as an explosion with its low end
+    air = peaked(load("earshot/charge_air.wav"))[::-1]  # let out, not drawn in
+    clank = peaked(load("earshot/clank.wav"))
+    write("hyperion/vent.ogg", level(finish(stack(2.4, (peaked(breath), 0, 0), (highpass(air[:int(1.6 * RATE)], 600), 0.02, -4), (highpass(clank, 200), 0.0, -15)), 0.8), -22.0, peak_cap=-2.0))
+    for v, (zap, hit, up) in enumerate(((3.302, 0, 4), (8.185, 1, 3), (3.302, 1, 5))):
+        crack = peaked(pitch(cut(tesla, zap, zap + 0.22, fade_in=0.001, fade_out=0.12), 2 ** (1.5 / 12)))
+        t0 = (2.36, 5.62)[hit]
+        splash = peaked(highpass(pitch(cut(cannon, t0, t0 + 0.8, fade_in=0.002, fade_out=0.4), 2 ** (up / 12)), 110))
+        pop = peaked(cut(load(f"earshot/pop_{v}.wav"), 0.0, 0.3, fade_in=0.001, fade_out=0.12))
+        write(f"hyperion/meltdown_{v}.ogg", level(finish(stack(0.6, (splash, 0, -3), (crack, 0, 0), (pop, 0, -9)), 0.25, ring=0.22), -21.5, peak_cap=-3.0))
+
+
+def supernova_sfx():
+    """Plasma Cannon implosion and Supernova Cannon (0.6.3, spec 2026-12-24). Implode (0.42 s: Mk1's pull is 8 ticks, Mk2's
+    6): the Cannon's own hit played backwards, a semitone or two up, inside a catalogue breath drawn in; it swells and stops
+    dead where the hit (cannon_hit) comes in. Charge (2 s = charge_ticks 40): the Cannon's charge an octave down and twice as
+    long over a reversed deep whoosh. Fire: the Cannon's shot 5 semitones down, a kick and a deep whoosh as the sun leaves.
+    Hold (1.5 s = pull_ticks 30): the Cannon's decay turned to a groan 7 semitones down that beats faster and faster, the
+    Tesla's buzz in it, a huge explosion backwards into the end. Burst: that explosion (two catalogue renders, learned from
+    public-domain recordings), the Cannon's hit 5 semitones down and the Tesla's crack on its edge, its echo off open ground."""
+    cannon = scaled(load("plasma_cannon_generated.wav"), 1.33, 1.63, -14.0)
+    tesla = scaled(load("tesla_coil_generated.wav"), 3.31, 3.61, -14.0)
+    huge = [highpass(load(f"earshot/explosion_huge_{n}.wav"), 28) for n in (3, 7)]
+    breath, reverse = load("earshot/rise_breath_6.wav"), load("earshot/rise_reverse_4.wav")
+    for v, (t0, up, air) in enumerate(((2.36, 1.5, breath), (5.62, 2.5, reverse))):
+        back = peaked(pitch(cut(cannon, t0, t0 + 0.5, fade_in=0.001, fade_out=0.1), 2 ** (up / 12))[::-1])
+        back = back[-int(0.42 * RATE):]
+        end = int(np.argmax(np.abs(air))) + int(0.01 * RATE)
+        drawn = peaked(air[max(0, end - int(0.42 * RATE)):end])
+        swell = np.linspace(0.12, 1, int(0.42 * RATE)) ** 1.6
+        x = stack(0.42, (back, 0.42 - len(back) / RATE, 0), (highpass(drawn, 300), 0.42 - len(drawn) / RATE, -4)) * swell
+        write(f"plasma/cannon_implode_{v}.ogg", level(finish(x, 0.035), -18.5, peak_cap=-3.0))
+    charge = pitch(cut(cannon, 0.325, 1.33, fade_in=0.002, fade_out=0.003), 0.5)
+    air = load("earshot/whoosh_deep_5.wav")[::-1]
+    write("supernova/charge.ogg", level(finish(stack(2.0, (peaked(charge), 0, 0), (peaked(air), 2.0 - len(air) / RATE, -7)), 0.03), -17.0, peak_cap=-2.0))
+    shot = peaked(pitch(cut(cannon, 1.33, 2.30, fade_in=0.002, fade_out=0.35), 2 ** (-5 / 12)))
+    kick, whoosh = peaked(load("earshot/sub_kick.wav")), peaked(load("earshot/whoosh_deep_5.wav"))
+    write("supernova/fire.ogg", level(finish(stack(2.1, (shot, 0, 0), (kick, 0, -5), (peaked(load("earshot/boom_deep_2.wav")), 0, -8), (whoosh, 0.06, -9)), 0.6), -16.5, peak_cap=-1.5))
+    n = int(1.5 * RATE)
+    t = np.arange(n) / RATE
+    groan = peaked(pitch(texture(cannon, ((2.9, 4.4), (6.2, 7.1)), 1.1, seed=33), 2 ** (-7 / 12)))[:n]
+    groan = np.pad(groan, (0, n - len(groan))) * (0.62 + 0.38 * np.sin(2 * np.pi * (6 * t + 5.5 * t ** 2)))  # 6 to 22 beats a second
+    buzz = peaked(texture(tesla, ((7.62, 8.15),), 1.5, grain=0.12, seed=22))
+    k = int(np.argmax(np.abs(huge[0])))
+    into = peaked(huge[0][k:k + int(0.9 * RATE)])[::-1]
+    x = stack(1.5, (groan * (0.35 + 0.65 * t / 1.5), 0, 0), (buzz * (t / 1.5) ** 2, 0, -8), (into * np.linspace(0, 1, len(into)) ** 2, 0.6, -3))
+    write("supernova/hold.ogg", level(finish(x, 0.02), -16.5, peak_cap=-2.0))
+    for v, boom in enumerate(huge):
+        k = max(0, int(np.argmax(np.abs(boom))) - int(0.01 * RATE))
+        boom = peaked(cut(boom[k:], 0, 3.6, fade_in=0.002, fade_out=1.4))
+        hit = peaked(pitch(cut(cannon, (2.36, 5.62)[v], (2.36, 5.62)[v] + 1.6, fade_in=0.001, fade_out=0.9), 2 ** (-5 / 12)))
+        crack = peaked(pitch(cut(tesla, 3.302, 3.50, fade_in=0.001, fade_out=0.1), 2 ** (-4 / 12)))
+        dry = stack(4.4, (boom, 0, 0), (hit, 0, -2), (crack, 0, -6), (peaked(load("earshot/sub_punch.wav")), 0, -5))
+        write(f"supernova/burst_{v}.ogg", level(finish(stack(4.4, (dry, 0, 0), (outdoor(dry[:int(1.2 * RATE)], 2.6, 0.8, 1400, 61 + v), 0.05, -7)), 1.4), -15.5, peak_cap=-2.0))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -436,6 +506,15 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
     thunderhead_sfx()
     sys.exit()
 
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "hyperion":
+    hyperion_sfx()
+    sys.exit()
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "supernova":
+    supernova_sfx()
+    sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "cluster":
     cluster_sfx()
@@ -728,3 +807,5 @@ if __name__ == "__main__":
     hybrid_060()
     thunderhead_sfx()
     cluster_sfx()
+    hyperion_sfx()
+    supernova_sfx()

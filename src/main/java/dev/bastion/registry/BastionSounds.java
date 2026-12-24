@@ -85,9 +85,18 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> ION_FIRE = register("ion.fire");
     public static final RegistryObject<SoundEvent> PLASMA_REPEATER_FIRE = register("plasma_repeater.fire");
     public static final RegistryObject<SoundEvent> PLASMA_VENT = register("plasma.vent");
+    // Hyperion Plasma Array and Plasma Meltdown (0.6.3).
+    public static final RegistryObject<SoundEvent> HYPERION_FIRE = register("hyperion.fire");
+    public static final RegistryObject<SoundEvent> HYPERION_VENT = register("hyperion.vent");
+    public static final RegistryObject<SoundEvent> MELTDOWN_BURST = register("meltdown.burst");
     public static final RegistryObject<SoundEvent> PLASMA_CANNON_CHARGE = register("plasma_cannon.charge");
     public static final RegistryObject<SoundEvent> PLASMA_CANNON_FIRE = register("plasma_cannon.fire");
     public static final RegistryObject<SoundEvent> PLASMA_CANNON_HIT = register("plasma_cannon.hit");
+    public static final RegistryObject<SoundEvent> PLASMA_CANNON_IMPLODE = register("plasma_cannon.implode");
+    public static final RegistryObject<SoundEvent> SUPERNOVA_CHARGE = register("supernova.charge");
+    public static final RegistryObject<SoundEvent> SUPERNOVA_FIRE = register("supernova.fire");
+    public static final RegistryObject<SoundEvent> SUPERNOVA_HOLD = register("supernova.hold");
+    public static final RegistryObject<SoundEvent> SUPERNOVA_BURST = register("supernova.burst");
     // Turret Control Hub (PLAN "Turret Control Hub"); placeholders until docs/SOUND_SHEET.md is done.
     public static final RegistryObject<SoundEvent> CONTROL_HUB_ONLINE = register("control_hub.online");
     public static final RegistryObject<SoundEvent> CONTROL_HUB_OFFLINE = register("control_hub.offline");

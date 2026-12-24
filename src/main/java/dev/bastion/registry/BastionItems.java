@@ -101,6 +101,12 @@ public final class BastionItems {
     /** Rapid plasma balls that splash; heats up and vents like the Machine Gun; Plasma Cells. */
     public static final RegistryObject<WeaponModuleItem> PLASMA_REPEATER_TURRET = REGISTER.register("plasma_repeater_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_repeater")));
+    /** Plasma Repeater Mk2 (0.6.3): more damage, up to 8 stacks of Superheated, and they slow; same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> PLASMA_REPEATER_TURRET_MK2 = REGISTER.register("plasma_repeater_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_repeater_mk2"), BaseKind.STANDARD, "plasma_repeater_turret"));
+    /** Hyperion Plasma Array (0.6.3, Mk3 of the Plasma Repeater): ten balls a second and the chained Plasma Meltdown; Large Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> HYPERION_ARRAY_TURRET = REGISTER.register("hyperion_array_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("hyperion_array"), BaseKind.LARGE));
     // Big modules: Large Turret Base only.
     public static final RegistryObject<WeaponModuleItem> MISSILE_LAUNCHER_TURRET = REGISTER.register("missile_launcher_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("missile_launcher"), true));
@@ -122,9 +128,15 @@ public final class BastionItems {
     /** Throws every mob around it away from the turrets, no damage; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> REPULSOR_DOME_TURRET = REGISTER.register("repulsor_dome_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("repulsor_dome"), true));
-    /** A big slow plasma ball that bursts into a ring of twelve small ones; Plasma Cells. */
+    /** A big slow plasma ball that pulls everyone around it together, then bursts and sears them; Plasma Cells. */
     public static final RegistryObject<WeaponModuleItem> PLASMA_CANNON_TURRET = REGISTER.register("plasma_cannon_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_cannon"), true));
+    /** Plasma Cannon Mk2 (0.6.3): a stronger, wider pull, and those it throws together hurt each other; same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> PLASMA_CANNON_TURRET_MK2 = REGISTER.register("plasma_cannon_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_cannon_mk2"), BaseKind.LARGE, "plasma_cannon_turret"));
+    /** Supernova Cannon (0.6.3, Mk3 of the Plasma Cannon): holds a whole crowd in the air, then a supernova; Fortress Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> SUPERNOVA_CANNON_TURRET = REGISTER.register("supernova_cannon_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("supernova_cannon"), BaseKind.FORTRESS));
     /** Anti-Air Turret (0.6.0, user 2026-11-21): flying mobs only, four barrels, Large Turret Base. */
     public static final RegistryObject<WeaponModuleItem> ANTI_AIR_TURRET = REGISTER.register("anti_air_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("anti_air"), BaseKind.LARGE));
@@ -253,6 +265,7 @@ public final class BastionItems {
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
             "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
+            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -283,6 +296,8 @@ public final class BastionItems {
         if (module == LASER_RIFLE_TURRET.get()) return List.of(LASER_RIFLE_TURRET_MK2.get(), LASER_SCYTHE_TURRET.get());
         if (module == ANTI_AIR_TURRET.get()) return List.of(ANTI_AIR_TURRET_MK2.get(), SKYGUARD_TURRET.get());
         if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
+        if (module == PLASMA_REPEATER_TURRET.get()) return List.of(PLASMA_REPEATER_TURRET_MK2.get(), HYPERION_ARRAY_TURRET.get());
+        if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
         if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());
         return List.of();
     }

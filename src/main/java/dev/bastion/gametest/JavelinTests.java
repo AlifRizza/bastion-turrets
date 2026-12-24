@@ -73,7 +73,7 @@ public class JavelinTests {
         helper.getLevel().getEntitiesOfClass(JavelinMissileEntity.class, new AABB(centre, centre).inflate(120)).forEach(Entity::discard);
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
-                for (int y = 1; y < 8; y++) helper.setBlock(sky(helper, x, y, z), Blocks.AIR);
+                for (int y = 1; y < 12; y++) helper.setBlock(sky(helper, x, y, z), Blocks.AIR); // the Cluster Battery tests leave roofs here, up to 9
                 helper.setBlock(sky(helper, x, 0, z), Blocks.STONE);
             }
         }
@@ -337,7 +337,8 @@ public class JavelinTests {
         helper.getLevel().addFreshEntity(new JavelinMissileEntity(helper.getLevel(), turret.getBlockPos().offset(0, 0, 30), 40, 15, 6)
                 .fly(silo, bunch.get(0), bunch.get(0).position(), 60, 0, 300, 0, 20)); // still climbing all test long
         helper.succeedWhen(() -> {
-            helper.assertTrue(turret.target() == lone, "target " + turret.target() + ", not the lone husk (the bunch already has a missile coming)");
+            helper.assertTrue(turret.target() == lone, "target " + turret.target() + ", not the lone husk (the bunch already has a missile coming); state " + turret.state()
+                    + ", lone husk alive " + lone.isAlive() + " at " + lone.position().subtract(Vec3.atLowerCornerOf(turret.getBlockPos())) + ", bunch " + bunch.stream().map(LivingEntity::isAlive).toList());
             done(helper, turret);
         });
     }
@@ -605,3 +606,4 @@ public class JavelinTests {
         });
     }
 }
+
