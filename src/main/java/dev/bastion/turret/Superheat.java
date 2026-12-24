@@ -5,14 +5,12 @@ import dev.bastion.config.BastionConfig;
 import dev.bastion.network.BastionNetwork;
 import dev.bastion.network.SuperheatSync;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -138,11 +136,10 @@ public final class Superheat {
         if (share != 0) instance.addTransientModifier(new AttributeModifier(id, "Bastion superheat", share, AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
-    @SubscribeEvent
-    public static void onHurt(LivingHurtEvent event) {
-        if (HEATED.isEmpty() || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        Heat heat = HEATED.get(event.getEntity());
-        if (heat != null) event.setAmount(event.getAmount() * (float) (1 + heat.effective() * BastionConfig.SUPERHEAT_DAMAGE.get()));
+    /** How much more everything hurts it now (DamageBonus; 0.4 = 40 %). */
+    public static double bonus(LivingEntity entity) {
+        Heat heat = HEATED.isEmpty() ? null : HEATED.get(entity);
+        return heat == null ? 0 : heat.effective() * BastionConfig.SUPERHEAT_DAMAGE.get();
     }
 
     @SubscribeEvent

@@ -44,6 +44,12 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> SNIPER_CHARGE = register("sniper.charge");
     public static final RegistryObject<SoundEvent> SNIPER_FIRE = register("sniper.fire");
     public static final RegistryObject<SoundEvent> SNIPER_FIRE_TAIL = register("sniper.fire_tail");
+    public static final RegistryObject<SoundEvent> REAPER_FIRE = register("reaper.fire");
+    public static final RegistryObject<SoundEvent> REAPER_FIRE_TAIL = register("reaper.fire_tail");
+    /** Its bullet bending towards the next target; higher with every turn. */
+    public static final RegistryObject<SoundEvent> REAPER_TURN = register("reaper.turn");
+    /** A Hunter's Mark snapping shut (Longshot Mk2, Reaper Marksman). */
+    public static final RegistryObject<SoundEvent> REAPER_MARK = register("reaper.mark");
 
     public static final RegistryObject<SoundEvent> ROCKET_LAUNCH = register("rocket.launch");
     public static final RegistryObject<SoundEvent> ROCKET_LAUNCH_TAIL = register("rocket.launch_tail");

@@ -1,4 +1,4 @@
-# Daftar turret (2026-12-24, 0.6.4)
+# Daftar turret (2026-12-24, 0.6.5)
 
 Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata singkat + Mk, Mk3 = [codename] [tipe], tanpa kata "Turret"; sama di en_us dan id_id. ID item tidak berubah; di 0.6.x tooltip menulis "Formerly: <nama lama>".
 
@@ -13,7 +13,7 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 7 | Gatling Mk2 | Machine Gun Turret Mk2 | `machine_gun_turret_mk2` | 1x1 | seperti Gatling Mk1, 3,5 dmg | Slowness; sebaran melebar saat panas |
 | 8 | Scattergun Mk1 | Shotgun Turret | `shotgun_turret` | 1x1 | 8 pelet, 5 dmg masing-masing (turun sampai 40% di 6–12 blok), tiap 1,2 dtk, 12 blok | knockback |
 | 9 | Scattergun Mk2 | Shotgun Turret Mk2 | `shotgun_turret_mk2` | 1x1 | seperti Scattergun Mk1, 7 dmg per pelet | knockback |
-| 10 | Longshot | Sniper Turret | `sniper_turret` | 1x1 | charge 1,5 dtk, satu peluru berat 24 dmg, 64 blok | tembus 1 target tambahan |
+| 10 | Longshot Mk1 | Sniper Turret | `sniper_turret` | 1x1 | charge 1,5 dtk, satu peluru berat 24 dmg, 64 blok | tembus 1 target tambahan |
 | 11 | Salvo Pod Mk1 | Rocket Launcher Turret | `rocket_launcher_turret` | 1x1 | roket lurus 8 dmg + ledakan 12 dmg radius 3,5, tiap 1,8 dtk, 40 blok; mode tunggal atau salvo 4 roket | knockback; ledakan hanya melukai target sah |
 | 12 | Incinerator Mk1 | Flamethrower Turret | `flamethrower_turret` | 1x1 | kerucut api ±16°, 8 blok, 1,2 dmg tiap 0,1 dtk | terbakar 3 dmg/dtk selama 4 dtk |
 | 13 | Beam Lance Mk1 | Laser Rifle Turret | `laser_rifle_turret` | 1x1 | charge 2,5 dtk, satu sinar 28 dmg, 40 blok | tembus semua target di satu garis, berhenti di blok |
@@ -49,16 +49,18 @@ Nama baru sejak 0.6.0 (naming overhaul, user 2026-12-12): Mk1/Mk2 = nama senjata
 | 43 | Plasma Cannon Mk2 | – | `plasma_cannon_turret_mk2` | Large 2x2 | seperti Plasma Cannon Mk1, 25 dmg langsung + ledakan 20 dmg radius 5; tarikan 5,5 blok selama 0,3 dtk | yang bertubrukan saat ditarik kena 8 dmg; Ionized Searing 4 dmg/dtk 4 dtk |
 | 44 | Supernova Cannon *(Mk3 Plasma Cannon)* | – | `supernova_cannon_turret` | Fortress 3x3 | bola plasma raksasa ke kerumunan terpadat dalam 48 blok (min 8), menembus yang dilewati (40 dmg) dan runtuh di tengah kerumunan: 9 blok disedot, diangkat, dan ditahan 1,5 dtk, lalu supernova 80 dmg radius 8 (40 di tepi); tiap 10 dtk, 4 Plasma Cell | tubrukan 12 dmg; Searing 5 dmg/dtk 5 dtk dan armor hilang seluruhnya; 8 pecahan 10 dmg meninggalkan cincin plasma di tanah 5 dtk (3 dmg tiap 0,5 dtk, hanya target sah); boss tidak ditarik |
 | 45 | Repulsor Mk2 | – | `repulsor_turret_mk2` | 1x1 | seperti Repulsor Mk1: kerucut ±45°, 7 blok; tiap 1,5 dtk, 500 FE | knockback 6 blok di tepi, tambah 1 tiap blok lebih dekat, mob berat 20%; memantulkan proyektil musuh dalam 5 blok dari arah mana pun ke penembaknya, satu tiap 0,5 dtk, 200 FE |
+| 46 | Longshot Mk2 | – | `sniper_turret_mk2` | 1x1 | seperti Longshot Mk1: charge 1,3 dtk, 36 dmg, 72 blok, tiap 2,8 dtk | tembus 3 target; abaikan 50% armor; Hunter's Mark: yang selamat menerima +25% damage dari semua turret lain selama 5 dtk, tandanya terlihat menembus tembok |
+| 47 | Reaper Marksman *(Mk3 Longshot)* | – | `reaper_turret` | Large 2x2 | satu peluru 40 dmg, 80 blok, tiap 3 dtk, berbelok ke target paling sehat dalam 12 blok: 55 lalu 70 dmg (Penetrator: +1 target per tingkat, 70 dmg) | abaikan 50% armor dan Hunter's Mark di tiap target; target sendirian kena sekali |
 
 Angka = nilai bawaan JSON (`data/bastion/turret_weapons/*.json`); server bisa mengubahnya lewat `config/bastion-turrets.toml`.
 
-## Jumlah per base (45)
+## Jumlah per base (47)
 
 | Base | Jumlah | Turret |
 |---|---|---|
 | Makeshift | 4 | #1–4 |
-| 1x1 | 18 | #5–16, #29, #31, #33, #39, #41, #45 |
-| Large 2x2 | 17 | #17–25, #30, #32, #34, #35, #37, #40, #42, #43 |
+| 1x1 | 19 | #5–16, #29, #31, #33, #39, #41, #45, #46 |
+| Large 2x2 | 18 | #17–25, #30, #32, #34, #35, #37, #40, #42, #43, #47 |
 | Fortress 3x3 | 6 | #26–28, #36, #38, #44 |
 
 ## Jalur upgrade (Mk1 → Mk2 → Mk3)
@@ -70,6 +72,7 @@ Mk2 dibuat di Module Workstation dari Mk1; Mk3 dirakit di Part Assembler dari Mk
 | Sentry Mk1 (#5) | Sentry Mk2 (#33) | Executioner Rifle (#34, Large) |
 | Gatling Mk1 (#6) | Gatling Mk2 (#7) | Vulcan Autocannon (#23, Large) |
 | Scattergun Mk1 (#8) | Scattergun Mk2 (#9) | Hellstorm Flak Cannon (#24, Large) |
+| Longshot Mk1 (#10) | Longshot Mk2 (#46) | Reaper Marksman (#47, Large) |
 | Incinerator Mk1 (#12) | Incinerator Mk2 (#29) | Blue Inferno (#30, Large) |
 | Beam Lance Mk1 (#13) | Beam Lance Mk2 (#31) | Laser Scythe (#32, Large) |
 | Interceptor Mk1 (#25, Large) | Interceptor Mk2 (#35, Large) | Aegis Skyguard (#36, Fortress) |

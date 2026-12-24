@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "bastion:turret_blast",
+    "bastion:turret_burn",
+    "bastion:turret_flame",
+    "bastion:turret_laser",
+    "bastion:turret_plasma",
+    "bastion:turret_rail",
+    "bastion:turret_sear",
+    "bastion:turret_shock",
+    "bastion:turret_shot"
+  ]
+}

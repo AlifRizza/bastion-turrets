@@ -46,6 +46,9 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             0.16f, 9f, 0f, true, false, BastionSounds.SKYGUARD_FIRE, BastionSounds.SKYGUARD_FIRE_TAIL);
     public static final WeaponFx SNIPER = new WeaponFx(VfxPresets.SNIPER_MUZZLE, VfxPresets.SNIPER_IMPACT, VfxPresets.SNIPER_IMPACT,
             0.11f, 32f, 95f, true, false, BastionSounds.SNIPER_FIRE, BastionSounds.SNIPER_FIRE_TAIL);
+    /** Its bullet flies as a bolt with a long ribbon, then turns from target to target (RicochetEffects). */
+    public static final WeaponFx REAPER = new WeaponFx(VfxPresets.REAPER_MUZZLE, VfxPresets.REAPER_IMPACT, VfxPresets.REAPER_IMPACT,
+            0.15f, 12f, 70f, true, false, BastionSounds.REAPER_FIRE, BastionSounds.REAPER_FIRE_TAIL);
     /** No tracer: the rocket is a real entity with its own renderer and trail (RocketEffects). */
     public static final WeaponFx ROCKET_LAUNCHER = new WeaponFx(VfxPresets.ROCKET_LAUNCH, v -> {}, v -> {},
             0, 1f, 70f, false, false, BastionSounds.ROCKET_LAUNCH, BastionSounds.ROCKET_LAUNCH_TAIL);
@@ -139,7 +142,7 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
 
     private static final Map<ResourceLocation, WeaponFx> BY_TYPE = Map.ofEntries(
             Map.entry(Bastion.id("gun"), GUN), Map.entry(Bastion.id("executioner"), EXECUTIONER), Map.entry(Bastion.id("machine_gun"), MACHINE_GUN), Map.entry(Bastion.id("autocannon"), AUTOCANNON), Map.entry(Bastion.id("shotgun"), SHOTGUN), Map.entry(Bastion.id("flak_cannon"), FLAK_CANNON), Map.entry(Bastion.id("anti_air"), ANTI_AIR), Map.entry(Bastion.id("skyguard"), SKYGUARD),
-            Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
+            Map.entry(Bastion.id("sniper"), SNIPER), Map.entry(Bastion.id("reaper"), REAPER), Map.entry(Bastion.id("rocket_launcher"), ROCKET_LAUNCHER),
             Map.entry(Bastion.id("cluster_battery"), CLUSTER_BATTERY), Map.entry(Bastion.id("missile_launcher"), MISSILE_LAUNCHER), Map.entry(Bastion.id("tesla"), TESLA), Map.entry(Bastion.id("thunderhead"), THUNDERHEAD),
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
             Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("mortar"), MORTAR),

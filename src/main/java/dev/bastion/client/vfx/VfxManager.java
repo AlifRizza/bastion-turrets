@@ -9,6 +9,8 @@ import dev.bastion.client.BurnEffects;
 import dev.bastion.client.ClusterEffects;
 import dev.bastion.client.ShrapnelEffects;
 import dev.bastion.client.ImplosionEffects;
+import dev.bastion.client.MarkEffects;
+import dev.bastion.client.RicochetEffects;
 import dev.bastion.client.SearEffects;
 import dev.bastion.client.StunEffects;
 import dev.bastion.client.SuperheatEffects;
@@ -123,6 +125,8 @@ public final class VfxManager {
         StunEffects.tick(mc.level);
         SuperheatEffects.tick(mc.level);
         SearEffects.tick(mc.level);
+        MarkEffects.tick(mc.level);
+        RicochetEffects.tick(mc.level);
         ImplosionEffects.tick(mc.level);
         ThunderEffects.tick(mc.level);
         ShrapnelEffects.tick();
@@ -151,6 +155,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) SearEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         ImplosionEffects.render(poseStack, buffers, camera, partialTick);
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
+        RicochetEffects.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
         BeamRenderer.render(poseStack, buffers, camera, partialTick);
         ThunderEffects.render(poseStack, buffers, camera, partialTick);
@@ -162,6 +167,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) DeflectEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) FlameJetRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) TurretHolograms.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        if (Minecraft.getInstance().level != null) MarkEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level); // over everything: it shows through walls
         if (Minecraft.getInstance().level != null) OverwatchArc.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) JavelinEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         BUFFERS.endBatch();
@@ -200,6 +206,8 @@ public final class VfxManager {
         StunEffects.clear();
         SuperheatEffects.clear();
         SearEffects.clear();
+        MarkEffects.clear();
+        RicochetEffects.clear();
         ImplosionEffects.clear();
         ThunderEffects.clear();
         ShrapnelEffects.clear();

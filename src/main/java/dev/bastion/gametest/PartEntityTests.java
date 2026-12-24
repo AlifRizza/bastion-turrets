@@ -285,7 +285,7 @@ public class PartEntityTests {
     public static void manualPickOnPartReturnsTheParent(GameTestHelper helper) {
         PartedZombie zombie = PartedZombie.spawn(helper, FAR, BESIDE);
         LivingEntity viewer = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 2, 1));
-        helper.runAtTickTime(5, () -> {
+        helper.runAtTickTime(10, () -> {
             Vec3 from = helper.absoluteVec(Vec3.atCenterOf(BASE).add(1, 0.5, 0));
             Vec3 to = from.add(centre(zombie.piece).subtract(from).scale(1.5));
             ManualAim.Pick pick = ManualAim.pick(viewer, from, to, false);

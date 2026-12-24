@@ -41,6 +41,33 @@ public final class BastionRenderTypes extends RenderType {
                     .setOutputState(PARTICLES_TARGET)
                     .createCompositeState(false)));
 
+    /** Vanilla's NO_DEPTH_TEST leaves the depth test as it finds it, and it is on while the level is drawn: this one turns it off. */
+    private static final DepthTestStateShard THROUGH = new DepthTestStateShard("bastion_through", 519) {
+        @Override
+        public void setupRenderState() {
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+        }
+
+        @Override
+        public void clearRenderState() {
+            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        }
+    };
+
+    /** Like TRANSLUCENT_GLOW, through blocks and bodies (Hunter's Mark behind a wall). */
+    private static final Function<ResourceLocation, RenderType> THROUGH_WALLS = Util.memoize(texture -> create("bastion_through_walls",
+            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 1024, false, true,
+            CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_TEX_LIGHTMAP_SHADER)
+                    .setTextureState(new TextureStateShard(texture, true, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setLightmapState(LIGHTMAP)
+                    .setDepthTestState(THROUGH)
+                    .setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setOutputState(PARTICLES_TARGET)
+                    .createCompositeState(false)));
+
     /**
      * Like TRANSLUCENT_GLOW but lit by the world: vanilla's position_color_tex_lightmap shader never reads the light it is
      * given, the text shader (same vertex format) multiplies by it and adds fog. Smoke trails, sling shots.
@@ -150,6 +177,11 @@ public final class BastionRenderTypes extends RenderType {
     /** Vertex order as {@link #additiveGlow}; fullbright whatever light is passed. */
     public static RenderType translucentGlow(ResourceLocation texture) {
         return TRANSLUCENT_GLOW.apply(texture);
+    }
+
+    /** Vertex order as {@link #additiveGlow}; seen through blocks and bodies. */
+    public static RenderType throughWalls(ResourceLocation texture) {
+        return THROUGH_WALLS.apply(texture);
     }
 
     /** Vertex order as {@link #additiveGlow}; pass the world's light where the quad is (dark at night). */

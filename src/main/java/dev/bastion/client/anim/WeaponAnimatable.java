@@ -63,6 +63,8 @@ public class WeaponAnimatable implements GeoAnimatable {
     public boolean spent;
     /** Javelin blast doors, this and last tick: 0 shut, 1 open (ClientTurret opens them while it engages; a launch kicks them open). */
     public float doors, prevDoors;
+    /** Reaper Marksman: its steering vanes, this and last tick: 0 along the barrel, 1 swung open (while it charges). */
+    public float vanes, prevVanes;
     /** Skyguard: each pod's aim (Minecraft yaw, pitch), eased toward the server's (PodSync) every client tick; null until the first sync. */
     public float[] podYaw, prevPodYaw, podPitch, prevPodPitch;
     /**

@@ -1820,6 +1820,10 @@ Jalur Repulsor (0.6.4, user 2026-12-24 11:55, spec `docs/superpowers/specs/2026-
 dihapus). Keduanya **memantulkan proyektil musuh** ke penembaknya (`weapon/Deflector`): Mk2 radius 5, satu tiap 0,5 dtk; Dome radius 9, 8 muatan,
 8 per dtk; 200 FE masing-masing. Ini mengubah keputusan "tanpa jalur upgrade" Repulsor di atas. Makeshift tidak pernah punya upgrade;
 Fortress mungkin tidak, paling jauh Mk2 (user 2026-12-24).
+Jalur Longshot (0.6.5, user 2026-12-24 14:39, spec `docs/superpowers/specs/2026-12-24-longshot-upgrades-design.md`): **Longshot Mk2** (36 dmg, 72 blok, tembus 3 target,
+abaikan 50% armor yang tersisa) menandai yang selamat dengan **Hunter's Mark** (`turret/HuntersMark`: +25% dari semua turret lain selama 5 dtk, dijumlahkan dengan
+Superheated di `turret/DamageBonus`) → **Reaper Marksman** (Large Base, 80 blok, tiap 3 dtk): satu peluru yang sesudah kena berbelok ke target paling sehat dalam 12 blok
+(`weapon/Ricochet`), 40 / 55 / 70 dmg ke tiga target; target sendirian kena sekali, Railgun tetap pembunuh boss.
 
 ---
 

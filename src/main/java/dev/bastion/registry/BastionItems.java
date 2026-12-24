@@ -72,6 +72,12 @@ public final class BastionItems {
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("flak_cannon"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> SNIPER_TURRET = REGISTER.register("sniper_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("sniper")));
+    /** Longshot Mk2 (0.6.5): 36 damage through three targets and half their armor; survivors carry a Hunter's Mark. Same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> SNIPER_TURRET_MK2 = REGISTER.register("sniper_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("sniper_mk2"), BaseKind.STANDARD, "sniper_turret"));
+    /** Reaper Marksman (0.6.5, Mk3 of the Longshot): one bullet that turns from target to target; Large Turret Base. */
+    public static final RegistryObject<WeaponModuleItem> REAPER_TURRET = REGISTER.register("reaper_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("reaper"), BaseKind.LARGE));
     public static final RegistryObject<WeaponModuleItem> ROCKET_LAUNCHER_TURRET = REGISTER.register("rocket_launcher_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("rocket_launcher")));
     /** Salvo Pod Mk2 (0.6.2): 12 + 16 damage, a faster salvo, shrapnel; same model as the Mk1. */
@@ -268,7 +274,7 @@ public final class BastionItems {
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
             "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
-            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core",
+            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -301,6 +307,7 @@ public final class BastionItems {
         if (module == ROCKET_LAUNCHER_TURRET.get()) return List.of(ROCKET_LAUNCHER_TURRET_MK2.get(), CLUSTER_BATTERY_TURRET.get());
         if (module == PLASMA_REPEATER_TURRET.get()) return List.of(PLASMA_REPEATER_TURRET_MK2.get(), HYPERION_ARRAY_TURRET.get());
         if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
+        if (module == SNIPER_TURRET.get()) return List.of(SNIPER_TURRET_MK2.get(), REAPER_TURRET.get());
         if (module == REPULSOR_TURRET.get()) return List.of(REPULSOR_TURRET_MK2.get(), REPULSOR_DOME_TURRET.get());
         if (module == TESLA_TURRET.get()) return List.of(TESLA_TURRET_MK2.get(), THUNDERHEAD_TURRET.get());
         return List.of();

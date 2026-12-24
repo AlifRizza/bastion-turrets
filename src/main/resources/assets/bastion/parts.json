@@ -875,6 +875,32 @@
       "band_3"
     ]
   },
+  "reaper_barrel": {
+    "model": "reaper_turret",
+    "texture": "item/reaper_turret",
+    "bones": [
+      "barrel_0",
+      "muzzle_brake",
+      "glow_barrel",
+      "bore",
+      "vane_0",
+      "vane_1",
+      "vane_2",
+      "vane_3",
+      "glow_vane_0",
+      "glow_vane_1",
+      "glow_vane_2",
+      "glow_vane_3"
+    ]
+  },
+  "reaper_seeker_core": {
+    "model": "reaper_turret",
+    "texture": "item/reaper_turret",
+    "bones": [
+      "sensor",
+      "glow_lens"
+    ]
+  },
   "hyperion_barrels": {
     "model": "hyperion_array_turret",
     "texture": "item/hyperion_array_turret",

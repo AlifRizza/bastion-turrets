@@ -27,7 +27,7 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID)
 public final class BastionNetwork {
-    private static final String PROTOCOL = "19"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds; 19 (0.6.4): DeflectEvent
+    private static final String PROTOCOL = "20"; // 15 (0.6.0): TurretImpactEvent normals as floats, BurnSync's colour, TurretFireEvent's execute flag, PodSync; 16 (0.6.1): StunSync; 17 (0.6.2): ClusterSplit, shrapnel and bomblet impact kinds; 18 (0.6.3): SuperheatSync, MeltdownBurst, SearSync, ClusterSplit's colour, implosion and supernova impact kinds; 19 (0.6.4): DeflectEvent; 20 (0.6.5): MarkSync, RicochetLeg
     /** Every S->C turret packet only reaches players this close (PLAN 4.8). */
     public static final double BROADCAST_RADIUS = 96;
 
@@ -78,6 +78,8 @@ public final class BastionNetwork {
                 .encoder(SuperheatSync::encode).decoder(SuperheatSync::decode).consumerMainThread(SuperheatSync::handle).add();
         CHANNEL.messageBuilder(SearSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SearSync::encode).decoder(SearSync::decode).consumerMainThread(SearSync::handle).add();
+        CHANNEL.messageBuilder(MarkSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(MarkSync::encode).decoder(MarkSync::decode).consumerMainThread(MarkSync::handle).add();
     }
 
     /** Queues a turret message (one of TurretEvents' kinds) for players within BROADCAST_RADIUS of {@code pos}. */

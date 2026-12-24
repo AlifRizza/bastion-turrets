@@ -120,7 +120,8 @@ TOOLS = {"repair_kit": ({"iron_ingot": 2, "copper_ingot": 1, "redstone": 1}, 60,
 MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_turret", "shotgun_turret_mk2": "shotgun_turret",
        "flamethrower_turret_mk2": "flamethrower_turret", "laser_rifle_turret_mk2": "laser_rifle_turret", "anti_air_turret_mk2": "anti_air_turret",
        "tesla_turret_mk2": "tesla_turret", "rocket_launcher_turret_mk2": "rocket_launcher_turret",
-       "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "repulsor_turret_mk2": "repulsor_turret"}
+       "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "repulsor_turret_mk2": "repulsor_turret",
+       "sniper_turret_mk2": "sniper_turret"}
 # Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
 # Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
 MK3 = {"executioner_turret": ("gun_turret_mk2", {
@@ -131,6 +132,9 @@ MK3 = {"executioner_turret": ("gun_turret_mk2", {
     "dome_core": ({"diamond": 1, "redstone_block": 1, "piston": 2}, LARGE_PART),
     "dome_pylons": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
     "dome_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)}),
+       "reaper_turret": ("sniper_turret_mk2", {
+    "reaper_barrel": ({"iron_block": 3, "iron_ingot": 4, "obsidian": 2}, LARGE_PART),
+    "reaper_seeker_core": ({"iron_block": 1, "spyglass": 2, "diamond": 1, "ender_eye": 1}, LARGE_PART)}),
        "autocannon_turret": ("machine_gun_turret_mk2", {
     "autocannon_barrels": ({"iron_block": 2, "iron_ingot": 4, "copper_ingot": 2}, LARGE_PART),
     "autocannon_drum": ({"iron_block": 1, "redstone_block": 1, "hopper": 1}, LARGE_PART)}),

@@ -88,6 +88,14 @@ public final class ClientPacketHandler {
         SearEffects.set(message.entityId(), message.ticks(), message.stripped(), message.color());
     }
 
+    public static void marked(dev.bastion.network.MarkSync message) {
+        MarkEffects.set(message.entityId(), message.ticks());
+    }
+
+    public static void ricochet(dev.bastion.network.RicochetLeg message) {
+        RicochetEffects.leg(message);
+    }
+
     public static void meltdown(dev.bastion.network.MeltdownBurst message) {
         SuperheatEffects.meltdown(message);
     }

@@ -39,8 +39,15 @@ LivingAttackEvent for TaCZ and blasts). Params `deflect_*`, `heavy_push`; config
 could tie with a crowd's middle and win by being nearer; it is in the committed 0.6.3). Final review Opus 5.6 xhigh 2026-12-24 13:34: 0 critical, 6
 important, 7 minor, all fixed (friends are left out in `ProjectileMixin` canHitEntity), 728/728 at 14:00. User 14:03: Mk1 and Mk2 throw harder up close, like the Dome (729/729 at 14:12). The user got 0.6.4-test jars for the PC at 14:16 and said "commit" at 14:46. Makeshift turrets never get upgrades, Fortress ones probably not (Mk2 at most).
 
-**Next: 0.6.5, the Longshot's path** (spec `docs/superpowers/specs/2026-12-24-longshot-upgrades-design.md`, user "setuju" 14:46): Longshot Mk2 marks what survives
-(+25 % from the other turrets), the Reaper Marksman (Mk3, Large) fires one bullet that turns from target to target.
+**0.6.5: the Longshot's path, committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.5** (spec and plan `2026-12-24-longshot-upgrades*`, user "setuju" 14:46, "setuju, native" 15:27,
+Reaper blockout approved with it; ledger `.superpowers/sdd/2026-12-24-longshot-upgrades/progress.md`). `SniperWeapon.Round` (armor_pierce = a transient MULTIPLY_TOTAL armor
+modifier around one hit, then the mark), `turret/HuntersMark` (one mark per entity, the last marker's; damage type tag `bastion:turret` plus units and Volley arrows by
+direct entity), `turret/DamageBonus` (the one LivingHurtEvent listener: Superheated + mark), `ReaperWeapon` + `weapon/Ricochet` (server legs after the first bullet's hit, plain
+data). PROTOCOL 20 (`MarkSync`, `RicochetLeg` in TurretEvents). `TurretBaseBlockEntity.muzzleBefore`: a shot starts just before a target inside the barrel's length, all weapons.
+Client `MarkEffects` (through walls: own depth shard, vanilla's NO_DEPTH_TEST does nothing in the level pass), `RicochetEffects` (curve, ribbon, slashes, muzzle flash),
+vanes in `WeaponModel`. Dev scene `-Pshowcase=longshot`. GameTests fire by hand from tick 3 on (in tick 0 the area's entities may not be found yet).
+Final review Opus 5.6 xhigh 2026-12-24 16:27: 0 critical, 2 important, 2 minor, all fixed (the Reaper's turns keep to the filter under Overwatch too), 762/762, also with TaCZ and Spore
+(one run there had `manualPickOnPartReturnsTheParent` fail once, not reproduced, cause unknown). Played by the user 17:28-17:31 ("beeeestt").
 
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,

@@ -172,6 +172,7 @@ public final class TurretFireEffects {
             return;
         }
         VfxManager.play(fx.muzzle(), muzzle, direction, VfxParams.of().color(color).seed(event.seed()));
+        if (fx == WeaponFx.REAPER) RicochetEffects.flash(muzzle, direction);
         // The first-person Overwatch sight sits just over this muzzle: the shimmer would blur the whole view.
         if (!OverwatchClient.hidesWeapon(event.pos()) && client.streak >= 3) {
             VfxManager.play(VfxPresets.HEAT_HAZE, muzzle, direction, VfxParams.of().seed(event.seed() + 1));
@@ -194,6 +195,14 @@ public final class TurretFireEffects {
                 TracerRenderer.spawnBolt(shot.blockState(), muzzle, shot.end(), event.speed(), color, fx.tracerWidth(), 0.11f, 6f,
                         (end, normal, hit, blockState) -> impact(level, fx, event.precisionLock(),
                                 new TurretFireEvent.Shot(end, normal, hit, blockState), color, event.seed()));
+                continue;
+            }
+            if (event.speed() > 0 && fx == WeaponFx.REAPER) { // cuts through what it meets; from there RicochetEffects draws it
+                Vec3 way = shot.end().subtract(muzzle).normalize();
+                TracerRenderer.spawnBolt(shot.blockState(), muzzle, shot.end(), event.speed(), color, fx.tracerWidth(), 0.16f, 60f, (end, normal, hit, blockState) -> {
+                    if (hit == TurretFireEvent.ENTITY) RicochetEffects.slash(end, way, 0);
+                    VfxManager.play(fx.impact(), end, hit == TurretFireEvent.ENTITY ? way : normal, VfxParams.of().color(color).normal(normal).seed(event.seed()));
+                });
                 continue;
             }
             if (event.speed() > 0) { // a bullet: flies its path until the server says where it ended (BulletImpact)

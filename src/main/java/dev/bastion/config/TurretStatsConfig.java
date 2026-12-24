@@ -43,14 +43,14 @@ public final class TurretStatsConfig {
     }
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
-    public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
+    public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "sniper_mk2", "reaper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
             "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "repulsor_mk2", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "tesla", "tesla_mk2", "thunderhead", "railgun",
             "mortar", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("gun", "Sentry Mk1"), Map.entry("gun_mk2", "Sentry Mk2"), Map.entry("executioner", "Executioner Rifle"), Map.entry("machine_gun", "Gatling Mk1"),
             Map.entry("machine_gun_mk2", "Gatling Mk2"), Map.entry("autocannon", "Vulcan Autocannon"), Map.entry("shotgun", "Scattergun Mk1"), Map.entry("shotgun_mk2", "Scattergun Mk2"), Map.entry("flak_cannon", "Hellstorm Flak Cannon"),
-            Map.entry("sniper", "Longshot"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
+            Map.entry("sniper", "Longshot Mk1"), Map.entry("sniper_mk2", "Longshot Mk2"), Map.entry("reaper", "Reaper Marksman"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
             Map.entry("repulsor", "Repulsor Mk1"), Map.entry("repulsor_mk2", "Repulsor Mk2"), Map.entry("ion_rifle", "Ion Projector"),
             Map.entry("plasma_repeater", "Plasma Repeater Mk1"), Map.entry("plasma_repeater_mk2", "Plasma Repeater Mk2"), Map.entry("hyperion_array", "Hyperion Plasma Array"), Map.entry("missile_launcher", "Hydra Missile Pod"),
@@ -89,6 +89,7 @@ public final class TurretStatsConfig {
     public static final Map<String, Key> PARAMS = Map.ofEntries(
             Map.entry("acceleration", new Key("Speed gained per tick, in blocks per tick per tick.", 0, 10)),
             Map.entry("apex", new Key("Blocks it climbs above the silo before it dives (less under the build limit).", 4, 256)),
+            Map.entry("armor_pierce", new Key("Share of the target's armor its rounds ignore (0 to 1).", 0, 1)),
             Map.entry("arrows", new Key("Arrows per volley; one arrow item fires one volley.", 1, 64)),
             Map.entry("base_pierce", new Key("Extra targets each round passes through.", 0, 64)),
             Map.entry("bite_interval", new Key("Ticks between a spider's bites (damage is the bite).", 1, 1200)),
@@ -230,6 +231,13 @@ public final class TurretStatsConfig {
             Map.entry("pool_damage", new Key("Damage of each pulse.", 0, 10000)),
             Map.entry("splash_radius", new Key("Splash radius in blocks.", 0, 64)),
             Map.entry("stuck_ticks", new Key("Ticks an arrow stays stuck in a block before it vanishes (vanilla's 1200 at most).", 0, 1200)),
+            Map.entry("mark_bonus", new Key("Hunter's Mark: how much more every other turret hurts what it hit (0.25 = 25 %; 0 = no mark).", 0, 10)),
+            Map.entry("mark_ticks", new Key("Ticks a Hunter's Mark lasts after the last hit.", 0, 12000)),
+            Map.entry("turns", new Key("How often its bullet turns to another target.", 0, 64)),
+            Map.entry("turn_radius", new Key("How far from a target it hit the bullet looks for the next, in blocks.", 0, 64)),
+            Map.entry("turn_bonus", new Key("How much harder each hit after a turn is than the one before, as a share of damage.", 0, 10)),
+            Map.entry("turn_bonus_max", new Key("The most turn_bonus adds up to, as a share of damage.", 0, 100)),
+            Map.entry("turn_flight_speed", new Key("Speed after a turn in blocks per tick (a turn takes 3 ticks at least).", 0.1, 100)),
             Map.entry("turn_rate", new Key("Degrees it can turn per tick while homing.", 0, 180)),
             Map.entry("unit_cap", new Key("Most spiders (and unopened capsules' spiders) one turret has out; it waits at the cap.", 1, 256)),
             Map.entry("units_per_capsule", new Key("Spiders in one capsule.", 1, 64)));

@@ -91,6 +91,13 @@ public final class TracerRenderer {
         track(pellet);
     }
 
+    /** The way bullet {@code id}'s tracer flies; null when it has none any more. */
+    @Nullable
+    public static Vec3 direction(int id) {
+        Tracer tracer = BULLETS.get(id);
+        return tracer == null ? null : tracer.direction;
+    }
+
     /**
      * Runs {@code task} when bullet {@code id}'s tracer lands (the Ion Rifle's beams), or now when
      * it has no tracer (dropped over the cap, never spawned). The server sends these before the bullet's own impact.

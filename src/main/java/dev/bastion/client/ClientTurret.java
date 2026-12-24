@@ -271,9 +271,9 @@ public final class ClientTurret {
                     : BastionWeaponTypes.REPULSOR_DOME.getId().equals(type) ? BastionSounds.DOME_CHARGE
                     : BastionWeaponTypes.PLASMA_CANNON.getId().equals(type) ? BastionSounds.PLASMA_CANNON_CHARGE
                     : BastionWeaponTypes.SUPERNOVA_CANNON.getId().equals(type) ? BastionSounds.SUPERNOVA_CHARGE : BastionSounds.SNIPER_CHARGE;
-            // The laser charges and the Supernova's are cut to their default charge (Laser Rifle 50 ticks, the others 40): another charge_ticks
+            // The Longshot's, the laser charges and the Supernova's are cut to a default charge (30, Laser Rifle 50, the others 40 ticks): another charge_ticks
             // (config) plays them faster or slower so they still end on the shot.
-            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
+            float made = sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.SNIPER_CHARGE ? 30 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
             float speed = made > 0 && data != null ? Mth.clamp(made / Math.max(1f, data.params().getOrDefault("charge_ticks", made)), 0.5f, 2f) : 1f;
             level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
         } else if (state != TurretState.CHARGING) {
@@ -311,6 +311,14 @@ public final class ClientTurret {
             weapon.prevFocusAngle = weapon.focusAngle;
             weapon.focusAngle += weapon.focusSpeed;
             if (state == TurretState.CHARGING) LaserEffects.gathering(level, this, progress, color);
+        } else if (data.type().equals(BastionWeaponTypes.REAPER.getId())) {
+            // The vanes swing open and the glow turns amber as it charges; the shot lets them fall shut again.
+            int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
+            float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : -1;
+            weapon.chargeColor = data.shotColor() & 0xFFFFFF;
+            weapon.chargeGlow = progress < 0 ? Math.max(0, weapon.chargeGlow - 0.07f) : Math.min(1, 0.25f + progress);
+            weapon.prevVanes = weapon.vanes;
+            weapon.vanes = progress < 0 ? Math.max(0, weapon.vanes - 0.09f) : Math.max(weapon.vanes, Math.min(1, progress * 1.25f));
         } else if (data.type().equals(BastionWeaponTypes.RAILGUN.getId())) {
             // The glow turns violet as it charges and the coil bands light up breech to muzzle; it fades after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));

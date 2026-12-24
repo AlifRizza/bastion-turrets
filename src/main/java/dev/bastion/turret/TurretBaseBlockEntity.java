@@ -544,6 +544,16 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         return toWorld(Vec3.directionFromRotation(pitch, yaw));
     }
 
+    /**
+     * The muzzle, or where the barrel meets {@code target} when that stands closer than the barrel is long. On its box, not
+     * before it: with the barrel through a wall, the spot before a mob pressed against the wall is inside the wall.
+     */
+    private Vec3 muzzleBefore(Entity target, WeaponData data) {
+        Vec3 pivot = pivot(data), muzzle = muzzle(data);
+        if (target.getBoundingBox().contains(pivot)) return pivot;
+        return target.getBoundingBox().clip(pivot, muzzle).orElse(muzzle);
+    }
+
     /** The muzzle, muzzle_length out from the pivot along the barrel. */
     public Vec3 muzzle(WeaponData data) {
         return pivot(data).add(aimDirection().scale(data.aim().muzzleLength()));
@@ -937,7 +947,7 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
         if (lock) weaponState.lockSpent = true;
         consumeAmmo(stats, level);
         Vec3 direction = aimDirection();
-        Vec3 muzzle = muzzle(data);
+        Vec3 muzzle = at == null ? muzzle(data) : muzzleBefore(at, data);
         type.onFire(new FireContext(level, this, muzzle, direction, at, stats, weaponState,
                 level.random.nextLong(), lock, steered ? manual.point() : null));
         fireCooldown += type.fireInterval(stats, weaponState);

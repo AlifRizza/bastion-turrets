@@ -35,6 +35,7 @@ public class PartedZombie extends Zombie {
         zombie.setPersistenceRequired();
         zombie.place();
         helper.getLevel().addFreshEntity(zombie);
+        Loaded.await(helper, feet);
         return zombie;
     }
 

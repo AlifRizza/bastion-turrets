@@ -553,7 +553,7 @@ public final class ImplosionEffects {
     }
 
     /** For additiveGlow and translucentGlow. */
-    private static void glow(VertexConsumer buffer, Matrix4f pose, double x, double y, double z, int rgb, float alpha, float u, float v) {
+    static void glow(VertexConsumer buffer, Matrix4f pose, double x, double y, double z, int rgb, float alpha, float u, float v) {
         buffer.vertex(pose, (float) x, (float) y, (float) z).color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, Mth.clamp(alpha, 0, 1))
                 .uv(u, v).uv2(LightTexture.FULL_BRIGHT).endVertex();
     }

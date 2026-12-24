@@ -184,6 +184,17 @@ def sniper(path):
     k.bone("bore", "barrel_0", pivot=(0, P, -28.6), cubes=[k.box("bore", -0.5, P - 0.5, -28.65, 0.5, P + 0.5, -28.55)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -28.8))
     k.bone("eject_0", "body", pivot=(4.3, P + 0.5, -1.0))
+    # Mk2 (0.6.5): mk2_* bones show only on the Mk2 module; added last so the Mk1's UV layout stays. A long suppressor over
+    # the muzzle with a lit slit on each side, a designator with its own eye beside the scope, armour on the stock, a hazard band.
+    k.bone("mk2_suppressor", "barrel_0", pivot=(0, P, -28.8), cubes=[
+        k.box("mk2can", -1.7, P - 1.3, -28.45, 1.7, P + 1.3, -19.5), k.box("mk2canv", -1.3, P - 1.7, -28.4, 1.3, P + 1.7, -19.6),
+        k.box("mk2cap", -1.45, P - 1.45, -28.55, 1.45, P + 1.45, -28.0)])
+    k.bone("glow_mk2_slits", "mk2_suppressor", pivot=(0, P, -24), cubes=[
+        k.box("mk2slit", x0, P - 0.25, z0, x1, P + 0.25, z0 + 2.6) for x0, x1 in ((-1.8, -1.7), (1.7, 1.8)) for z0 in (-27.4, -23.6)])
+    k.bone("mk2_designator", "sensor", pivot=(2.3, 12.3, -2.0), cubes=[k.box("mk2pod", 1.45, 11.5, -5.6, 3.2, 13.3, 0.4), k.box("mk2hood", 1.3, 11.3, -6.4, 3.4, 13.5, -5.6)])
+    k.bone("glow_mk2_eye", "mk2_designator", pivot=(2.35, 12.4, -6.45), cubes=[k.box("mk2eye", 1.75, 11.8, -6.5, 2.95, 13.0, -6.4)])
+    k.bone("mk2_armor", "body", pivot=(0, P, 9), cubes=[k.box("mk2stock", -2.9, 4.0, 8.4, 2.9, 9.0, 11.6)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, -5), cubes=[k.box("mk2band", -4.42, 4.6, -5.6, -4.3, 7.4, -3.8), k.box("mk2band", 4.3, 4.6, -5.6, 4.42, 7.4, -3.8)])
     k.write("sniper_turret", path, bounds=(4, 2.5), offset=(0, 0.5, 0))
 
 
@@ -1142,6 +1153,72 @@ def hyperion_array(path):
     k.write("hyperion_array_turret", path, bounds=(6, 4), offset=(0, 1, 0))
 
 
+# Reaper Marksman (0.6.5): axle height -> pivot_height 1.25, muzzle -> muzzle_length 3.2625, the vanes' hinges.
+RP_P, RP_TIP, RP_HINGE = 20.0, -52.0, -43.0
+
+
+def reaper(path):
+    """Reaper Marksman (0.6.5, Mk3 of the Longshot, Large Turret Base; look approved by the user 2026-12-24 from
+    build/design-refs/reaper_blockout.png): a very long, slim rifle between two blade arms, a skeleton stock behind it and a
+    twin sensor head on top (scope and seeker eye). Four scythe-shaped steering vanes lie along the barrel, hinged near the
+    muzzle (vane_0..3 up, down, right, left in the frame of `vanes`, which is turned 45 degrees): WeaponModel swings them
+    open as it charges."""
+    k = SizedKit(256)
+    P, tip, hinge = RP_P, RP_TIP, RP_HINGE
+    k.bone("root")
+    fork, strips = k.octagon("turn", 12.5, 0, 1.8) + k.chamfer("pedestal", 8.5, 2.5, 1.8, 5.0), []
+    for s in (-1, 1):  # a wide foot, a narrow blade leaning back to the axle, a cap round it
+        def span(a, b): return sorted((s * a, s * b))
+        (a0, a1), (r0, r1), (c0, c1), (g0, g1) = span(6.0, 8.6), span(8.6, 9.4), span(5.8, 8.8), span(9.4, 9.5)
+        fork += [k.box("armfoot", a0, 1.9, -5.5, a1, 9.0, 5.5), k.box("arm", a0 + 0.06, 8.0, -4.0, a1 - 0.06, P + 2.6, 3.0, rot=[-7, 0, 0], pivot=[0, 8, 0]),
+                 k.box("armcap", c0, P - 2.8, -3.2, c1, P + 2.8, 3.2), k.box("armrib", r0, 3.0, -2.2, r1, P - 4.0, 1.2, rot=[-4, 0, 0], pivot=[0, 3, 0])]
+        strips.append(k.box("armglow", g0, 5.0, -0.9, g1, P - 6.0, -0.1, rot=[-4, 0, 0], pivot=[0, 3, 0]))
+    k.bone("yaw_pivot", "root", cubes=fork)
+    k.bone("glow_arms", "yaw_pivot", cubes=strips)
+    k.bone("axle", "yaw_pivot", pivot=(0, P, 0), cubes=k.rod_x("axle", P, 0, -9.8, 9.8, 3.4))
+    k.bone("pitch_pivot", "yaw_pivot", pivot=(0, P, 0))
+    k.bone("body", "pitch_pivot", pivot=(0, P, 0), cubes=[
+        k.box("rcv", -3.8, P - 3.6, -11.0, 3.8, P + 3.6, 6.0), k.box("rcvtop", -2.6, P + 3.6, -13.0, 2.6, P + 4.8, 5.0),
+        k.box("nose", -3.0, P - 2.5, -16.0, 3.0, P + 2.5, -11.0), k.box("nose", -2.3, P - 2.2, -20.0, 2.3, P + 2.2, -16.0)])
+    k.bone("body_frame", "body", pivot=(0, P, 0), cubes=[
+        k.box("plate", -4.7, P - 2.4, -9.5, -3.8, P + 3.0, 3.5), k.box("plate", 3.8, P - 2.4, -9.5, 4.7, P + 3.0, 3.5)])
+    k.bone("glow_strips", "body", pivot=(0, P, 0), cubes=[
+        k.box("gstrip", -4.8, P + 0.8, -8.5, -4.7, P + 1.5, 2.5), k.box("gstrip", 4.7, P + 0.8, -8.5, 4.8, P + 1.5, 2.5)])
+    k.bone("magazine", "body", pivot=(0, P - 3.6, -6), cubes=[k.box("mag", -2.2, P - 7.2, -9.2, 2.2, P - 3.4, -4.4, rot=[-8, 0, 0], pivot=[0, P - 3.6, -6])])
+    k.bone("stock", "body", pivot=(0, P, 6), cubes=[
+        k.box("stockrail", -1.5, P + 1.6, 6.0, 1.5, P + 3.4, 12.0), k.box("stockstrut", -1.3, P - 3.2, 5.8, 1.3, P - 1.6, 11.6, rot=[-10, 0, 0], pivot=[0, P - 2.4, 6]),
+        k.box("butt", -1.9, P - 4.4, 11.4, 1.9, P + 4.0, 13.2)])
+    k.bone("vent_l", "body", pivot=(-1.6, P + 4.8, 4.4), cubes=[k.box("vent", -2.4, P + 4.8, 2.3, -0.4, P + 5.3, 4.6)])
+    k.bone("vent_r", "body", pivot=(1.6, P + 4.8, 4.4), cubes=[k.box("vent", 0.4, P + 4.8, 2.3, 2.4, P + 5.3, 4.6)])
+    barrel = tube_z(k, "barrel", 1.7, 0, P, tip + 4.4, -20.0) + [
+        k.box("rail", -0.8, P + 1.5, -41.0, 0.8, P + 2.9, -20.0), k.box("rail", -0.8, P - 2.9, -41.0, 0.8, P - 1.5, -20.0)]
+    for z in (-25.0, -33.0): barrel += tube_z(k, "band", 2.5, 0, P, z - 1.4, z)
+    k.bone("barrel_0", "body", pivot=(0, P, -20), cubes=barrel)
+    k.bone("muzzle_brake", "barrel_0", pivot=(0, P, tip), cubes=tube_z(k, "hinge", 2.9, 0, P, hinge - 1.6, hinge + 2.4) + tube_z(k, "brake", 2.4, 0, P, tip, tip + 1.6)
+           + tube_z(k, "brake", 2.4, 0, P, tip + 2.8, tip + 4.4) + tube_z(k, "brakecore", 1.5, 0, P, tip + 0.5, tip + 4.0))
+    k.bone("glow_barrel", "barrel_0", pivot=(0, P, -30), cubes=[
+        k.box("slit", x0, P - 0.4, z0, x1, P + 0.4, z1) for x0, x1 in ((-1.82, -1.72), (1.72, 1.82)) for z0, z1 in ((-32.8, -26.6), (-40.4, -34.6), (-24.8, -20.2))])
+    k.bone("bore", "barrel_0", pivot=(0, P, tip), cubes=tube_z(k, "bore", 1.1, 0, P, tip - 0.3, tip + 0.2))
+    k.bone("vanes", "barrel_0", pivot=(0, P, hinge), rotation=[0, 0, 45])
+    for i, (dx, dy) in enumerate(((0, 1), (0, -1), (1, 0), (-1, 0))):
+        s = dx + dy
+
+        def blade(tag, r0, r1, z0, z1, w, bend):  # one segment of the scythe, bent outward round its front end
+            a, b = sorted((r0 * s, r1 * s))
+            rot, piv = ([s * bend, 0, 0], [0, P + r0 * s, z0]) if dy else ([0, s * bend, 0], [r0 * s, P, z0])
+            return k.box(tag + ("" if dy else "x"), *((-w, P + a, z0, w, P + b, z1) if dy else (a, P - w, z0, b, P + w, z1)), rot=rot, pivot=piv)
+        k.bone(f"vane_{i}", "vanes", pivot=(dx * 2.8, P + dy * 2.8, hinge), cubes=[
+            blade("vane", 2.8, 5.6, hinge - 1.0, hinge + 6.4, 0.5, 4), blade("vane", 3.3, 5.7, hinge + 5.8, hinge + 12.0, 0.42, 11), blade("vane", 4.4, 6.0, hinge + 11.4, hinge + 17.0, 0.34, 20)])
+        k.bone(f"glow_vane_{i}", f"vane_{i}", pivot=(dx * 2.8, P + dy * 2.8, hinge), cubes=[
+            blade("vedge", 5.6, 5.95, hinge - 0.6, hinge + 6.2, 0.2, 4), blade("vedge", 5.7, 6.05, hinge + 6.0, hinge + 11.8, 0.2, 11), blade("vedge", 6.0, 6.3, hinge + 11.6, hinge + 16.4, 0.16, 20)])
+    k.bone("sensor", "body", pivot=(0, P + 7, -3), cubes=[k.box("scopemount", -2.0, P + 4.8, -5.0, 2.0, P + 5.8, 2.0)] + tube_z(k, "scope", 1.8, -1.7, P + 7.7, -10.0, 4.0)
+           + tube_z(k, "hood", 2.2, -1.7, P + 7.7, -12.4, -10.0) + [k.box("pod", 0.6, P + 5.8, -7.6, 4.8, P + 9.8, 0.6), k.box("podhood", 0.3, P + 5.5, -9.0, 5.1, P + 10.1, -7.6)])
+    k.bone("glow_lens", "sensor", pivot=(0, P + 7.7, -12.4), cubes=tube_z(k, "lens", 1.5, -1.7, P + 7.7, -12.7, -12.3) + [k.box("eye", 1.2, P + 6.4, -9.12, 4.2, P + 9.2, -9.0)])
+    k.bone("eject_0", "body", pivot=(4.8, P + 0.5, -2.0))
+    k.bone("muzzle_0", "barrel_0", pivot=(0, P, tip - 0.2))
+    k.write("reaper_turret", path, bounds=(7, 5), offset=(0, 1, 0))
+
+
 # Plasma Cannon v2 (user 2026-10-10 06:28, reference: Kromlech "Battle Tank Turret: Plasma Cannon"): a big armoured tank
 # turret. The hull only turns (yaw); the barrel pitches on a mantlet at the hull's front. plasma_cannon.json pivot_height =
 # PC_P / 16 (the server aims from the turning axis at that height), muzzle_length = -PC_TIP / 16.
@@ -2013,6 +2090,7 @@ repulsor_dome(f"{out}/repulsor_dome_turret.geo.json")
 ion_rifle(f"{out}/ion_rifle_turret.geo.json")
 plasma_repeater(f"{out}/plasma_repeater_turret.geo.json")
 hyperion_array(f"{out}/hyperion_array_turret.geo.json")
+reaper(f"{out}/reaper_turret.geo.json")
 plasma_cannon(f"{out}/plasma_cannon_turret.geo.json")
 supernova_cannon(f"{out}/supernova_cannon_turret.geo.json")
 cobblestone_turret(f"{out}/cobblestone_turret.geo.json")

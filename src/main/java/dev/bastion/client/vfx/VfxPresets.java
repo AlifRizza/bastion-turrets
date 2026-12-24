@@ -125,6 +125,22 @@ public final class VfxPresets {
             .light(9, 4)
             .decal(0.22f, 100);
 
+    /** Reaper Marksman (RicochetEffects draws the flash itself): two pressure rings one after the other, sparks, smoke out of the brake. */
+    public static final VfxPreset REAPER_MUZZLE = v -> v
+            .ring(BastionParticles.MUZZLE_RING.get(), v.origin(), v.direction(), 0.16f, 3.8f, 9, Curve.EASE_OUT, v.params().color())
+            .ring(BastionParticles.MUZZLE_RING.get(), v.origin().add(v.direction().scale(1.1)), v.direction(), 0.3f, 2.2f, 7, Curve.EASE_OUT, 0xFFFFF0D8)
+            .burst(BastionParticles.SPARK.get(), 10, v.direction(), 9, 0.7f, 0.8f, 8, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.SMOKE_WISP.get(), 4, v.direction(), 34, 0.07f, 1.7f, 34, Curve.EASE_OUT, 0x90E6EAF0)
+            .light(15, 4)
+            .shake(0.4f, 12);
+
+    /** A Reaper bullet going through a target (RicochetEffects cuts the light through it): sparks out of the far side, embers. */
+    public static final VfxPreset REAPER_IMPACT = v -> v
+            .burst(BastionParticles.SPARK.get(), 13, v.direction(), 20, 0.55f, 0.75f, 9, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.SPARK.get(), 5, v.params().normal(), 55, 0.22f, 0.5f, 8, Curve.LINEAR, 0xFFFFFFFF)
+            .burst(BastionParticles.EMBER.get(), 5, v.direction(), 45, 0.1f, 0.6f, 22, Curve.FLICKER, v.params().color())
+            .light(11, 4);
+
     // --- Rocket Launcher Turret, orange ---------------------------------------------------------
 
     /** Launch: flash out of the tube, backblast smoke behind the pod. */
@@ -766,6 +782,8 @@ public final class VfxPresets {
         ALL.put("overheat_steam", OVERHEAT_STEAM);
         ALL.put("sniper_muzzle", SNIPER_MUZZLE);
         ALL.put("sniper_impact", SNIPER_IMPACT);
+        ALL.put("reaper_muzzle", REAPER_MUZZLE);
+        ALL.put("reaper_impact", REAPER_IMPACT);
         ALL.put("rocket_launch", ROCKET_LAUNCH);
         ALL.put("rocket_trail", ROCKET_TRAIL);
         ALL.put("rocket_explosion", ROCKET_EXPLOSION);

@@ -80,6 +80,8 @@ public class ClusterBatteryTests {
         for (int x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) {
             for (int z = Math.min(a.z, b.z); z <= Math.max(a.z, b.z); z++) helper.getLevel().setChunkForced(x, z, on);
         }
+        if (!on) return;
+        for (double x : new double[]{0, LENGTH}) for (double z : new double[]{0, WIDTH}) Loaded.await(helper, helper.absoluteVec(Vec3.atLowerCornerOf(sky(helper, 0, 1, 0)).add(x, 0, z)));
     }
 
     private static void clear(GameTestHelper helper) {

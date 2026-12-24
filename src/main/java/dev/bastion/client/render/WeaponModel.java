@@ -28,6 +28,8 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
             "muzzle_8", "muzzle_9", "muzzle_10", "muzzle_11", "eject_0", "eject_1", "eject_2", "sensor"};
     /** How far the Javelin's blast doors swing up about their outer hinges, radians. */
     private static final float DOOR_OPEN = 115 * Mth.DEG_TO_RAD;
+    /** How far the Reaper's steering vanes swing out from its barrel, radians. */
+    private static final float VANE_OPEN = 34 * Mth.DEG_TO_RAD;
 
     private static WeaponModuleItem item(GeoAnimatable animatable) {
         return animatable instanceof WeaponAnimatable weapon ? weapon.item() : (WeaponModuleItem) animatable;
@@ -125,6 +127,13 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         float swing = door * door * (3 - 2 * door) * DOOR_OPEN;
         getBone("door_l").ifPresent(bone -> bone.setRotZ(swing));
         getBone("door_r").ifPresent(bone -> bone.setRotZ(-swing));
+        // Reaper Marksman: its four steering vanes (up, down, right, left of a frame turned 45 degrees; shut in hand), eased.
+        float vane = animatable instanceof WeaponAnimatable weapon ? Mth.lerp(animationState.getPartialTick(), weapon.prevVanes, weapon.vanes) : 0;
+        float open = vane * vane * (3 - 2 * vane) * VANE_OPEN;
+        getBone("vane_0").ifPresent(bone -> bone.setRotX(-open));
+        getBone("vane_1").ifPresent(bone -> bone.setRotX(open));
+        getBone("vane_2").ifPresent(bone -> bone.setRotY(-open));
+        getBone("vane_3").ifPresent(bone -> bone.setRotY(open));
         // Hive Carrier: as many docked drones as there are stand on the racks, pads first; over the wait between waves a
         // new drone takes shape on each empty pad: legs, body, rotors, then its lights (none in hand).
         int parked = animatable instanceof WeaponAnimatable weapon ? weapon.parked : 0;

@@ -512,6 +512,35 @@ def deflector_sfx():
         if v == 0: write("repulsor/deflect_tail.ogg", level(finish(muffle(x, 1100), 0.35), -23.0, peak_cap=-4.0))
 
 
+def reaper_sfx():
+    """The Reaper Marksman (0.6.5, spec 2026-12-24). Shot: two shots of the Sniper take four semitones down, so a longer
+    barrel, with a heavy gunshot's crack on the front (catalogue), a sub punch and the field round it. Far: that, muffled.
+    Turn: a flyby squeezed round its passing point and pitched up, a blade's swish on its edge, a cymbal's ping drawn out
+    under it: the round bending in the air (the client raises it with every turn). Mark: a shutter's snap and a latch, then
+    two tiny bell notes, the second a fourth up: something locked on."""
+    take, crack, punch = load("sniper_generated.wav"), load("earshot/shot_heavy_1.wav"), load("earshot/sub_punch.wav")
+    for v, t0 in enumerate((4.785, 7.770)):
+        shot = peaked(pitch(cut(take, t0, t0 + 1.7, fade_in=0.002, fade_out=0.5), 2 ** (-4 / 12)))
+        edge = peaked(highpass(pitch(cut(crack, 0, 0.7, fade_out=0.4), 1.12 - 0.08 * v), 1400))
+        low = peaked(pitch(punch, 0.9))
+        x = stack(2.1, (shot, 0, 0), (edge, 0.001, -3), (low, 0.004, -7), (peaked(outdoor(shot, 1.6, 0.5, 2600, 5 + v)), 0.03, -15))
+        write(f"reaper/fire_{v}.ogg", level(finish(x, 0.5), -16.5, peak_cap=-0.8))
+        if v == 0: write("reaper/fire_tail.ogg", level(finish(muffle(x, 800), 0.5), -18.0, peak_cap=-2.0))
+    flyby, blade, ping = load("earshot/whoosh_pass_1.wav"), load("earshot/swish_blade_1.wav"), load("earshot/ride_ping_1.wav")
+    mid = int(np.argmax(np.abs(muffle(np.abs(flyby), 12)))) / RATE  # where it passes
+    for v, up in enumerate((0, 2, -2)):
+        step = 2 ** (up / 12)
+        air = peaked(highpass(pitch(cut(flyby, max(0, mid - 0.32), mid + 0.42, fade_in=0.08, fade_out=0.3), 1.7 * step), 300))
+        edge = peaked(highpass(pitch(blade, 1.15 * step), 900))
+        sing = peaked(highpass(pitch(cut(ping, 0, 0.9, fade_in=0.03, fade_out=0.5), 0.75 * step), 700))
+        x = stack(0.55, (air, 0, 0), (edge, 0.07, -5), (sing, 0.05, -13))
+        write(f"reaper/turn_{v}.ogg", level(finish(x, 0.22), -22.5, peak_cap=-5.0))
+    snap, latch, bell = load("earshot/shutter_snap_1.wav"), load("earshot/latch_1.wav"), load("earshot/bell_desk_1.wav")
+    note = lambda up: peaked(highpass(pitch(cut(bell, 0, 0.5, fade_out=0.3), 1.5 * 2 ** (up / 12)), 900))
+    x = stack(0.34, (peaked(highpass(pitch(snap, 1.1), 500)), 0, 0), (peaked(highpass(pitch(latch, 1.35), 700)), 0.012, -4), (note(0), 0.045, -11), (note(5), 0.115, -9))
+    write("reaper/mark.ogg", level(finish(x, 0.16, ring=0.12), -21.0, peak_cap=-4.0))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -534,6 +563,10 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "deflector":
     deflector_sfx()
+    sys.exit()
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "reaper":
+    reaper_sfx()
     sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "supernova":
@@ -834,3 +867,4 @@ if __name__ == "__main__":
     hyperion_sfx()
     supernova_sfx()
     deflector_sfx()
+    reaper_sfx()

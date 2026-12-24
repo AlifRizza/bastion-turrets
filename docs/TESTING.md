@@ -1246,3 +1246,26 @@ Take them with `/bastiondev turret repulsor_mk2` and `/bastiondev turret repulso
 15. **Multiplayer**: a 0.6.3 client cannot join a 0.6.4 server (network protocol 19).
 16. **Load** (Mac M4, client, 200 zombies, 8 enemy arrows a tick, 2026-12-24): 10 Domes 18.2 ms a tick, 10 Tesla Coils in their place 17.6.
 17. GameTests: `DeflectorTests` (19), `TurretRepulsorTests` (20), `taczBulletsAreDeflected` (`-PwithCompatMods`). Dev scene: `-Pshowcase=deflector`.
+
+## Longshot path: Longshot Mk2 and the Reaper Marksman (0.6.5)
+
+Take them with `/bastiondev turret longshot_mk2` and `/bastiondev turret reaper_marksman`. Targets: `/bastiondev spawn minecraft:zombie 100 30`
+(100 health, 30 of them) about 20 blocks away.
+
+1. **Mk2 model**: a suppressor with lit slits, a second eye beside the scope, a hazard band. The Mk1 ("Longshot Mk1" now) looks as before.
+2. **Mk2 shot**: charges 1.3 s, goes through three mobs in a line. Whoever lives gets a **Hunter's Mark**: four red brackets snap shut round the body, a
+   split diamond over the head, for 5 s. It shows dimmer behind a wall. The dead get none.
+3. **What the mark does**: put a Sentry beside it: its hits on a marked mob are a quarter harder (Target Dummy shows it). The Longshot's own next shot is not.
+4. **Reaper model**: vanes lie along the barrel, swing open and glow amber while it charges, fall shut after the shot.
+5. **Reaper shot**: the bullet goes through its target and bends in a smooth curve to the healthiest mob within 12 blocks, then to a third, hotter each time; the
+   whole path stays readable for a moment. Every one it hits is marked. One mob alone is hit once and the bullet flies on.
+6. **Walls and friends**: mobs behind a wall, villagers and pets near the target are never chosen.
+7. **Penetrator** in the Reaper: one more target per level.
+8. **Point blank**: a mob standing under the long barrel is hit too (all turrets; before, the longest barrels fired past it).
+9. **Overwatch**: you aim the first hit, the turns are the bullet's own.
+10. **Upgrade**: Mk1 + Augment Core Mk2 at the Module Workstation; Mk2 + Augment Core Mk3 + Reaper Barrel and Reaper Seeker Core at the Part Assembler.
+11. **Config**: `mark_*`, `armor_pierce`, `turn*` in `bastion-turrets.toml`.
+12. **Sounds**: listen first to `build/sfx-sheets/066_reaper_schedule.wav`.
+13. **Multiplayer**: a 0.6.4 client cannot join a 0.6.5 server (network protocol 20).
+14. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 10 Reapers 17.6 ms a tick, 10 Railguns in their place 16.2.
+15. GameTests: `LongshotUpgradeTests`, `ReaperTests`. Dev scene: `-Pshowcase=longshot`.

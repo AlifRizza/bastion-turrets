@@ -312,6 +312,54 @@
       }
     ]
   },
+  "reaper.fire": {
+    "subtitle": "subtitles.bastion.reaper.fire",
+    "sounds": [
+      {
+        "name": "bastion:reaper/fire_0",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "bastion:reaper/fire_1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "reaper.fire_tail": {
+    "subtitle": "subtitles.bastion.reaper.fire_tail",
+    "sounds": [
+      {
+        "name": "bastion:reaper/fire_tail",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "reaper.turn": {
+    "subtitle": "subtitles.bastion.reaper.turn",
+    "sounds": [
+      {
+        "name": "bastion:reaper/turn_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:reaper/turn_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:reaper/turn_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "reaper.mark": {
+    "subtitle": "subtitles.bastion.reaper.mark",
+    "sounds": [
+      {
+        "name": "bastion:reaper/mark",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "rocket.launch": {
     "subtitle": "subtitles.bastion.rocket.launch",
     "sounds": [

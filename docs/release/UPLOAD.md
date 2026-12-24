@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.4
+# Upload sheet: 0.6.5
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.4/bastion-1.20.1-0.6.4.jar` (built from its commit) |
-| Version number         | 0.6.4                                                     |
-| Version name           | Bastion Turrets 0.6.4                                     |
+| File                   | `build/upload/0.6.5/bastion-1.20.1-0.6.5.jar` (built from its commit) |
+| Version number         | 0.6.5                                                     |
+| Version name           | Bastion Turrets 0.6.5                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,10 +70,34 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.4 now.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.5 now.
 
 0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
 0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
+
+0.6.5 (user 2026-12-24): the Longshot's path (Longshot Mk2, the Reaper Marksman); committed 2026-12-24, not uploaded. `DESCRIPTION.*` say 47 turrets and have the
+Longshot lines.
+
+## Changelog: 0.6.5
+
+Committed 2026-12-24. Network protocol 20: 0.6.4 clients cannot join a 0.6.5 server.
+
+```
+New: hunters
+- Longshot Mk2 (Augment Core Mk2 at the Module Workstation): 36 damage (was 24), 72 blocks (was 64), a shorter charge, through three targets in a
+  line (was two), and half of their armor does not count.
+- Hunter's Mark: whatever survives a Longshot Mk2 or a Reaper takes 25 % more damage from every other turret for 5 s. Red brackets show it, through
+  walls too. It adds to Superheated.
+- Reaper Marksman (Mk3 of the Longshot, Large Turret Base): one smart bullet, 80 blocks, every 3 s. Where it hits, it turns to the healthiest target within
+  12 blocks, then to a third: 40, 55, 70 damage. It marks them all. A Penetrator adds a target per level. A target on its own is hit once: for bosses there
+  is the Railgun.
+
+Changed
+- Longshot -> Longshot Mk1 (your turrets and configs are unchanged).
+
+Fixed
+- Turrets with a long barrel could fire past a mob standing right under it.
+```
 
 ## Changelog: 0.6.4
 

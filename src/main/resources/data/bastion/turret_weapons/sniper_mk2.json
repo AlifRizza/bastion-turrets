@@ -1,0 +1,27 @@
+{
+  "type": "bastion:sniper",
+  "ammo": "bastion:ammo/sniper",
+  "energy_color": "#9DFF6A",
+  "bullet_color": "#FFB347",
+  "range": 72,
+  "fire_interval": 30,
+  "damage": 36,
+  "spread": 0,
+  "ammo_per_shot": 1,
+  "turn_speed": 6,
+  "aim_tolerance": 0.6,
+  "aim_lock_ticks": 4,
+  "min_pitch": -35,
+  "max_pitch": 90,
+  "pivot_height": 0.4375,
+  "muzzle_length": 1.8,
+  "params": {
+    "charge_ticks": 26,
+    "base_pierce": 2,
+    "bullet_speed": 12,
+    "lead_accuracy": 0.9,
+    "armor_pierce": 0.5,
+    "mark_bonus": 0.25,
+    "mark_ticks": 100
+  }
+}

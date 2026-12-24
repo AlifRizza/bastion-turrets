@@ -9,7 +9,7 @@ The muzzle flashes, beams, lightning arcs and explosions were all made for this 
 
 ## Weapons
 
-45 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
+47 turrets, from a cobblestone catapult you nail together on day one to 3x3 war machines. A few of them:
 
 - **Sentry**: a precise rifle. Hold a target for a second and the next shot deals x1.5 (another x1.5 on a headshot).
 - **Gatling**: spins up into a stream of bullets. Builds heat, slows what it hits and overheats if you push it.
@@ -36,9 +36,10 @@ Many turrets got new names in 0.6.0. Your turrets stay as they are, and in 0.6 t
 
 Some turrets grow with you. An **Augment Core** turns a weapon module into its next Mk at a workstation:
 
-- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Incinerator, Beam Lance, Interceptor, Tesla Coil, Salvo Pod, Plasma Repeater, Plasma Cannon and Repulsor Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment; the Salvo Pod Mk2's rockets leave shrapnel on the ground; the Plasma Cannon Mk2 pulls a group together and slams it into itself; the Repulsor Mk2 also sends enemy shots back.
+- **Mk2**: the same turret, stronger, with a new look, on the same base: the Sentry, Gatling, Scattergun, Longshot, Incinerator, Beam Lance, Interceptor, Tesla Coil, Salvo Pod, Plasma Repeater, Plasma Cannon and Repulsor Mk2 take the module and an Augment Core Mk2 at the Module Workstation. The Tesla Coil Mk2 reaches farther, throws eight bolts and stuns what they hit for a moment; the Salvo Pod Mk2's rockets leave shrapnel on the ground; the Plasma Cannon Mk2 pulls a group together and slams it into itself; the Repulsor Mk2 also sends enemy shots back; the Longshot Mk2 marks what survives, so every other turret hurts it more.
 - **Mk3**: a new turret with a new job, on a bigger base, assembled at the Part Assembler from the Mk2, an Augment Core Mk3 and new parts.
   - **Executioner Rifle** (from the Sentry): the finisher. Every hit on a mob under 30% health deals triple damage, bosses too.
+  - **Reaper Marksman** (from the Longshot): one smart bullet that turns from mob to mob in the thick of a crowd, hitting harder at every turn and marking them all.
   - **Vulcan Autocannon** (from the Gatling): a heavy rotary cannon. Big rounds that punch through armour, slower fire, spins up and runs hot.
   - **Hellstorm Flak Cannon** (from the Scattergun): explosive buckshot, twelve pellets that each blow up small where they hit, for crowds. The blasts hurt only what the turret may shoot.
   - **Blue Inferno** (from the Incinerator): blue fire that reaches farther, spreads wider and burns hotter.
