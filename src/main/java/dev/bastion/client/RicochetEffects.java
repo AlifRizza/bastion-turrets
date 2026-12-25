@@ -100,7 +100,7 @@ public final class RicochetEffects {
     /** Light cut through a target along the bullet's way; {@code step} 0 = the straight shot. */
     public static void slash(Vec3 at, Vec3 direction, int step) {
         if (SLASHES.size() >= MOST) SLASHES.remove(0);
-        SLASHES.add(new Slash(at, direction, step, clock));
+        SLASHES.add(new Slash(at, direction, Math.min(step, 3), clock)); // it grows with the first turns only: the last mobs stay in sight
     }
 
     /** The shot leaving the barrel: a long tongue of light ahead, short ones out of the brake's sides. */

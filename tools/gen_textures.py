@@ -1855,6 +1855,61 @@ def deflect_cells():
     return white(np.clip(lines * (0.7 + 0.3 * cell) + 0.10 + 0.16 * cell * np.clip(1 - best / 0.6, 0, 1), 0, 1))
 
 
+STORM_DISC = 0.8  # a storm picture's disc in its square: ThunderEffects lays it over whole blocks, turned, and what sticks out must find nothing
+
+
+def storm_figure(variant):
+    """Where lightning went into the ground, seen from above: a Lichtenberg figure, limbs that wander outwards and split ever finer
+    until they fray out at the rim, bright and thin in a soft light (ThunderEffects)."""
+    from PIL import ImageDraw, ImageFilter
+    n, rng = 1920, np.random.default_rng(1010 + variant)
+    layers = [Image.new("L", (n, n), 0) for _ in range(3)]  # trunks, branches, twigs
+    pens = [ImageDraw.Draw(layer) for layer in layers]
+
+    def limb(x, y, heading, left, width, depth):
+        jag, side = 0.0, rng.choice((-1, 1))
+        while left > 0:
+            step = 0.013 + 0.014 * rng.random()
+            jag = 0.62 * jag + rng.normal(0, 0.36)  # it jerks about its heading and always comes back to it
+            nx, ny = x + math.cos(heading + jag) * step, y + math.sin(heading + jag) * step
+            r = math.hypot(nx, ny)
+            if r > 0.97:
+                return
+            pens[min(depth, 2)].line([(v * STORM_DISC * 0.5 + 0.5) * n for v in (x, y, nx, ny)], fill=255, width=max(2, round(width)))
+            x, y, left = nx, ny, left - step
+            width *= 0.988
+            if depth < 4 and r > 0.10 and rng.random() < (0.30, 0.24, 0.16, 0.10)[depth]:
+                side = -side  # left and right in turn, a feather
+                limb(x, y, heading + side * (0.38 + 0.42 * rng.random()), (0.50, 0.26, 0.14, 0.08)[depth] * (0.45 + 0.75 * rng.random()) * (0.45 + 0.75 * r), width * 0.62, depth + 1)
+
+    limbs = 7 + variant
+    for i in range(limbs):
+        limb(0, 0, (i + 0.45 * rng.random()) * 2 * math.pi / limbs, 0.95 + 0.3 * rng.random(), 8.0, 0)
+    out = np.zeros((640, 640))
+    for layer, bright in zip(layers, (1.0, 0.82, 0.62)):
+        for blur, amount in ((1.6, 1.0), (7, 0.75), (22, 0.7)):
+            out += bright * amount * np.asarray(layer.filter(ImageFilter.GaussianBlur(blur)).resize((640, 640), Image.LANCZOS), dtype=float) / 255
+    return white(np.clip(out, 0, 1) * np.clip((1 - storm_radius(640)) / 0.06, 0, 1))
+
+
+def storm_radius(n):
+    """Distance from the middle, 1 at the rim of a storm picture's disc."""
+    x, y = grid(n)
+    return np.hypot(x, y) / STORM_DISC
+
+
+def storm_haze():
+    """What a Static Field lies in: thin over the middle, deep towards the rim, ending in a soft edge there."""
+    r = storm_radius(256)
+    return white((0.40 + 0.60 * np.clip((r - 0.45) / 0.5, 0, 1) ** 2) * np.clip((1.0 - r) / 0.09, 0, 1))
+
+
+def storm_wave():
+    """The light running out from a strike: a bright lip with a soft tail behind it."""
+    r = storm_radius(256)
+    return white(np.exp(-((r - 0.90) / 0.045) ** 2) + 0.55 * np.clip((r - 0.35) / 0.55, 0, 1) ** 2.2 * np.clip((0.92 - r) / 0.04, 0, 1))
+
+
 def blast_glow():
     """Round glow with no edge at all: the flash and, stretched, the jets."""
     x, y = grid(128)
@@ -2033,6 +2088,7 @@ VFX_SPRITES = {
     "vfx/deflect_cells.png": deflect_cells, "vfx/vortex.png": vortex, "vfx/plasma_web.png": plasma_web, "vfx/blast_glow.png": blast_glow, "vfx/blast_front.png": blast_front,
     "vfx/arc.png": arc, "vfx/flame_jet.png": flame_strip, "vfx/flame_tongue.png": flame_sheet, "vfx/fire_char.png": lambda: fire_ground(False), "vfx/fire_embers.png": lambda: fire_ground(True),
     "vfx/storm_fire.png": lambda: storm_wall(True), "vfx/storm_smoke.png": lambda: storm_wall(False), "vfx/orb.png": orb, "vfx/flare.png": flare,
+    **{f"vfx/storm_figure_{i}.png": (lambda i=i: storm_figure(i)) for i in range(3)}, "vfx/storm_haze.png": storm_haze, "vfx/storm_wave.png": storm_wave,
 }
 
 

@@ -95,8 +95,17 @@ public final class BastionRenderTypes extends RenderType {
     private static final Function<ResourceLocation, RenderType> SMOOTH_GLOW = Util.memoize(texture -> create("bastion_smooth_glow",
             DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, false, smooth(texture, RENDERTYPE_TRANSLUCENT_MOVING_BLOCK_SHADER, LIGHTNING_TRANSPARENCY)));
 
+    /** SMOOTH_GLOW seen through blocks and bodies (OverwatchArc behind a hill). */
+    private static final Function<ResourceLocation, RenderType> SMOOTH_THROUGH = Util.memoize(texture -> create("bastion_smooth_through",
+            DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, false, smooth(texture, RENDERTYPE_TRANSLUCENT_MOVING_BLOCK_SHADER, LIGHTNING_TRANSPARENCY, THROUGH)));
+
     private static CompositeState smooth(ResourceLocation texture, ShaderStateShard shader, TransparencyStateShard transparency) {
+        return smooth(texture, shader, transparency, LEQUAL_DEPTH_TEST);
+    }
+
+    private static CompositeState smooth(ResourceLocation texture, ShaderStateShard shader, TransparencyStateShard transparency, DepthTestStateShard depth) {
         return CompositeState.builder()
+                .setDepthTestState(depth)
                 .setShaderState(shader)
                 .setTextureState(new TextureStateShard(texture, true, false))
                 .setTransparencyState(transparency)
@@ -197,6 +206,11 @@ public final class BastionRenderTypes extends RenderType {
     /** Vertex order as {@link #smoothLit}; additive, use LightTexture.FULL_BRIGHT. */
     public static RenderType smoothGlow(ResourceLocation texture) {
         return SMOOTH_GLOW.apply(texture);
+    }
+
+    /** Vertex order as {@link #smoothLit}; additive, seen through blocks and bodies. */
+    public static RenderType smoothThrough(ResourceLocation texture) {
+        return SMOOTH_THROUGH.apply(texture);
     }
 
     /** Vertex order: position, colour, uv, overlay, light, normal (a model's own). */

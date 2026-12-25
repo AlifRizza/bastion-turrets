@@ -60,19 +60,22 @@ public class PlasmaCannonWeapon extends WeaponType {
 
     @Override
     public void onFire(FireContext context) {
-        launch(context, context.stats().range(), 0);
+        launch(context, context.stats().range(), null);
     }
 
-    /** Its ball flies {@code range} blocks at most and goes through {@code pierce} targets. */
-    protected final void launch(FireContext context, double range, int pierce) {
+    /**
+     * Its ball flies {@code range} blocks at most. It collapses on the first valid target it touches; with {@code setsOff},
+     * on the first of those: it hurts anyone else it meets and flies on, and collapses at the end of its range too.
+     */
+    protected final void launch(FireContext context, double range, @Nullable Predicate<Entity> setsOff) {
         StatSheet stats = context.stats();
         // Both hold after the turret is gone or its module is out: a base often dies just as a crowd is on it.
         Predicate<Entity> canHit = ClusterBatteryWeapon.rule(context.turret());
         Vec3 pivot = context.turret().pivot(stats.data());
         double min = stats.data().param("min_range");
         DamageSource source = BastionDamageTypes.of(context.level(), BastionDamageTypes.TURRET_PLASMA);
-        Bullets.fire(context, this, 0, List.of(context.direction()), stats.data().param("orb_speed"), range, pierce, canHit.and(e -> e.distanceToSqr(pivot) >= min * min),
-                orb(context.level(), stats.damage(), rule(stats.data(), stats.damageScale(), holds()), canHit, source, after(context, canHit, source), flyThrough()));
+        Bullets.fire(context, this, 0, List.of(context.direction()), stats.data().param("orb_speed"), range, setsOff == null ? 0 : Integer.MAX_VALUE / 2, canHit.and(e -> e.distanceToSqr(pivot) >= min * min),
+                orb(context.level(), stats.damage(), rule(stats.data(), stats.damageScale(), holds()), canHit, source, after(context, canHit, source), setsOff));
     }
 
     /** Whether its implosion lifts and holds them. */
@@ -96,28 +99,25 @@ public class PlasmaCannonWeapon extends WeaponType {
                         params.getOrDefault("sear_strips_armor", 0f) > 0, color), color);
     }
 
-    /** Whether its ball flies on through whom it hits, to collapse where it was aimed. */
-    protected boolean flyThrough() {
-        return false;
-    }
-
     /** What the orb does where it stops: {@code damage} to the target struck, then the implosion (public for the GameTests). */
     public static Bullets.Hit orb(ServerLevel level, float damage, Implosion.Rule rule, Predicate<Entity> canHit, DamageSource source, @Nullable Consumer<Vec3> after) {
-        return orb(level, damage, rule, canHit, source, after, false);
+        return orb(level, damage, rule, canHit, source, after, null);
     }
 
-    /** {@code through}: it hurts whomever it meets and flies on, and collapses at the end of its range (or on a block). */
-    private static Bullets.Hit orb(ServerLevel level, float damage, Implosion.Rule rule, Predicate<Entity> canHit, DamageSource source, @Nullable Consumer<Vec3> after, boolean through) {
+    /** {@code setsOff}: see {@link #launch}. */
+    private static Bullets.Hit orb(ServerLevel level, float damage, Implosion.Rule rule, Predicate<Entity> canHit, DamageSource source, @Nullable Consumer<Vec3> after, @Nullable Predicate<Entity> setsOff) {
         return new Bullets.Hit() {
             @Override
             public void hit(Bullets.Bullet bullet, EntityHitResult hit) {
                 Hitscan.damage(bullet, hit, source, damage);
-                if (!through) Implosion.open(level, hit.getLocation(), Vec3.ZERO, rule, canHit, source, after);
+                if (setsOff != null && !setsOff.test(hit.getEntity())) return;
+                bullet.stop();
+                Implosion.open(level, hit.getLocation(), Vec3.ZERO, rule, canHit, source, after);
             }
 
             @Override
             public void expired(Bullets.Bullet bullet, Vec3 at) {
-                if (through) Implosion.open(level, at, Vec3.ZERO, rule, canHit, source, after);
+                if (setsOff != null) Implosion.open(level, at, Vec3.ZERO, rule, canHit, source, after);
             }
 
             @Override

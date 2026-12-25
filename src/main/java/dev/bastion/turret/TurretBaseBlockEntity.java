@@ -635,15 +635,15 @@ public class TurretBaseBlockEntity extends BlockEntity implements GeoBlockEntity
             if (data.aim().turnSpeed() == 0) yaw = 0; // never turns (Tesla Coil, Harbinger): square on its base, whatever stood there before
         }
         // Overwatch overrides the switch and redstone: a controller can fire a switched-off turret (user 2026-10-21).
+        StatSheet stats = data == null ? null : StatSheet.of(data, tier, inventory.modifierEffect());
+        if (stats != null) heat = Math.max(0, heat - stats.heatDissipationPerTick()); // switched off too
         if (data == null || type == null || (!active(level) && !steering())) {
-            if (data != null && type != null) type.switchedOff(this, weaponState, StatSheet.of(data, tier, inventory.modifierEffect()));
+            if (data != null && type != null) type.switchedOff(this, weaponState, stats);
             if (data != null) rest(data);
             state = TurretState.DISABLED;
             target = null;
             return;
         }
-        StatSheet stats = StatSheet.of(data, tier, inventory.modifierEffect());
-        heat = Math.max(0, heat - stats.heatDissipationPerTick());
         if (sinceShot <= SWEEP_GRACE) sinceShot++;
         // Carries up to one tick of remainder, so fractional intervals (Machine Gun 12/s) average out exactly.
         fireCooldown = Math.max(fireCooldown - 1, -1);

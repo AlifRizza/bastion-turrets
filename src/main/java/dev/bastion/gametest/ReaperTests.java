@@ -52,7 +52,7 @@ public class ReaperTests {
     private static final int READY = 10;
     private static final BlockPos BASE = new BlockPos(3, 2, 6);
     /** Long enough for every turn of a bullet. */
-    private static final int FLOWN = 40;
+    private static final int FLOWN = 40, ALL_FLOWN = 60;
 
     private static TurretBaseBlockEntity reaper(GameTestHelper helper) {
         Loaded.await(helper, helper.absoluteVec(new Vec3(2, 2, 2)));
@@ -90,17 +90,18 @@ public class ReaperTests {
         return who.stream().map(LivingEntity::getHealth).toList();
     }
 
-    /** 40, 55, 70, on the first, then the healthiest, then the next; the weakest is left alone, all three are marked. */
-    @GameTest(template = RANGE, timeoutTicks = 60, batch = "reaperHitsThreeForMoreEachTime")
-    public static void reaperHitsThreeForMoreEachTime(GameTestHelper helper) {
+    /** 40 and 15 more each time: on the first, then from the healthiest down; the weakest of nine is left alone, the other eight are marked. */
+    @GameTest(template = RANGE, timeoutTicks = 80, batch = "reaperHitsEightForMoreEachTime")
+    public static void reaperHitsEightForMoreEachTime(GameTestHelper helper) {
         helper.runAtTickTime(READY, () -> {
             TurretBaseBlockEntity turret = reaper(helper);
-            List<LivingEntity> who = List.of(husk(helper, 10, 6, 500), husk(helper, 11, 8, 600), husk(helper, 14, 10, 900), husk(helper, 18, 4, 800));
+            List<LivingEntity> who = List.of(husk(helper, 10, 6, 500), husk(helper, 11, 8, 300), husk(helper, 14, 10, 900), husk(helper, 18, 4, 800), husk(helper, 12, 4, 750),
+                    husk(helper, 16, 7, 700), husk(helper, 13, 7, 650), husk(helper, 17, 10, 600), husk(helper, 15, 3, 550));
             List<Float> before = health(who);
             shoot(helper, turret, who.get(0));
-            helper.runAtTickTime(FLOWN, () -> {
-                assertLost(helper, who, before, 40, 0, 55, 70);
-                for (int i = 0; i < 4; i++) helper.assertTrue(HuntersMark.view(who.get(i)) != null == (i != 1), "husk " + i + " marked: " + HuntersMark.view(who.get(i)));
+            helper.runAtTickTime(ALL_FLOWN, () -> {
+                assertLost(helper, who, before, 40, 0, 55, 70, 85, 100, 115, 130, 145);
+                for (int i = 0; i < 9; i++) helper.assertTrue(HuntersMark.view(who.get(i)) != null == (i != 1), "husk " + i + " marked: " + HuntersMark.view(who.get(i)));
                 helper.assertTrue(Ricochet.active(helper.getLevel()) == 0, "a bullet is still flying");
                 helper.succeed();
             });
@@ -236,23 +237,23 @@ public class ReaperTests {
         });
     }
 
-    /** One more target per pierce level, each at 70. */
-    @GameTest(template = RANGE, timeoutTicks = 120, batch = "penetratorAddsTurns")
+    /** One more target per pierce level, none for more than 150. */
+    @GameTest(template = RANGE, timeoutTicks = 160, batch = "penetratorAddsTurns")
     public static void penetratorAddsTurns(GameTestHelper helper) {
         helper.runAtTickTime(READY, () -> {
             TurretBaseBlockEntity turret = reaper(helper);
             List<LivingEntity> who = new ArrayList<>();
-            for (int i = 0; i < 8; i++) who.add(husk(helper, 9 + i * 1.5, i % 2 == 0 ? 6 : 8, 900 - i * 20));
+            for (int i = 0; i < 12; i++) who.add(husk(helper, 9 + i, i % 2 == 0 ? 6 : 8, 900 - i * 20));
             List<Float> before = health(who);
             shoot(helper, turret, who.get(0), turret.inventory().weaponData(), ((ModifierItem) BuiltInRegistries.ITEM.get(Bastion.id("penetrator"))).effect());
-            helper.runAtTickTime(FLOWN, () -> {
-                assertLost(helper, who, before, 40, 55, 70, 70, 0, 0, 0, 0);
+            helper.runAtTickTime(ALL_FLOWN, () -> {
+                assertLost(helper, who, before, 40, 55, 70, 85, 100, 115, 130, 145, 150, 0, 0, 0);
                 List<Float> again = health(who);
                 shoot(helper, turret, who.get(0), turret.inventory().weaponData(), ((ModifierItem) BuiltInRegistries.ITEM.get(Bastion.id("penetrator_mk3"))).effect());
-                helper.runAtTickTime(FLOWN + 40, () -> {
+                helper.runAtTickTime(ALL_FLOWN + 60, () -> {
                     long hit = 0;
                     for (int i = 0; i < who.size(); i++) if (who.get(i).getHealth() < again.get(i)) hit++;
-                    helper.assertTrue(hit == 6, "a Penetrator Mk3 made it hit " + hit);
+                    helper.assertTrue(hit == 11, "a Penetrator Mk3 made it hit " + hit);
                     helper.succeed();
                 });
             });
@@ -375,7 +376,7 @@ public class ReaperTests {
     @GameTest(template = ARENA, batch = "reaperAbilityNamesItsNumbers")
     public static void reaperAbilityNamesItsNumbers(GameTestHelper helper) {
         List<Object> args = List.of(new ReaperWeapon().abilityArgs(WeaponDataLoader.get(Bastion.id("reaper"))));
-        helper.assertTrue(args.equals(List.of(3, "12", "40 / 55 / 70", "50", "25", "5")), "tooltip numbers " + args);
+        helper.assertTrue(args.equals(List.of(8, "12", "40 / 55 / 70 … 145", "50", "25", "5")), "tooltip numbers " + args);
         helper.assertTrue(ResearchTree.unlocking(BastionItems.REAPER_TURRET.get()).stream().anyMatch(n -> n.id().equals("augment_core_mk3")), "not opened by the Mk3 core");
         helper.succeed();
     }

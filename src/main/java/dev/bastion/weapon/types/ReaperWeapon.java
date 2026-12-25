@@ -46,7 +46,8 @@ public class ReaperWeapon extends SniperWeapon {
     public Object[] abilityArgs(WeaponData data) {
         int turns = Math.round(data.param("turns"));
         StringBuilder hits = new StringBuilder(WeaponModuleItem.fmt(data.damage()));
-        for (int step = 1; step <= Math.min(turns, 5); step++) hits.append(" / ").append(WeaponModuleItem.fmt(data.damage() * factor(data, step)));
+        for (int step = 1; step <= Math.min(turns, 2); step++) hits.append(" / ").append(WeaponModuleItem.fmt(data.damage() * factor(data, step)));
+        if (turns > 2) hits.append(turns > 3 ? " … " : " / ").append(WeaponModuleItem.fmt(data.damage() * factor(data, turns)));
         return new Object[]{turns + 1, WeaponModuleItem.fmt(data.param("turn_radius")), hits.toString(), percent(data, "armor_pierce"), percent(data, "mark_bonus"),
                 WeaponModuleItem.fmt(data.param("mark_ticks") / 20)};
     }

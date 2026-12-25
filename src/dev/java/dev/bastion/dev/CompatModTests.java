@@ -596,4 +596,71 @@ public class CompatModTests {
         }
         return -1;
     }
+
+    /** The Rail-Cannon's slug on every body part of Xersian's mobs (user 2026-12-25): the part takes it and the body still takes it whole. */
+    /** A piercing shot that a Mourn's barrier stops has ended there: its weapon is told, as at the end of its range (the Supernova's ball goes off). */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "barrierEndsAShotProperly")
+    public static void barrierEndsAShotProperly(GameTestHelper helper) {
+        ResourceLocation id = new ResourceLocation("xersian", "mourn");
+        if (!ForgeRegistries.ENTITY_TYPES.containsKey(id)) {
+            helper.succeed();
+            return;
+        }
+        Mob mourn = helper.spawnWithNoFreeWill(mob(ForgeRegistries.ENTITY_TYPES.getValue(id)), new BlockPos(7, 2, 3));
+        List<Vec3> ends = new ArrayList<>();
+        List<Vec3> starts = new ArrayList<>(), ways = new ArrayList<>();
+        helper.runAtTickTime(5, () -> {
+            for (int up = 1; up < 9; up++) {
+                starts.add(mourn.position().add(-5, 0.3 * up, 0));
+                ways.add(new Vec3(1, 0, 0));
+            }
+            dev.bastion.weapon.Bullets.launch(dev.bastion.weapon.Bullets.create(helper.getLevel(), starts, ways, 1, 9, 5, e -> e == mourn, new dev.bastion.weapon.Bullets.Hit() {
+                @Override
+                public void hit(dev.bastion.weapon.Bullets.Bullet bullet, net.minecraft.world.phys.EntityHitResult hit) {
+                }
+
+                @Override
+                public void expired(dev.bastion.weapon.Bullets.Bullet bullet, Vec3 at) {
+                    ends.add(at);
+                }
+            }));
+        });
+        helper.runAtTickTime(25, () -> {
+            helper.assertTrue(ends.size() == starts.size(), ends.size() + " of " + starts.size() + " shots told where they ended");
+            helper.assertTrue(ends.stream().anyMatch(at -> at.x < mourn.getX() + 2), "no barrier stopped one");
+            mourn.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "xersianMobsTakeTheWholeSlug")
+    public static void xersianMobsTakeTheWholeSlug(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        // A shot through a gap in the Mourn's turning slabs hits nothing: Anatomy cancels it, and whether one is there depends on the clock.
+        boolean[] gap = new boolean[1];
+        Consumer<net.minecraftforge.event.entity.living.LivingHurtEvent> gaps = event -> gap[0] = event.isCanceled();
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, net.minecraftforge.event.entity.living.LivingHurtEvent.class, gaps);
+        for (String name : new String[]{"grazer", "rhask", "mourn", "tank", "brute", "perayap"}) {
+            ResourceLocation id = new ResourceLocation("xersian", name);
+            if (!ForgeRegistries.ENTITY_TYPES.containsKey(id)) continue;
+            var source = dev.bastion.damage.BastionDamageTypes.of(helper.getLevel(), dev.bastion.damage.BastionDamageTypes.TURRET_RAIL);
+            for (int aim = 0; aim < 16; aim++) {
+                LivingEntity mob = helper.spawnWithNoFreeWill(mob(ForgeRegistries.ENTITY_TYPES.getValue(id)), new BlockPos(6, 2, 3));
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                mob.setHealth(1000);
+                PartEntity<?>[] parts = mob.getParts() == null ? new PartEntity<?>[0] : mob.getParts();
+                AABB box = aim < 4 ? mob.getBoundingBox() : aim - 4 < parts.length ? parts[aim - 4].getBoundingBox() : null;
+                if (box != null) { // four heights of its own box, then every piece
+                    Vec3 at = aim < 4 ? new Vec3(box.minX, box.minY + (0.1 + 0.25 * aim) * box.getYsize(), box.getCenter().z) : box.getCenter();
+                    gap[0] = false;
+                    boolean hurt = dev.bastion.weapon.Hitscan.damage(mob, source, 400, at, new Vec3(1, 0, 0), new ResourceLocation(Bastion.MOD_ID, "oblivion"), aim < 4 ? null : parts[aim - 4]);
+                    if (hurt && !gap[0] && mob.isAlive() && mob.getHealth() > 601) wrong.add(name + " " + (aim < 4 ? "height " + aim : "piece " + (aim - 4)) + " lost " + (1000 - mob.getHealth()));
+                }
+                mob.discard();
+            }
+        }
+        MinecraftForge.EVENT_BUS.unregister(gaps);
+        helper.assertTrue(wrong.isEmpty(), "of 400: " + wrong);
+        helper.succeed();
+    }
 }

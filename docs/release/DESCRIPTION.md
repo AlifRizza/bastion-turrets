@@ -57,7 +57,7 @@ Some turrets grow with you. An **Augment Core** turns a weapon module into its n
 
 And a new turret for the sky: the **Interceptor Mk1** (Large Turret Base) shoots flying mobs only, phantoms, ghasts and blazes in the air, from four barrels in turn.
 
-More turrets get their upgrades in the next updates.
+That completes the upgrades: every one-block and large turret now has its Mk2 and Mk3.
 
 ## Turret bases
 

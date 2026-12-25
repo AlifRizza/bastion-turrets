@@ -345,4 +345,27 @@ public class TurretEnergyTests {
             helper.assertTrue(lost(cow) == 0, "the cow was hit");
         });
     }
+
+    /** Switched off, a hot turret cools as fast as it does switched on (user 2026-12-25). */
+    @GameTest(template = RANGE, timeoutTicks = 200, batch = "switchedOffTurretCools")
+    public static void switchedOffTurretCools(GameTestHelper helper) {
+        TurretBaseBlockEntity turret = mount(helper, REPEATER, BastionItems.PLASMA_REPEATER_TURRET.get());
+        turret.inventory().setStackInSlot(TurretInventory.AMMO_START, new ItemStack(BastionItems.CREATIVE_AMMO.get()));
+        tank(helper, new BlockPos(8, 2, 5));
+        float cooling = dev.bastion.weapon.StatSheet.of(turret.inventory().weaponData(), turret.tier()).heatDissipationPerTick();
+        long[] offAt = {-1};
+        float[] hot = {0};
+        helper.onEachTick(() -> {
+            if (offAt[0] < 0 && turret.heat() > 40) {
+                turret.setEnabled(false);
+                hot[0] = turret.heat();
+                offAt[0] = helper.getTick();
+            } else if (offAt[0] >= 0 && helper.getTick() == offAt[0] + 20) {
+                helper.assertTrue(turret.state() == TurretState.DISABLED, "it is " + turret.state());
+                float lost = hot[0] - turret.heat();
+                helper.assertTrue(lost >= 18 * cooling && lost <= 22 * cooling, "in 20 ticks switched off it lost " + lost + " heat of " + hot[0] + ", expected ~" + 20 * cooling);
+                helper.succeed();
+            }
+        });
+    }
 }

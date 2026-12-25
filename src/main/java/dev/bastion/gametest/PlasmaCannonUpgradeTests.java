@@ -529,4 +529,67 @@ public class PlasmaCannonUpgradeTests {
             helper.getLevel().destroyBlock(turret.getBlockPos(), false);
         });
     }
+
+    /** A flyer 16 blocks up, over a pillar 10 high, is taken, and the plasma still comes down: all its fragments leave their pools on the ground round it. */
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "supernovaTakesAFlyer")
+    public static void supernovaTakesAFlyer(GameTestHelper helper) {
+        TurretBaseBlockEntity turret = supernova(helper, 4);
+        double floor = y(helper) + 1;
+        LivingEntity blaze = helper.spawnWithNoFreeWill(EntityType.BLAZE, new Vec3(18.5, floor + 16, 13.5));
+        ((Mob) blaze).setNoAi(true); // else it sinks to the ground while the cannon charges
+        for (int up = 0; up < 10; up++) helper.setBlock(new BlockPos(18, (int) floor + up, 13), net.minecraft.world.level.block.Blocks.STONE);
+        blaze.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        blaze.setHealth(1000);
+        Hurts hurts = new Hurts(blaze);
+        helper.succeedWhen(() -> {
+            int pools = StaticFields.near(helper.getLevel(), helper.absoluteVec(new Vec3(18.5, floor, 13.5)), 7);
+            helper.assertTrue(pools == 8, pools + " pools on the ground, state " + turret.state() + ", the blaze took " + hurts.all);
+            helper.assertTrue(near(hurts.first("turret_plasma"), 40) && hurts.count("turret_plasma") >= 2, "the blaze took " + hurts.all);
+            hurts.stop();
+            GunUpgradeTests.disarm(turret);
+            clear(helper);
+            helper.getLevel().destroyBlock(turret.getBlockPos(), false);
+        });
+    }
+
+    /** Its ball goes off on the first of the crowd it touches, on whom it was aimed at wherever that one flew, and steered on anyone. */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "supernovaGoesOffOnTouch")
+    public static void supernovaGoesOffOnTouch(GameTestHelper helper) {
+        TurretBaseBlockEntity turret = supernova(helper, 0);
+        double floor = y(helper) + 1;
+        StatSheet stats = StatSheet.of(data("supernova_cannon"), TurretTier.T1);
+        Vec3 east = new Vec3(1, 0, 0);
+        // Three lanes 8 up, each ball aimed 18 blocks out: one of the crowd 3 short of it; its target, come 10 closer; steered, a stranger 10 short of it.
+        LivingEntity[] met = new LivingEntity[3], aimed = new LivingEntity[3];
+        for (int lane = 0; lane < 3; lane++) {
+            double z = 4.5 + 8 * lane;
+            if (lane < 2) {
+                aimed[lane] = helper.spawnWithNoFreeWill(EntityType.BLAZE, new Vec3(23.5, floor + 8, z));
+                ((Mob) aimed[lane]).setNoAi(true); // or it sinks, and the ball is led below it
+            }
+            met[lane] = lane == 1 ? aimed[1] : helper.spawnWithNoFreeWill(EntityType.BLAZE, new Vec3(lane == 0 ? 20.5 : 13.5, floor + 8, z));
+            ((Mob) met[lane]).setNoAi(true);
+            met[lane].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            met[lane].setHealth(1000);
+        }
+        helper.runAtTickTime(10, () -> {
+            for (int lane = 0; lane < 3; lane++) {
+                Vec3 muzzle = helper.absoluteVec(new Vec3(5.5, floor + 9, 4.5 + 8 * lane)), mark = muzzle.add(18, 0, 0);
+                dev.bastion.registry.BastionWeaponTypes.SUPERNOVA_CANNON.get().onFire(new dev.bastion.weapon.FireContext(helper.getLevel(), turret, muzzle, east, aimed[lane], stats,
+                        new dev.bastion.weapon.WeaponState(), 1, false, lane == 2 ? mark : null));
+            }
+        });
+        helper.runAtTickTime(12, () -> met[1].setPos(met[1].position().add(-10, 0, 0)));
+        // 0.7 blocks a tick: 18 blocks take 26 ticks, 15 take 21, 8 take 11.
+        helper.runAtTickTime(24, () -> {
+            for (int lane = 1; lane < 3; lane++) helper.assertTrue(Implosion.near(helper.getLevel(), met[lane].position(), 2.5), "lane " + lane + " did not go off on the one it touched");
+            helper.assertTrue(!Implosion.near(helper.getLevel(), met[0].position(), 2.5), "lane 0 is early");
+        });
+        helper.runAtTickTime(34, () -> {
+            helper.assertTrue(Implosion.near(helper.getLevel(), met[0].position().add(-0.5, 1, 0), 1.6), "the first of the crowd did not set it off");
+            clear(helper);
+            helper.getLevel().destroyBlock(turret.getBlockPos(), false);
+            helper.succeed();
+        });
+    }
 }

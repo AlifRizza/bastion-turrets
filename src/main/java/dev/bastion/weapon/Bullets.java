@@ -66,7 +66,7 @@ public final class Bullets {
         default void blocked(Bullet bullet, Vec3 at) {
         }
 
-        /** The bullet flew its whole range and ended at {@code at} without meeting anything. */
+        /** The bullet ended at {@code at} with pierce left and no block there: at the end of its range, or in a mob that stops every shot. */
         default void expired(Bullet bullet, Vec3 at) {
         }
     }
@@ -90,6 +90,12 @@ public final class Bullets {
         private Vec3 pos;
         private double left;
         private int pierce;
+        private boolean stopped;
+
+        /** From inside its {@link Hit#hit}: it goes no further than that target, whatever pierce it has left. */
+        public void stop() {
+            stopped = true;
+        }
 
         private Bullet(ServerLevel level, Vec3 origin, Vec3 direction, double speed, double range, int pierce, Predicate<Entity> canHit, Hit onHit) {
             this.id = nextId++;
@@ -171,10 +177,19 @@ public final class Bullets {
             bullet.onHit.hit(bullet, hit);
             bullet.hits++;
             TOUCHED.add(bullet.onHit);
+            if (bullet.stopped) {
+                end(bullet, hit);
+                return false;
+            }
         }
         bullet.pierce -= trace.entities().size();
         if (trace.end().getType() == HitResult.Type.BLOCK) bullet.onHit.blocked(bullet, trace.end().getLocation());
         if (bullet.pierce < 0 || trace.end().getType() == HitResult.Type.BLOCK) {
+            end(bullet, trace.end());
+            return false;
+        }
+        if (trace.end().getType() == HitResult.Type.ENTITY) { // a mob that lets nothing through (Anatomy: a Mourn's barrier), whatever pierce is left
+            bullet.onHit.expired(bullet, trace.end().getLocation());
             end(bullet, trace.end());
             return false;
         }

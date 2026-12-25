@@ -1258,7 +1258,7 @@ Take them with `/bastiondev turret longshot_mk2` and `/bastiondev turret reaper_
    split diamond over the head, for 5 s. It shows dimmer behind a wall. The dead get none.
 3. **What the mark does**: put a Sentry beside it: its hits on a marked mob are a quarter harder (Target Dummy shows it). The Longshot's own next shot is not.
 4. **Reaper model**: vanes lie along the barrel, swing open and glow amber while it charges, fall shut after the shot.
-5. **Reaper shot**: the bullet goes through its target and bends in a smooth curve to the healthiest mob within 12 blocks, then to a third, hotter each time; the
+5. **Reaper shot**: the bullet goes through its target and bends in a smooth curve to the healthiest mob within 12 blocks, then to the next, up to eight mobs (since 0.6.9), hotter each time; the
    whole path stays readable for a moment. Every one it hits is marked. One mob alone is hit once and the bullet flies on.
 6. **Walls and friends**: mobs behind a wall, villagers and pets near the target are never chosen.
 7. **Penetrator** in the Reaper: one more target per level.
@@ -1346,3 +1346,19 @@ Take them with `/bastiondev turret ion_projector_mk2` (1x1 base) and `/bastionde
 16. GameTests: `IonUpgradeTests`, `IonResonatorTests`. Dev scene: `-Pshowcase=ionweb`.
 17. **Brood capsule** (same release): see "Brood Cannon (0.5.0)", step 6. Dev scene: `-Pshowcase=pod`; sounds: `build/sfx-sheets/071_pod_schedule.wav`.
     Load (Mac M4, 2026-12-25): 10 Broodmother Cannons against 300 zombies 105 -> 71 FPS; no measurable server time.
+
+## Fixes and adjustments (0.6.9)
+
+A `config/bastion-turrets.toml` from an older version keeps its numbers: delete it (or its `[reaper]` part) first, or the Reaper still stops at three targets.
+
+1. **Heat while off**: let a Plasma Repeater or Hyperion fire until its heat bar is half full, switch the turret off in its GUI: the bar runs down to empty as fast as it does with nothing to shoot.
+2. **Rail-Cannon and Railguns against Xersian mobs** (`/bastiondev turret oblivion_rail_cannon`, a Grazer, Rhask, Tank or Mourn): the part it hits still breaks off, and the mob takes the whole hit too. A Grazer (78 HP) dies in one shot wherever it is hit.
+3. **Supernova Cannon against flyers** (`/bastiondev turret supernova_cannon`, phantoms or blazes above 8 blocks away): the ball goes off on the one it touches, holds them in the air, and the eight fragments rain down and leave their plasma on the ground.
+   Against a crowd on the ground it goes off on the first of them it touches; one mob far in front of the crowd is flown through.
+4. **Reaper Marksman** (`/bastiondev turret reaper_marksman`, `/bastiondev spawn minecraft:zombie 200 30`): one bullet hits eight mobs, 40 to 145 damage. The tooltip says so.
+5. **Overwatch, weapons that lob** (Mortars, Firestorm, Broodmother, Volley Launcher, Cluster Battery): a ribbon of light along the path with lights running to the target, a ring as wide as the blast or fire lying on the ground (over steps too), rings closing in on its
+   middle and a beam standing on it. It shows faintly through a hill. Too close or out of reach: no path, a broken red ring round a cross.
+6. **Thunderhead** (`/bastiondev turret thunderhead_obelisk`, under open sky): each strike comes out of a dark cloud lit from inside, flickers three times with side branches, breaks into beads; light runs out over the ground, sparks fly. The Static Field is a figure of branching
+   lightning that shoots out to the rim at every pulse over a dark blue disc, with needles of light along its edge. Mobs in it stay plain to see; it ends at the edge of a step.
+7. **Load** (Mac M4, client, 300 zombies, 2026-12-25): 5 Thunderheads 54 -> 51 FPS, 10 Reapers 74 -> 45; no measurable server time for either.
+8. GameTests: `switchedOffTurretCools`, `railReachesTheBodyThroughAPart`, `xersianMobsTakeTheWholeSlug` (-PwithXersian), `supernovaTakesAFlyer`, `supernovaGoesOffOnTouch`, `reaperHitsEightForMoreEachTime`. Dev scene: `-Pshowcase=storm`.

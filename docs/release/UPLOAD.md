@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.8
+# Upload sheet: 0.6.9
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.8/bastion-1.20.1-0.6.8.jar` (built from its commit) |
-| Version number         | 0.6.8                                                     |
-| Version name           | Bastion Turrets 0.6.8                                     |
+| File                   | `build/upload/0.6.9/bastion-1.20.1-0.6.9.jar` (built from its commit) |
+| Version number         | 0.6.9                                                     |
+| Version name           | Bastion Turrets 0.6.9                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,7 +70,7 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.8 now.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.9 now.
 
 0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
 0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
@@ -84,6 +84,73 @@ Longshot lines.
 0.6.7 (user 2026-12-24): the Railgun's and the Hydra's paths (four new turrets); committed 2026-12-25, not uploaded. `DESCRIPTION.*` say 53 turrets and have their lines.
 
 0.6.8 (user 2026-12-25): the Ion Projector's path (Ion Projector Mk2, the Phased Ion Resonator) and the Brood capsule's physics; committed 2026-12-25, not uploaded. `DESCRIPTION.*` say 55 turrets and have its lines.
+
+0.6.9 (user 2026-12-25): fixes and adjustments after 0.6.8; committed and pushed 2026-12-25. This is the one that goes to CurseForge: nothing between 0.6.0 and it was uploaded,
+so its store changelog is the merged one right below.
+
+## Store changelog: 0.6.9 (everything since 0.6.0)
+
+Markdown, for the CurseForge changelog field (also `build/upload/0.6.9/changelog.txt`).
+
+0.6.9 brings everything since 0.6.0: nineteen new turrets, new effects and a round of fixes. The server and every player need the same version.
+
+**New: every one-block and large turret has its Mk2 and Mk3 now**
+
+Mk2 is the module plus an Augment Core Mk2 at the Module Workstation. Mk3 is a new turret with a new job on a bigger base, built at the Part Assembler.
+
+- **Tesla Coil Mk2**: 20 blocks, eight bolts, and a short stun on what they hit. **Thunderhead Obelisk** (Mk3, Fortress base): calls five lightning strikes from the open sky onto ground enemies; each leaves a Static Field that hurts and stuns for 5 s.
+- **Salvo Pod Mk2**: harder, faster rockets that leave shrapnel on the ground. **Devastator Cluster Battery** (Mk3, Large base): four big rockets that split above the thickest crowd into 24 bomblets, over walls too.
+- **Plasma Repeater Mk2** and **Hyperion Plasma Array** (Mk3, Large base): Superheated. Every plasma hit melts armor and makes everything hurt the target more, your sword too. The Hyperion heats its targets until they burst and set off the ones beside them. The Mk1 heats its targets as well.
+- **Plasma Cannon Mk2** and **Supernova Cannon** (Mk3, Fortress base): plasma balls that pull a crowd together before they burst. The Supernova lifts everyone within 9 blocks, holds them, then goes off, on flyers too. The Mk1 pulls as well.
+- **Repulsor Mk2** and the **Repulsor Dome** (now the Repulsor's Mk3): send enemy arrows, fireballs, potions and bullets back at whoever shot them. Domes you already have do it too.
+- **Longshot Mk2**: through three targets in a line and half of their armor. Hunter's Mark: what survives takes 25% more from every other turret for 5 s. **Reaper Marksman** (Mk3, Large base): one smart bullet that turns from mob to mob, up to eight of them, 40 damage on the first and 15 more on each one after.
+- **Hellfire Mortar Mk2**: three shells a volley and bigger fires. **Cataclysm Firestorm** (Mk3, Fortress base): a fire tornado that walks from mob to mob and flings the light ones about. It never burns your friends or your blocks.
+- **Railgun Mk2**: Fractured. What survives takes 20% more damage from everything. **Oblivion Rail-Cannon** (Mk3, Fortress base): one line through everyone on it and up to 8 blocks of wall, stronger the more health a boss has.
+- **Hydra Missile Pod Mk2**: sixteen missiles. **Harbinger Swarm Array** (Mk3, Fortress base): forty-eight small missiles for up to 24 targets, or all of them for one boss.
+- **Ion Projector Mk2**: its field jumps on to mobs it has not hit yet. **Phased Ion Resonator** (Mk3, Large base): ties up to eight mobs into one web; hurt one and you hurt them all.
+
+**New looks and controls**
+
+- New explosions for rockets, missiles and mortars, new plasma, fire, lightning, lasers and rail shots: smooth, no pixels. Rockets and missiles have a bright engine and a flame that bends with their flight.
+- Overwatch: the path and landing mark of everything that lobs its shots are easier to see, true to the area they hit, and visible behind hills.
+- Railguns: set the least max health worth a slug in the turret's screen, and it waits for the boss (0 = shoots at everything).
+- Broodmother Cannon: the capsule bounces, rolls and floats, then shatters differently every time.
+
+**Changed**
+
+- The Hellfire Mortar's fire is round now, 2 blocks around the middle (was a 3x3 square). In `bastion-turrets.toml` patch_radius replaces patch_size.
+- The Repulsor throws harder up close, like the Dome.
+- The Repulsor Dome is built from a Repulsor Mk2, an Augment Core Mk3 and its three parts, and is researched with Augment Core Mk3. If you had researched only the Dome, research Augment Core Mk3 to build more.
+- Turrets with upgrades are called Mk1 now. Your turrets, recipes and configs are unchanged.
+
+**Fixed**
+
+- A turret that was switched off kept its heat instead of cooling down.
+- Railguns did next to nothing to mobs with body parts that break.
+- Turrets, missiles and drones no longer waste ammo on the Ender Dragon, which their shots never hurt.
+- Turrets with a long barrel could fire past a mob standing right under it.
+- Effects are drawn in the right order next to Oculus and ImmediatelyFast.
+- The Railgun's wind-up falls silent when its target is gone.
+
+**For server owners**
+
+- New options: stunImmunityTicks in the server config, and the shared Superheated numbers in `bastion-common.toml` (superheat...).
+
+## Changelog: 0.6.9
+
+Committed 2026-12-25. Same network protocol as 0.6.8 (23).
+
+**If you have a `config/bastion-turrets.toml` from an older version**, it keeps its old numbers: delete the `[reaper]` part (or the file) to get the new Reaper.
+
+**Changed**
+- Reaper Marksman: one bullet now hits up to eight targets instead of three, 15 damage more each time (40 to 145). A Penetrator adds targets; no hit is raised above 150.
+- Supernova Cannon: its ball goes off when it touches the crowd it was sent at, flyers too, instead of flying on to the ground. Its fragments fall all the way down and leave their plasma there, however high it went off.
+- Overwatch: the path and landing mark of everything that lobs its shots are new: easier to see, true to the area it hits, and visible behind hills.
+- Thunderhead Obelisk: new lightning, storm clouds and Static Fields.
+
+**Fixed**
+- A turret that was switched off kept its heat instead of cooling down.
+- Railguns and the Oblivion Rail-Cannon did next to nothing to mobs with body parts that break: the part took the whole hit. Now it breaks and the mob takes the full damage as well.
 
 ## Changelog: 0.6.8
 

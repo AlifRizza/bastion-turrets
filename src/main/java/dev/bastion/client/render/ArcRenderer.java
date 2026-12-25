@@ -100,7 +100,7 @@ public final class ArcRenderer {
     }
 
     /** Midpoint displacement: each pass splits every segment and pushes the midpoint sideways, half as far each pass. */
-    static List<Vec3> bolt(Vec3 a, Vec3 b, float jag, int passes, RandomSource random) {
+    public static List<Vec3> bolt(Vec3 a, Vec3 b, float jag, int passes, RandomSource random) {
         Vec3 axis = b.subtract(a);
         double length = axis.length();
         List<Vec3> points = new ArrayList<>(List.of(a, b));

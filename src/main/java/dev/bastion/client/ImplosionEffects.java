@@ -310,7 +310,7 @@ public final class ImplosionEffects {
     }
 
     /** Whether anything within {@code reach} of {@code at} can be on screen, near enough to matter. */
-    private static boolean seen(Camera camera, Vec3 at, double reach) {
+    static boolean seen(Camera camera, Vec3 at, double reach) {
         Vec3 to = at.subtract(camera.getPosition());
         Vector3f look = camera.getLookVector();
         return to.lengthSqr() < SEEN * SEEN && to.x * look.x() + to.y * look.y() + to.z * look.z() > -reach;

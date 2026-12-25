@@ -381,4 +381,41 @@ public class OblivionTests {
         helper.assertTrue(sent.equals(RailBeamEvent.decode(buf)) && !buf.isReadable(), "RailBeamEvent changed on the way");
         helper.succeed();
     }
+
+    /**
+     * A body-part library takes the damage of a hit on a limb or a shell off the mob (Anatomy, user 2026-12-25: a Rail-Cannon only
+     * broke parts): a slug's reaches the body whole all the same, debuffs included; a bullet's does not, nor a slug's on a mob in one piece.
+     */
+    @GameTest(template = RANGE, timeoutTicks = 60, batch = "railReachesTheBodyThroughAPart")
+    public static void railReachesTheBodyThroughAPart(GameTestHelper helper) {
+        PartedZombie parted = PartedZombie.spawn(helper, new BlockPos(12, 2, 6), new Vec3(-1.5, 0, 0));
+        LivingEntity whole = LongshotUpgradeTests.husk(helper, 16, 9);
+        parted.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        parted.setHealth(1000);
+        helper.runAtTickTime(READY, () -> {
+            Consumer<LivingHurtEvent> library = event -> {
+                // a mod that passes some of a hit on: another hurt inside this one
+                if (event.getEntity() == parted && event.getSource().is(dev.bastion.damage.BastionDamageTypes.TURRET_RAIL))
+                    dev.bastion.weapon.Hitscan.damage(whole, dev.bastion.damage.BastionDamageTypes.turretShot(helper.getLevel()), 1);
+                if (event.getEntity() == parted || event.getEntity() == whole) event.setAmount(0);
+            };
+            MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, LivingHurtEvent.class, library);
+            try {
+                var rail = dev.bastion.damage.BastionDamageTypes.of(helper.getLevel(), dev.bastion.damage.BastionDamageTypes.TURRET_RAIL);
+                var bullet = dev.bastion.damage.BastionDamageTypes.turretShot(helper.getLevel());
+                dev.bastion.weapon.Hitscan.damage(parted, bullet, 100);
+                helper.assertTrue(near(parted.getHealth(), 1000), "a bullet took " + (1000 - parted.getHealth()));
+                dev.bastion.weapon.Hitscan.damage(whole, rail, 100);
+                helper.assertTrue(near(whole.getHealth(), 1000), "a slug took " + (1000 - whole.getHealth()) + " off a mob in one piece");
+                dev.bastion.weapon.Hitscan.damage(parted, rail, 100);
+                helper.assertTrue(near(parted.getHealth(), 900), "a slug took " + (1000 - parted.getHealth()) + ", expected 100");
+                Fracture.apply(parted, 0.2f, 100);
+                dev.bastion.weapon.Hitscan.damage(parted, rail, 100);
+                helper.assertTrue(near(parted.getHealth(), 780), "fractured: " + (900 - parted.getHealth()) + ", expected 120");
+            } finally {
+                MinecraftForge.EVENT_BUS.unregister(library);
+            }
+            helper.succeed();
+        });
+    }
 }
