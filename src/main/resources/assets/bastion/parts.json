@@ -885,6 +885,16 @@
     "texture": "item/oblivion_turret",
     "bones": ["capacitor", "cans", "glow_capacitor"]
   },
+  "resonance_pillars": {
+    "model": "ion_resonator_turret",
+    "texture": "item/ion_resonator_turret",
+    "bones": ["pillar_0", "cans_0", "glow_pillar_0", "head_0", "headcap_0", "glow_head_0"]
+  },
+  "ion_sphere": {
+    "model": "ion_resonator_turret",
+    "texture": "item/ion_resonator_turret",
+    "bones": ["glow_sphere", "cradle_a", "cradle_b"]
+  },
   "swarm_silo": {
     "model": "harbinger_turret",
     "texture": "item/harbinger_turret",

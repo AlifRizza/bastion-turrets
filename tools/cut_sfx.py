@@ -667,6 +667,86 @@ def railhydra_sfx():
         if v == 0: write("harbinger/launch_tail.ogg", level(finish(muffle(full, 800), 1.0), -19.5, peak_cap=-2.5))
 
 
+
+def pod_sfx():
+    """A Brood capsule hatching (user 12-25: it shatters now): the user's own take (a hiss as it opens) under a shell giving way, cracking ice
+    from the catalogue (learned from public-domain recordings) lowered to something thick, in three quick breaks, the last the hardest, with
+    a pop of pressure and a soft thump. No metal in it: nothing here may ring."""
+    ear, hiss = lambda n: load(f"earshot/{n}.wav"), peaked(cut(load("brood_capsule_open.wav"), 0.035, 1.0, fade_out=0.3))
+    for v, (a, b, c) in enumerate(((1, 3, 2), (2, 1, 3))):
+        crack = lambda n, st: peaked(muffle(pitch(cut(peaked(ear(f"ice_crack_{n}")), 0, 0.5, fade_in=0.001, fade_out=0.25), 2 ** (-st / 12)), 5200))
+        x = stack(1.0, (crack(a, 5), 0, -7), (crack(b, 7), 0.07, -5), (crack(c, 9), 0.15, 0), (peaked(ear(f"pop_{v + 1}")), 0.15, -9),
+                  (peaked(ear("sub_punch")), 0.14, -10), (muffle(hiss, 6500), 0.1, -11))
+        write(f"brood/capsule_open_{v}.ogg", level(finish(x, 0.3, ring=0.4), -23.0, peak_cap=-2.0))
+
+
+def ion_sfx():
+    """Phased Ion Resonator and the Ion Projector Mk2's jump (0.6.8, spec 2026-12-25). Only the charge has metal in it: singing bowls
+    (catalogue) played backwards into the shot (1 s = charge_ticks 20), gliding up a fifth, their beating closing up from 6 to 26 a
+    second. Nothing that lands with a hit may ring (user 12-25: "kaya dering ding ding"). Fire: the Ion take's discharge and the Tesla's
+    bolt lowered, in the Repulsor Dome's gust, a laser beam and a kick. Web: the Ion take's sizzle held (texture), trembling, over an
+    engine room's hum. Burst and jump: the Tesla's bolt and crackle in the Dome's gust, softened."""
+    down = lambda x, st: pitch(x, 2 ** (-st / 12))
+    ion, ear = load("ion_generated.wav"), lambda n: load(f"earshot/{n}.wav")
+    bowls = [peaked(ear("singing_bowl_1")), peaked(ear("singing_bowl_2"))]
+    zaps = [cut(ion, t0, t0 + 0.42, fade_in=0.002, fade_out=0.2) for t0 in (0.62, 2.23, 4.08, 5.83, 7.72)]
+    def struck(st, detune, seconds, soft=0.001):  # two bowls beating against each other
+        a, b = pitch(bowls[0], 2 ** (st / 12)), pitch(bowls[1], 2 ** ((st + detune) / 12))
+        n = min(len(a), len(b), int(seconds * RATE))
+        return peaked(cut(a[:n] + 0.8 * b[:n], 0, fade_in=soft, fade_out=min(0.5, seconds / 3)))
+
+    seconds = 1.0
+    n = int(seconds * RATE)
+    t = np.arange(n) / n
+    tone = struck(0, 0.12, 2.6)
+    run = np.cumsum(2 ** (7 * t ** 1.4 / 12))  # gliding up a fifth
+    glide = np.interp(run[-1] - run, np.arange(len(tone)), tone)  # backwards: it swells into the shot
+    beat = 1 - 0.45 * (0.5 + 0.5 * np.cos(2 * np.pi * np.cumsum(6 + 20 * t ** 1.5) / RATE))
+    buzz = texture(ion, ((0.62, 0.9), (2.23, 2.52), (4.08, 4.36), (7.72, 8.02)), seconds + 0.3, grain=0.12, seed=68)[:n]
+    riser = peaked(ear("charge_riser"))
+    riser = riser[max(0, int(np.argmax(np.abs(muffle(np.abs(riser), 12)))) - n):][:n]
+    x = stack(seconds, (peaked(glide) * beat * (0.1 + 0.9 * t ** 1.6), 0, 0), (peaked(muffle(buzz, 5000)) * beat * t ** 1.8, 0, -6), (riser * t, 0, -9))
+    write("ion_resonator/charge.ogg", level(finish(x, 0.03), -20.0, peak_cap=-3.0))
+    # Shot and web (user 12-25: "masih ada ding saat peluru mengenai musuh"): both land with the hit, so neither has a bowl in it.
+    tesla = scaled(load("tesla_coil_generated.wav"), 3.31, 3.61, -14.0)
+    dome = load("repulsor_dome_generated.wav")
+    crackle = peaked(highpass(muffle(cut(tesla, 2.783, 3.083, fade_in=0.01, fade_out=0.15), 6000), 900))
+    for v in range(2):
+        shot = peaked(muffle(down(zaps[v], 5 - v), 4000))
+        bolt = peaked(muffle(down(cut(tesla, (3.302, 8.185)[v], (3.302, 8.185)[v] + 0.7, fade_in=0.002, fade_out=0.5), 3 - v), 7000))
+        gust = peaked(muffle(cut(dome, (5.37, 0.85)[v], (5.37, 0.85)[v] + 1.6, fade_in=0.004, fade_out=0.8), 1500))
+        gust = peaked(gust * np.exp(-np.arange(len(gust)) / RATE / 0.4))
+        ray = peaked(cut(down(ear("laser_beam_1"), 4 - 2 * v), 0.05, 0.6, fade_in=0.004, fade_out=0.4))
+        dry = stack(2.2, (ray, 0, -9), (shot, 0, -4), (bolt, 0, 1), (gust, 0, -4), (peaked(ear("sub_kick")), 0, -11), (crackle, 0.2, -5), (crackle, 0.45, -10))
+        full = stack(2.4, (dry, 0, 0), (outdoor(dry[:int(0.7 * RATE)], 1.6, 0.45, 2600, 101 + v), 0.04, -12))
+        write(f"ion_resonator/fire_{v}.ogg", level(finish(full, 0.9, ring=0.6), -21.5, peak_cap=-1.5))
+        if v == 1: write("ion_resonator/fire_tail.ogg", level(finish(muffle(full, 900), 0.9, ring=0.9), -22.0, peak_cap=-2.5))
+    hum = peaked(highpass(down(ear("ship_hum_1"), -5), 60))[int(1.0 * RATE):int(3.0 * RATE)]
+    k = np.arange(len(hum)) / RATE
+    for v in range(2):
+        taut = peaked(muffle(texture(ion, ((0.62, 0.9), (2.23, 2.52), (4.08, 4.36), (7.72, 8.02)), 2.0, grain=0.26, seed=70 + v), 4200))
+        taut = taut * np.minimum(1, k / 0.08) * np.exp(-k / 0.55) * (0.88 + 0.12 * np.sin(2 * np.pi * np.cumsum(50 - 10 * k) / RATE))  # threads pulled tight, a fine tremble
+        body = stack(2.0, (taut, 0, 0), (hum * np.exp(-k / 0.7), 0, -8), (crackle, 0.12, -9), (crackle, 0.45, -13), (crackle, 0.9, -18))
+        write(f"ion_resonator/web_{v}.ogg", level(finish(body, 0.8), -25.0, peak_cap=-6.0))
+    # Burst (user 12-25: the ringing first one went "ding ding", he wants a lightning zap in the Repulsor Dome's blast, softer): no
+    # bowls. Four variants within two semitones of each other, never a scale: eight in a row must not play a tune.
+    for v, (gust, bolt, st) in enumerate(((0.85, 3.302, 3), (5.37, 8.185, 2), (0.85, 8.185, 1.5), (5.37, 3.302, 3.5))):
+        whump = peaked(muffle(pitch(cut(dome, gust, gust + 1.2, fade_in=0.004, fade_out=0.5), 2 ** (st / 12)), 2200))
+        whump = peaked(whump * np.exp(-np.arange(len(whump)) / RATE / 0.26))
+        snap = peaked(muffle(pitch(cut(tesla, bolt, bolt + 0.45, fade_in=0.002, fade_out=0.3), 2 ** (st / 12)), 7000))
+        clap = peaked(muffle(cut(ear(f"thunder_crack_{v % 2 + 1}"), 0, 0.7, fade_in=0.003, fade_out=0.4), 1500))
+        x = stack(1.0, (whump, 0, 0), (snap, 0, 1), (clap, 0, -14), (crackle, 0.1, -3), (crackle, 0.32, -8), (peaked(ear("sub_punch")), 0, -14))
+        write(f"ion_resonator/burst_{v}.ogg", level(finish(x, 0.4, ring=0.27), -22.0, peak_cap=-4.0))
+    # Jump: the same family, small: the zap drawn across backwards, a soft snap and puff of the Dome where it lands.
+    for v, (gust, bolt) in enumerate(((0.85, 8.185), (5.37, 3.302))):
+        drawn = peaked(highpass(muffle(zaps[v * 2 + 1], 4500), 300))[:int(0.22 * RATE)][::-1] * np.linspace(0, 1, int(0.22 * RATE)) ** 2
+        snap = peaked(muffle(cut(tesla, bolt, bolt + 0.2, fade_in=0.002, fade_out=0.14), 5000))
+        puff = peaked(muffle(pitch(cut(dome, gust, gust + 0.6, fade_in=0.004, fade_out=0.3), 2 ** (6 / 12)), 2600))
+        land = len(drawn) / RATE - 0.01
+        x = stack(0.65, (drawn, 0, -9), (snap, land, -2), (puff * np.exp(-np.arange(len(puff)) / RATE / 0.12), land, 0))
+        write(f"ion/jump_{v}.ogg", level(finish(x, 0.25), -23.0, peak_cap=-4.0))
+
+
 def outdoor(x, seconds, decay, hz, seed):
     """x's reflections off open ground and far slopes: x through seconds of noise dying away with time constant decay,
     rolled off above hz, with x's own energy (the caller sets how far under x it sits): a tail for a take that is dry."""
@@ -695,8 +775,16 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and 
     railhydra_sfx()
     sys.exit()
 
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "ion":
+    ion_sfx()
+    sys.exit()
+
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "firestorm":
     firestorm_sfx()
+    sys.exit()
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "pod":
+    pod_sfx()
     sys.exit()
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--only" and sys.argv[2] == "reaper":
@@ -974,7 +1062,7 @@ if __name__ == "__main__":
     for i, (name, t1) in enumerate((("brood_fire_1.wav", 1.25), ("brood_fire_2.wav", 1.3))):
         write(f"brood/fire_{i}.ogg", take(name, 0.015, t1, -14.5))
     write("brood/capsule_land.ogg", take("brood_capsule_land.wav", 0.025, 0.85, -16.0, fade_out=0.2))
-    write("brood/capsule_open.ogg", level(cut(load("brood_capsule_open.wav"), 0.035, 1.0, fade_out=0.3), -21.0))
+    pod_sfx()
     for i, name in enumerate(("brood_spider_bite_1.wav", "brood_spider_bite_2.wav")):
         write(f"brood/spider_bite_{i}.ogg", limit(level(cut(load(name), 0, 0.3, fade_out=0.05), -19.0, peak_cap=3.0)))
     for i, name in enumerate(("brood_spider_burst.wav", "brood_spider_burst_2.wav")):
@@ -1004,3 +1092,4 @@ if __name__ == "__main__":
     reaper_sfx()
     firestorm_sfx()
     railhydra_sfx()
+    ion_sfx()

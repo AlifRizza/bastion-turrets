@@ -1,0 +1,29 @@
+{
+  "type": "bastion:ion_rifle",
+  "ammo": "bastion:ammo/energy",
+  "energy_color": "#8099FF",
+  "range": 36,
+  "fire_interval": 16,
+  "damage": 11,
+  "spread": 0,
+  "ammo_per_shot": 0,
+  "turn_speed": 8,
+  "aim_tolerance": 1.5,
+  "aim_lock_ticks": 3,
+  "min_pitch": -35,
+  "max_pitch": 90,
+  "pivot_height": 0.4375,
+  "muzzle_length": 1.5375,
+  "params": {
+    "bolt_speed": 4,
+    "lead_accuracy": 0.9,
+    "field_radius": 4,
+    "field_damage": 7,
+    "field_ticks": 6,
+    "energy_per_shot": 1600,
+    "energy_capacity": 40000,
+    "max_input": 1000,
+    "field_jumps": 1,
+    "jump_delay": 4
+  }
+}

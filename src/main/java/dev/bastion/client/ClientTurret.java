@@ -267,6 +267,7 @@ public final class ClientTurret {
             ResourceLocation type = data == null ? null : data.type();
             var sound = BastionWeaponTypes.TESLA.getId().equals(type) ? BastionSounds.TESLA_CHARGE
                     : BastionWeaponTypes.THUNDERHEAD.getId().equals(type) ? BastionSounds.THUNDERHEAD_CHARGE
+                    : BastionWeaponTypes.ION_RESONATOR.getId().equals(type) ? BastionSounds.ION_RESONATOR_CHARGE
                     : BastionWeaponTypes.LASER_SCYTHE.getId().equals(type) ? BastionSounds.LASER_SCYTHE_CHARGE
                     : BastionWeaponTypes.LASER_RIFLE.getId().equals(type) ? BastionSounds.LASER_CHARGE
                     : BastionWeaponTypes.RAILGUN.getId().equals(type) ? BastionSounds.RAILGUN_CHARGE
@@ -278,9 +279,9 @@ public final class ClientTurret {
                     : BastionWeaponTypes.FIRESTORM.getId().equals(type) ? BastionSounds.FIRESTORM_CHARGE
                     : BastionWeaponTypes.SUPERNOVA_CANNON.getId().equals(type) ? BastionSounds.SUPERNOVA_CHARGE : BastionSounds.SNIPER_CHARGE;
             boolean rail = sound == BastionSounds.OBLIVION_CHARGE || sound == BastionSounds.RAILGUN_CHARGE;
-            // The Longshot's, the rails', the laser charges and the Supernova's are cut to a default charge (30, Rail-Cannon 120, Railgun 60, Laser Rifle 50, the others 40 ticks): another charge_ticks
+            // The Longshot's, the rails', the laser charges and the Supernova's are cut to a default charge (30, Ion Resonator 20, Rail-Cannon 120, Railgun 60, Laser Rifle 50, the others 40 ticks): another charge_ticks
             // (config) plays them faster or slower so they still end on the shot.
-            float made = sound == BastionSounds.OBLIVION_CHARGE ? 120 : sound == BastionSounds.RAILGUN_CHARGE ? 60 : sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.SNIPER_CHARGE ? 30 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
+            float made = sound == BastionSounds.ION_RESONATOR_CHARGE ? 20 : sound == BastionSounds.OBLIVION_CHARGE ? 120 : sound == BastionSounds.RAILGUN_CHARGE ? 60 : sound == BastionSounds.LASER_CHARGE ? 50 : sound == BastionSounds.SNIPER_CHARGE ? 30 : sound == BastionSounds.LASER_SCYTHE_CHARGE || sound == BastionSounds.SUPERNOVA_CHARGE ? 40 : 0;
             float speed = made > 0 && data != null ? Mth.clamp(made / Math.max(1f, data.params().getOrDefault("charge_ticks", made)), 0.5f, 2f) : 1f;
             if (rail) Minecraft.getInstance().getSoundManager().play(new WindUp(level, at, sound.get(), sound == BastionSounds.OBLIVION_CHARGE ? 1.6f : 1f, speed));
             else level.playLocalSound(at.x, at.y, at.z, sound.get(), SoundSource.HOSTILE, sound == BastionSounds.SNIPER_CHARGE ? 0.8f : 1f, speed, false);
@@ -334,6 +335,21 @@ public final class ClientTurret {
             weapon.focusAngle += weapon.focusSpeed;
             if (state == TurretState.CHARGING) ThunderEffects.charging(level, this, progress, color);
             else if (state == TurretState.IDLE) ThunderEffects.idle(level, this, color);
+        } else if (data.type().equals(BastionWeaponTypes.ION_RESONATOR.getId())) {
+            // The pillars turn round the sphere all the time, faster as it charges, and their heads open; the sphere's own light is IonWebEffects'.
+            int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));
+            float progress = state == TurretState.CHARGING ? chargeProgress(level.getGameTime(), 0, charge) : -1;
+            boolean powered = state != TurretState.NO_AMMO && state != TurretState.DISABLED;
+            weapon.focusSpeed += ((progress >= 0 ? 0.05f + 0.34f * progress * progress : powered ? 0.022f : 0) - weapon.focusSpeed) * (progress >= 0 ? 0.25f : 0.05f);
+            weapon.prevFocusAngle = weapon.focusAngle;
+            weapon.focusAngle += weapon.focusSpeed;
+            weapon.prevVanes = weapon.vanes;
+            weapon.vanes = progress < 0 ? Math.max(0, weapon.vanes - 0.05f) : Math.max(weapon.vanes, Math.min(1, progress * 1.4f));
+            if (powered && muzzles[0] != null) {
+                List<Vec3> tips = new ArrayList<>(4);
+                for (int i = 1; i <= 4; i++) if (muzzles[i] != null) tips.add(muzzles[i]);
+                IonWebEffects.sphere(pos, muzzles[0], tips, Math.max(0, progress), color);
+            }
         } else if (BastionWeaponTypes.laser(data.type())) {
             // Focus rings spin up with the charge and wind down after the shot.
             int charge = Math.round(data.params().getOrDefault("charge_ticks", 1f));

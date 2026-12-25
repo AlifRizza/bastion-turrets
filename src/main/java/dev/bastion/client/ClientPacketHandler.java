@@ -39,6 +39,16 @@ public final class ClientPacketHandler {
         if (level != null) TracerRenderer.onLanding(field.bullet(), () -> IonEffects.field(level, field));
     }
 
+    public static void ionWeb(dev.bastion.network.IonWebEvent event) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) IonWebEffects.web(level, event);
+    }
+
+    public static void resonance(dev.bastion.network.ResonanceBurst event) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) IonWebEffects.burst(level, event);
+    }
+
     public static void turretState(TurretStateSync message) {
         if (Minecraft.getInstance().level != null
                 && Minecraft.getInstance().level.getBlockEntity(message.pos()) instanceof TurretBaseBlockEntity turret) {

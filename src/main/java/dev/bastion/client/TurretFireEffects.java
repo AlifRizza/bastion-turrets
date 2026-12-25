@@ -161,6 +161,11 @@ public final class TurretFireEffects {
             RepulsorEffects.dome(level, event, muzzle, data == null ? 6 : (float) data.range(), color);
             return;
         }
+        if (fx == WeaponFx.ION_RESONATOR) { // from the sphere, wherever the target stands (IonWebEffects)
+            for (TurretFireEvent.Shot shot : event.shots()) IonWebEffects.shot(muzzle, shot.end(), color);
+            TurretFireEffects.playShot(level, event, muzzle, fx, RandomSource.create(event.seed()));
+            return;
+        }
         if (fx == WeaponFx.ION_RIFLE) { // a streak, then the core's beams (IonEffects, IonField)
             IonEffects.fire(level, event, fx, muzzle, direction, color);
             return;

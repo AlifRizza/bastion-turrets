@@ -90,8 +90,8 @@ public class BroodSpiderEntity extends PathfinderMob implements TurretUnit, GeoE
     private static final double LIFT = 0.1;
     /** Ticks it keeps a target out of sight: climbing a wall hides what stands on top (vanilla: 60). */
     private static final int UNSEEN_TICKS = 200;
-    /** Ticks a fresh spider spends unfolding its legs (the emerge clip). */
-    private static final int EMERGE_TICKS = 10;
+    /** Ticks a fresh spider spends climbing out of its shell, unfolding its legs and shaking itself (the emerge clip). */
+    private static final int EMERGE_TICKS = 16;
     /** Ticks from death to the burst (the eyes blink red meanwhile). */
     public static final int BURST_DELAY = 10;
     /** Ticks between new paths to its target (PLAN Detail builder: at most every 20). */
@@ -450,8 +450,8 @@ public class BroodSpiderEntity extends PathfinderMob implements TurretUnit, GeoE
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "move", 3, state -> {
-            if (tickCount < EMERGE_TICKS) return state.setAndContinue(EMERGE);
             if (leaping()) return state.setAndContinue(LEAP);
+            if (tickCount < EMERGE_TICKS) return state.setAndContinue(EMERGE);
             return state.setAndContinue(state.isMoving() ? WALK : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "bite", 0, state -> {

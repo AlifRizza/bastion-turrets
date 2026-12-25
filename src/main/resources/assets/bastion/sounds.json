@@ -996,6 +996,84 @@
       }
     ]
   },
+  "ion.jump": {
+    "subtitle": "subtitles.bastion.ion.jump",
+    "sounds": [
+      {
+        "name": "bastion:ion/jump_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:ion/jump_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ion_resonator.charge": {
+    "subtitle": "subtitles.bastion.ion_resonator.charge",
+    "sounds": [
+      {
+        "name": "bastion:ion_resonator/charge",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ion_resonator.fire": {
+    "subtitle": "subtitles.bastion.ion_resonator.fire",
+    "sounds": [
+      {
+        "name": "bastion:ion_resonator/fire_0",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "bastion:ion_resonator/fire_1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ion_resonator.fire_tail": {
+    "subtitle": "subtitles.bastion.ion_resonator.fire_tail",
+    "sounds": [
+      {
+        "name": "bastion:ion_resonator/fire_tail",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "ion_resonator.web": {
+    "subtitle": "subtitles.bastion.ion_resonator.web",
+    "sounds": [
+      {
+        "name": "bastion:ion_resonator/web_0",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "bastion:ion_resonator/web_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ion_resonator.burst": {
+    "subtitle": "subtitles.bastion.ion_resonator.burst",
+    "sounds": [
+      {
+        "name": "bastion:ion_resonator/burst_0",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:ion_resonator/burst_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:ion_resonator/burst_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "bastion:ion_resonator/burst_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "plasma_repeater.fire": {
     "subtitle": "subtitles.bastion.plasma_repeater.fire",
     "sounds": [
@@ -1311,8 +1389,12 @@
     "subtitle": "subtitles.bastion.brood.capsule_open",
     "sounds": [
       {
-        "name": "bastion:brood/capsule_open",
-        "attenuation_distance": 24
+        "name": "bastion:brood/capsule_open_0",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "bastion:brood/capsule_open_1",
+        "attenuation_distance": 32
       }
     ]
   },

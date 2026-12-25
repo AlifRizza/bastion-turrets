@@ -635,9 +635,10 @@ base. A stone wall 4 high between the turret and the targets helps. Still target
 4. **Ammo and FE**: no shot without a capsule or without 4,000 FE; each shot takes one of each.
 5. **Targets**: husks on the ground 6–32 blocks out, behind the wall: it lobs over the wall. A phantom or a husk closer
    than 6 blocks: never.
-6. **Capsule**: it spins on its arc, lands at the target's feet (on water it floats), a dust ring and a thump; a second
-   later the three petals open with a hiss and a green glow, and three spiders unfold their legs and climb out. The
-   empty pod goes after two seconds. A capsule that comes down on a husk's head takes ~10 off that husk only (Jade).
+6. **Capsule** (0.6.8): it tumbles on its arc, lands at the target's feet, bounces low, rolls on a few blocks (farther after a long flat shot) and
+   ends up on its side; it drops off edges, rolls down stairs, comes back off walls and floats on water. Once it lies still it rocks and its petals
+   crack open, then the shell shatters: every piece falls, tumbles and comes to rest by itself, never the same twice, its fresh edges glowing green
+   for a second; the pieces shrink away after 6 to 9 s. The three spiders hop out, unfold their legs in the air, land and shake themselves. A capsule that comes down on a husk's head takes ~10 off that husk only (Jade).
 7. **Spiders**: grey robot spiders with cyan lights. They walk (alternating legs) to a valid target on the ground, the
    one fewest other spiders are on (three husks: three spiders spread over them), and bite (pounce, fangs) for 8 every
    second; a husk they cannot reach (across lava, up a ledge) is passed over
@@ -1320,3 +1321,28 @@ about 25 blocks away, a giant: `/bastiondev spawn minecraft:ravager 1000 1`. Loo
 15. **Load** (Mac M4, client, 300 zombies, 2026-12-24): 5 Harbingers 59 -> 51 FPS, 5 Rail-Cannons 70 -> 46.
 16. GameTests: `RailgunUpgradeTests`, `HydraUpgradeTests`, `OblivionTests`, `HarbingerTests`. Dev scenes: `-Pshowcase=railhydra`, `-Pshowcase=rockets` (every rocket in flight, by day and night).
     Load on the M4 (2026-12-25), 10 Hydra Mk2 against 300 zombies: 126 FPS with the zombies alone, 88 in combat, 117 without the blasts.
+
+## Ion path (0.6.8)
+
+Take them with `/bastiondev turret ion_projector_mk2` (1x1 base) and `/bastiondev turret phased_ion_resonator` (Large base). Targets: `/bastiondev spawn minecraft:zombie 100 30` about 20 blocks away; for deaths in the web
+`/bastiondev spawn minecraft:zombie 20 30`. Look at everything once by day and once by night.
+
+1. **Ion Projector Mk2**: a four-pronged emitter round the tip, two copper cans on top, a hazard band. Its field reaches 4 blocks, and a moment later a second one opens round one of the mobs it zapped, with a soft electric snap, only when others stand there.
+2. **Resonator at rest**: four coil-wound pillars turn slowly round a floating ball of ion light, two rings turn the other way. The tower itself never turns to its target.
+3. **Charging** (1 s): the pillars spin up, their heads lean back, a vibrating string runs from each into the ball, which swells.
+4. **The web**: the beam leaves the ball straight for its target; from there strings run to up to seven others, behind walls too, and along the edge. They go to the ones farthest apart (the back of the crowd, its left, its right), not to those pressed against the first, so the web closes round the crowd. The strings swing smoothly between still, bright knots (no jagged lightning), with a thin rippling film between them. The mobs inside stay plain to see.
+5. **Shared wounds**: hit one tied zombie with a sword: all the others flash and lose 40 % of it. A Sentry shooting one of them hurts them all. A blast that hits all of them does no more than usual.
+6. **Between the threads**: a mob that walks in is hurt twice a second and slowed; so are the tied ones (half as fast).
+7. **Deaths**: with 20 HP zombies those that die blow up one by one in three thin rings, stun their neighbours and may set them off. The rest stay tied.
+8. **The end**: in the last second the strings swing faster and turn white; after 4 s everyone left goes off in a row, the main target first, each with a soft zapping blast (no ringing).
+9. **Friends**: villagers, pets, you and trusted players in the crowd are never tied, hurt or slowed. A Wither is hurt but not stunned.
+10. **Two Resonators**: the second one picks mobs that are still free, and turns to a free one when its target gets tied.
+   **Endermen**: a tied one that teleports is off the web at once; the strings do not stretch after it.
+11. **Overwatch**: under control the beam goes where your crosshair is, a villager too; whom it jumps on to stays the turret's choice: villagers beside your target are left alone.
+12. **Upgrade**: Ion Projector Mk1 + Augment Core Mk2 at the Module Workstation; Mk2 + Augment Core Mk3 + Resonance Pillars and Ion Sphere at the Part Assembler.
+13. **Sounds**: listen first to `build/sfx-sheets/070_resonator_schedule.wav`.
+14. **Multiplayer**: a 0.6.7 client cannot join a 0.6.8 server (network protocol 23).
+15. **Load** (Mac M4, client, 300 zombies, 2026-12-25): 10 Resonators 121 -> 66 FPS, 20 Ion Projector Mk2 140 -> 70 (20 Mk1: 157 -> 96); no measurable server time for either.
+16. GameTests: `IonUpgradeTests`, `IonResonatorTests`. Dev scene: `-Pshowcase=ionweb`.
+17. **Brood capsule** (same release): see "Brood Cannon (0.5.0)", step 6. Dev scene: `-Pshowcase=pod`; sounds: `build/sfx-sheets/071_pod_schedule.wav`.
+    Load (Mac M4, 2026-12-25): 10 Broodmother Cannons against 300 zombies 105 -> 71 FPS; no measurable server time.

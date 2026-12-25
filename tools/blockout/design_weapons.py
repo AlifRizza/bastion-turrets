@@ -1276,7 +1276,61 @@ def ion_rifle(path):
     k.bone("glow_coils", "coils", pivot=(0, P, -18.0), cubes=glow)
     k.bone("glow_tip", "barrel_0", pivot=(0, P, -24.25), cubes=[k.box("tipglow", -0.6, P - 0.6, -24.3, 0.6, P + 0.6, -24.2)])
     k.bone("muzzle_0", "barrel_0", pivot=(0, P, -24.6))
+    # Mk2 (0.6.8): mk2_* bones show only on the Mk2 module; added last so the Mk1's UV layout stays. A four-pronged emitter
+    # round the tip that throws the field on, twin capacitor cans on the receiver and a rank band.
+    prong = []
+    for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+        (x0, x1), (y0, y1) = sorted((sx * 1.5, sx * 2.5)), sorted((P + sy * 1.5, P + sy * 2.5))
+        prong.append(k.box("mk2prong", x0, y0, -26.4, x1, y1, -21.8))
+    k.bone("mk2_prongs", "barrel_0", pivot=(0, P, -22.0), cubes=prong + square_frame(k, "mk2ring", P, -23.4, -22.4, 2.8, 0.9))
+    k.bone("glow_mk2_prongs", "mk2_prongs", pivot=(0, P, -26.4), cubes=[k.box("mk2spark", c["origin"][0] + 0.2, c["origin"][1] + 0.2, -26.7, c["origin"][0] + 0.8, c["origin"][1] + 0.8, -26.4) for c in prong])
+    k.bone("mk2_cans", "body", pivot=(0, P, 0), cubes=[b for x in (-1.5, 1.5) for b in k.rod_z("mk2can", x, 12.0, -3.4, 3.2, 2.4)] + [k.box("mk2strap", -2.9, 10.7, -0.8, 2.9, 13.4, 0.4)])
+    k.bone("glow_mk2_cans", "mk2_cans", pivot=(0, P, 0), cubes=[k.box("mk2cell", x - 0.5, 11.5, 3.2, x + 0.5, 12.5, 3.35) for x in (-1.5, 1.5)])
+    k.bone("mk2_stripe", "body", pivot=(0, P, 0), cubes=[k.box("mk2band", -3.5, 3.9, -5.6, 3.5, 10.06, -4.6)])
     k.write("ion_rifle_turret", path, bounds=(3.5, 2.5), offset=(0, 0.5, 0))
+
+
+# Phased Ion Resonator (0.6.8): the middle of its sphere (ion_resonator.json pivot_height 1.34375), where the pillars' heads are hinged.
+IR_S, IR_HINGE = 21.5, 29.4
+
+
+def ion_resonator(path):
+    """Phased Ion Resonator (0.6.8, Mk3 of the Ion Projector, Large Turret Base; blockout build/design-refs/resonator_blockout.png,
+    after the user's idea): four bent inductor pillars on a carousel round a floating ion sphere, over a coil-wound emitter;
+    two tuning rings cross round the sphere. WeaponModel turns the carousel and the rings against each other and opens the
+    heads (tip_0..3) as it charges; the tower itself never turns. muzzle_0 = the sphere, muzzle_1..4 = the heads' electrodes."""
+    k = SizedKit(256)
+    S, H = IR_S, IR_HINGE
+    k.bone("root")
+    k.bone("deck", "root", cubes=k.octagon("deckplate", 14.2, 0, 1.8) + k.octagon("skirt", 12.6, 1.8, 3.0))
+    k.bone("glow_deck", "deck", cubes=k.ring8("gdeck", 13.2, 1.8, 2.15, 0.35, width=4.2))
+    k.bone("pedestal", "root", cubes=k.chamfer("plinth", 6.4, 2.0, 3.0, 6.4) + k.octagon("neck", 3.6, 6.4, 11.0) + k.octagon("dish", 5.2, 11.0, 12.2) + k.ring8("dishlip", 5.0, 12.2, 13.4, 1.0))
+    k.bone("coils", "pedestal", cubes=k.ring8("coilband", 3.6, 7.2, 8.2, 0.9) + k.ring8("coilband", 3.6, 9.2, 10.2, 0.9))
+    k.bone("glow_throat", "pedestal", cubes=k.octagon("gthroat", 3.4, 12.2, 12.8) + k.ring8("gneck", 3.62, 8.35, 9.05, 0.35))
+    k.bone("sphere", "root", pivot=(0, S, 0))
+    ball = []
+    for lo, hi, r in ((-1, -0.72, 0.52), (-0.72, -0.3, 0.8), (-0.3, 0.3, 1), (0.3, 0.72, 0.8), (0.72, 1, 0.52)):
+        ball += k.octagon("gball", 3.7 * r, S + 3.7 * lo, S + 3.7 * hi)  # its light (IonWebEffects) is wider
+    k.bone("glow_sphere", "sphere", pivot=(0, S, 0), cubes=ball)
+    k.bone("cradle", "root", pivot=(0, S, 0))
+    for n, lean in (("a", 24), ("b", -24)):
+        k.bone(f"cradle_{n}", "cradle", pivot=(0, S, 0), rotation=[lean, 0, 0], cubes=k.ring8("tuning", 6.8, S - 0.45, S + 0.45, 0.8))
+    k.bone("carousel", "root", cubes=k.ring8("track", 9.4, 3.0, 5.0, 3.0))
+    k.bone("carousel_rim", "carousel", cubes=k.ring8("rim", 9.9, 5.0, 5.8, 1.9))
+    for i in range(4):
+        k.bone(f"side_{i}", "carousel", rotation=[0, 45 + 90 * i, 0])
+        k.bone(f"pillar_{i}", f"side_{i}", pivot=(0, 5, -11.8), rotation=[-7, 0, 0], cubes=[k.box("foot", -2.6, 3.0, -14.4, 2.6, 8.4, -9.2), k.box("footcap", -2.0, 8.4, -14.0, 2.0, 9.6, -9.6),
+               k.box("spine", -1.5, 9.0, -13.4, 1.5, 29.6, -10.4)])
+        k.bone(f"cans_{i}", f"pillar_{i}", pivot=(0, 5, -11.8), cubes=[k.box("can", -2.3, y, -14.2, 2.3, y + 2.2, -9.6) for y in (11.4, 15.0, 18.6, 22.2, 25.8)])
+        k.bone(f"glow_pillar_{i}", f"pillar_{i}", pivot=(0, 5, -11.8), cubes=[k.box("ggap", -1.62, y, -13.52, 1.62, y + 0.9, -10.28) for y in (13.85, 17.45, 21.05, 24.65)]
+               + [k.box("gfoot", -0.6, 4.2, -14.52, 0.6, 7.4, -14.4)])
+        k.bone(f"tip_{i}", f"pillar_{i}", pivot=(0, H, -11.9))
+        k.bone(f"head_{i}", f"tip_{i}", pivot=(0, H, -11.9), rotation=[-52, 0, 0], cubes=[k.box("claw", -1.9, 28.4, -13.8, 1.9, 35.4, -10.0)])
+        k.bone(f"headcap_{i}", f"head_{i}", pivot=(0, H, -11.9), cubes=[k.box("clawtip", -1.2, 35.4, -13.0, 1.2, 38.0, -10.8), k.box("collar", -2.3, 31.0, -14.2, 2.3, 32.4, -9.6)])
+        k.bone(f"glow_head_{i}", f"head_{i}", pivot=(0, H, -11.9), cubes=[k.box("gelectrode", -0.7, 38.0, -12.6, 0.7, 38.9, -11.2), k.box("gclaw", -0.5, 32.9, -13.92, 0.5, 35.0, -13.8)])
+        k.bone(f"muzzle_{i + 1}", f"head_{i}", pivot=(0, 38.9, -11.9))
+    k.bone("muzzle_0", "root", pivot=(0, S, 0))
+    k.write("ion_resonator_turret", path, bounds=(4, 4), offset=(0, 1, 0))
 
 
 def plasma_repeater(path):
@@ -2331,6 +2385,7 @@ firestorm_shell(f"{out}/entity/turret_firestorm_shell.geo.json")
 repulsor(f"{out}/repulsor_turret.geo.json")
 repulsor_dome(f"{out}/repulsor_dome_turret.geo.json")
 ion_rifle(f"{out}/ion_rifle_turret.geo.json")
+ion_resonator(f"{out}/ion_resonator_turret.geo.json")
 plasma_repeater(f"{out}/plasma_repeater_turret.geo.json")
 hyperion_array(f"{out}/hyperion_array_turret.geo.json")
 reaper(f"{out}/reaper_turret.geo.json")

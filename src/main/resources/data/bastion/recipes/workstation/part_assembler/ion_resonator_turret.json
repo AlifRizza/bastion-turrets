@@ -1,0 +1,28 @@
+{
+  "type": "bastion:workstation",
+  "station": "part_assembler",
+  "category": "bastion:missile_launcher_turret",
+  "ingredients": [
+    {
+      "item": "bastion:ion_rifle_turret_mk2",
+      "count": 1
+    },
+    {
+      "item": "bastion:augment_core_mk3",
+      "count": 1
+    },
+    {
+      "item": "bastion:resonance_pillars",
+      "count": 1
+    },
+    {
+      "item": "bastion:ion_sphere",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "bastion:ion_resonator_turret"
+  },
+  "time": 300,
+  "energy": 15000
+}

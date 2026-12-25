@@ -68,6 +68,7 @@ public final class BastionWeaponTypes {
     public static final RegistryObject<WeaponType> REPULSOR = REGISTER.register("repulsor", RepulsorWeapon::new);
     public static final RegistryObject<WeaponType> REPULSOR_DOME = REGISTER.register("repulsor_dome", RepulsorDomeWeapon::new);
     public static final RegistryObject<WeaponType> ION_RIFLE = REGISTER.register("ion_rifle", IonRifleWeapon::new);
+    public static final RegistryObject<WeaponType> ION_RESONATOR = REGISTER.register("ion_resonator", dev.bastion.weapon.types.IonResonatorWeapon::new);
     public static final RegistryObject<WeaponType> PLASMA_REPEATER = REGISTER.register("plasma_repeater", PlasmaRepeaterWeapon::new);
     public static final RegistryObject<WeaponType> HYPERION_ARRAY = REGISTER.register("hyperion_array", dev.bastion.weapon.types.HyperionArrayWeapon::new);
     public static final RegistryObject<WeaponType> PLASMA_CANNON = REGISTER.register("plasma_cannon", PlasmaCannonWeapon::new);

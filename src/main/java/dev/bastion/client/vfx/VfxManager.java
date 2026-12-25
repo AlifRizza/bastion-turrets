@@ -18,6 +18,7 @@ import dev.bastion.client.ThunderEffects;
 import dev.bastion.client.ClientTurret;
 import dev.bastion.client.ControlHubEffects;
 import dev.bastion.client.HiveEffects;
+import dev.bastion.client.IonWebEffects;
 import dev.bastion.client.JavelinEffects;
 import dev.bastion.client.FirestormEffects;
 import dev.bastion.client.FractureEffects;
@@ -35,6 +36,7 @@ import dev.bastion.client.render.CasingRenderer;
 import dev.bastion.client.render.FlameJetRenderer;
 import dev.bastion.client.render.LaserChargeRenderer;
 import dev.bastion.client.render.RailRenderer;
+import dev.bastion.client.render.ShellShards;
 import dev.bastion.client.render.SmokeTrailRenderer;
 import dev.bastion.client.render.TracerRenderer;
 import dev.bastion.client.render.TurretHolograms;
@@ -142,6 +144,7 @@ public final class VfxManager {
         FractureEffects.tick(mc.level);
         OblivionEffects.tick();
         SwarmEffects.tick();
+        IonWebEffects.tick(mc.level);
         RicochetEffects.tick(mc.level);
         ImplosionEffects.tick(mc.level);
         ThunderEffects.tick(mc.level);
@@ -149,6 +152,7 @@ public final class VfxManager {
         BlastWaves.tick();
         DecalRenderer.tick(mc.level);
         CasingRenderer.tick(mc.level);
+        ShellShards.tick(mc.level);
         DynamicLightManager.tick();
         CameraShake.tick();
         ScreenFlash.tick();
@@ -164,6 +168,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) SuperheatEffects.renderMobs(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level); // on the bodies, under everything
         DecalRenderer.render(poseStack, buffers, camera, partialTick);
         CasingRenderer.render(poseStack, buffers, camera, partialTick);
+        if (Minecraft.getInstance().level != null) ShellShards.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         if (Minecraft.getInstance().level != null) SmokeTrailRenderer.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         ImplosionEffects.renderGround(poseStack, buffers, camera, partialTick);
         BlastWaves.render(poseStack, buffers, camera, partialTick); // under the shots, arcs and beams that run through it
@@ -171,6 +176,7 @@ public final class VfxManager {
         if (Minecraft.getInstance().level != null) SearEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         ImplosionEffects.render(poseStack, buffers, camera, partialTick);
         if (Minecraft.getInstance().level != null) SwarmEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
+        if (Minecraft.getInstance().level != null) IonWebEffects.render(poseStack, buffers, camera, partialTick, Minecraft.getInstance().level);
         TracerRenderer.render(poseStack, buffers, camera, partialTick);
         RicochetEffects.render(poseStack, buffers, camera, partialTick);
         ArcRenderer.render(poseStack, buffers, camera, partialTick);
@@ -228,6 +234,7 @@ public final class VfxManager {
         SuperheatEffects.clear();
         SearEffects.clear();
         MarkEffects.clear();
+        IonWebEffects.clear();
         FractureEffects.clear();
         OblivionEffects.clear();
         SwarmEffects.clear();
@@ -239,6 +246,7 @@ public final class VfxManager {
         ClusterEffects.clear();
         DecalRenderer.clear();
         CasingRenderer.clear();
+        ShellShards.clear();
         DynamicLightManager.clear();
     }
 }

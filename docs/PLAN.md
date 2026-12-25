@@ -1528,7 +1528,7 @@ Angka *(controller)* = usulan saya, semuanya di JSON/config. Ketiganya modul **h
 
 **Brood Cannon**
 - Tembak: **kapsul** dengan lintasan **lengkung tinggi** (solver Mortar), lewat atas tembok, ke target sah di darat;
-  kapsul mendarat, **terbuka**, keluar **3 laba-laba robot**. Kapsul yang jatuh tepat di kepala musuh memberi 10 damage ke
+  kapsul mendarat, memantul dan menggelinding sampai diam (0.6.8, user 2026-12-25), cangkangnya **pecah**, keluar **3 laba-laba robot**. Kapsul yang jatuh tepat di kepala musuh memberi 10 damage ke
   musuh itu saja, bukan area (user 2026-10-24).
 - Laba-laba **menumpuk sampai batas config** per turret; saat batas penuh turret menunggu. Tanpa musuh dalam pandangan
   selama 10 dtk laba-laba **meledak sendiri** (timer mulai lagi begitu ada musuh), jadi tidak menumpuk setelah perang
@@ -1836,6 +1836,10 @@ charge 2,4 dtk, 100 blok; **Fractured**: +20% damage dari semua sumber 6 dtk, `t
 garis instan menembus semua target dan sampai 8 blok tembok (`weapon/ThroughWalls`), giant dibidik dari balik tembok, ×2,5 + 0,1 tiap 400 max HP (maks ×10), ×2 di bawah 25% darah, buff dan absorption hilang, stagger 2,5 dtk
 (kebal 8 dtk; satu-satunya yang menghentikan boss), Fractured 12 dtk; gelombang kejut radius 6 di sekitar tiap target memberi 50% base damage ke musuh lain, sekali per tembakan (param `shock_damage`). **Hydra Missile Pod Mk2** (16 misil 10 + 8 dmg, 56 blok, mencari target baru dalam 16 blok) → **Harbinger Swarm Array** (Fortress Base, 64 blok, 48 misil mikro 8 + 6 dmg
 tiap 12 dtk, 16 Missiles): sampai 24 target × 2, giant minimal separuh, lewat atas tembok, misil yang targetnya mati berbalik dalam 24 blok.
+Jalur Ion (0.6.8, user 2026-12-25 00:00, spec `docs/superpowers/specs/2026-12-25-ion-upgrades-design.md`): **Ion Projector Mk2** (bolt 11 dmg, medan 4 blok 7 dmg yang melompat sekali ke target baru) →
+**Phased Ion Resonator** (Large Base, 40 blok, tiap 5 dtk, 12.000 FE, menara diam): sinar 28 dmg, sampai 7 target lain dalam 8 blok 16 dmg tembus tembok (yang paling berjauhan, bukan yang terdekat, supaya jaringnya mengelilingi kerumunan), semuanya terikat dalam satu jaring 4 dtk (`weapon/IonWebs`):
+40% damage yang masuk ke satu target ikut diterima yang lain (dihitung per penyerang di akhir tick, jadi ledakan area tidak berlipat), gerak melambat 50%, target lain di antara benang kena 4 dmg tiap 0,5 dtk;
+yang mati meledak sendiri (12 dmg radius 2,5, stun 1 dtk, boss tidak), sisanya meledak beruntun saat waktunya habis.
 
 ---
 

@@ -44,7 +44,7 @@ public final class TurretStatsConfig {
 
     /** The built-in weapons (data/bastion/turret_weapons/<id>.json), in the order of the store description's weapon table. */
     public static final List<String> WEAPONS = List.of("gun", "gun_mk2", "executioner", "machine_gun", "machine_gun_mk2", "autocannon", "shotgun", "shotgun_mk2", "flak_cannon", "sniper", "sniper_mk2", "reaper", "rocket_launcher", "rocket_launcher_mk2", "cluster_battery",
-            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "repulsor_mk2", "ion_rifle", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "missile_launcher_mk2", "harbinger", "tesla", "tesla_mk2", "thunderhead", "railgun", "railgun_mk2", "oblivion",
+            "flamethrower", "flamethrower_mk2", "blue_inferno", "laser_rifle", "laser_rifle_mk2", "laser_scythe", "repulsor", "repulsor_mk2", "ion_rifle", "ion_rifle_mk2", "ion_resonator", "plasma_repeater", "plasma_repeater_mk2", "hyperion_array", "missile_launcher", "missile_launcher_mk2", "harbinger", "tesla", "tesla_mk2", "thunderhead", "railgun", "railgun_mk2", "oblivion",
             "mortar", "mortar_mk2", "firestorm", "repulsor_dome", "plasma_cannon", "plasma_cannon_mk2", "supernova_cannon", "anti_air", "anti_air_mk2", "skyguard", "cobblestone", "snowball", "potato", "arrow_launcher", "javelin", "brood_cannon", "hive_carrier");
 
     private static final Map<String, String> NAMES = Map.ofEntries(
@@ -52,7 +52,7 @@ public final class TurretStatsConfig {
             Map.entry("machine_gun_mk2", "Gatling Mk2"), Map.entry("autocannon", "Vulcan Autocannon"), Map.entry("shotgun", "Scattergun Mk1"), Map.entry("shotgun_mk2", "Scattergun Mk2"), Map.entry("flak_cannon", "Hellstorm Flak Cannon"),
             Map.entry("sniper", "Longshot Mk1"), Map.entry("sniper_mk2", "Longshot Mk2"), Map.entry("reaper", "Reaper Marksman"), Map.entry("rocket_launcher", "Salvo Pod Mk1"), Map.entry("rocket_launcher_mk2", "Salvo Pod Mk2"), Map.entry("cluster_battery", "Devastator Cluster Battery"),
             Map.entry("flamethrower", "Incinerator Mk1"), Map.entry("flamethrower_mk2", "Incinerator Mk2"), Map.entry("blue_inferno", "Blue Inferno"), Map.entry("laser_rifle", "Beam Lance Mk1"), Map.entry("laser_rifle_mk2", "Beam Lance Mk2"), Map.entry("laser_scythe", "Laser Scythe"),
-            Map.entry("repulsor", "Repulsor Mk1"), Map.entry("repulsor_mk2", "Repulsor Mk2"), Map.entry("ion_rifle", "Ion Projector"),
+            Map.entry("repulsor", "Repulsor Mk1"), Map.entry("repulsor_mk2", "Repulsor Mk2"), Map.entry("ion_rifle", "Ion Projector Mk1"), Map.entry("ion_rifle_mk2", "Ion Projector Mk2"), Map.entry("ion_resonator", "Phased Ion Resonator"),
             Map.entry("plasma_repeater", "Plasma Repeater Mk1"), Map.entry("plasma_repeater_mk2", "Plasma Repeater Mk2"), Map.entry("hyperion_array", "Hyperion Plasma Array"), Map.entry("missile_launcher", "Hydra Missile Pod Mk1"), Map.entry("missile_launcher_mk2", "Hydra Missile Pod Mk2"), Map.entry("harbinger", "Harbinger Swarm Array"),
             Map.entry("tesla", "Tesla Coil Mk1"), Map.entry("tesla_mk2", "Tesla Coil Mk2"), Map.entry("thunderhead", "Thunderhead Obelisk"), Map.entry("railgun", "Railgun Mk1"), Map.entry("railgun_mk2", "Railgun Mk2"), Map.entry("oblivion", "Oblivion Rail-Cannon"), Map.entry("mortar", "Hellfire Mortar Mk1"), Map.entry("mortar_mk2", "Hellfire Mortar Mk2"), Map.entry("firestorm", "Cataclysm Firestorm"),
             Map.entry("repulsor_dome", "Repulsor Dome"), Map.entry("plasma_cannon", "Plasma Cannon Mk1"), Map.entry("plasma_cannon_mk2", "Plasma Cannon Mk2"), Map.entry("supernova_cannon", "Supernova Cannon"), Map.entry("anti_air", "Interceptor Mk1"), Map.entry("anti_air_mk2", "Interceptor Mk2"), Map.entry("skyguard", "Aegis Skyguard"),
@@ -157,6 +157,18 @@ public final class TurretStatsConfig {
             Map.entry("falloff_start", new Key("Distance in blocks where pellet damage starts to drop.", 0, 256)),
             Map.entry("field_damage", new Key("Damage the ion core deals to each other target around it.", 0, 10000)),
             Map.entry("field_radius", new Key("Reach of the ion core in blocks.", 0, 64)),
+            Map.entry("field_jumps", new Key("How often the ion core's field jumps on to targets it has not hit.", 0, 16)),
+            Map.entry("jump_delay", new Key("Ticks until it jumps.", 1, 200)),
+            Map.entry("max_links", new Key("Most targets its beam jumps on to from the one it hits.", 0, 60)),
+            Map.entry("link_radius", new Key("How far round that one it looks for them, in blocks.", 0, 32)),
+            Map.entry("link_damage", new Key("Damage to each of them (damage is the first one's).", 0, 10000)),
+            Map.entry("web_ticks", new Key("Ticks they stay tied; then they blow up one after another.", 1, 12000)),
+            Map.entry("web_share", new Key("Share of any damage to one of them that the others take too (0.4 = 40 %).", 0, 1)),
+            Map.entry("web_slow", new Key("How much slower the tied ones and those between them walk (0.5 = half as fast).", 0, 1)),
+            Map.entry("zone_damage", new Key("Damage of each pulse to other targets between the threads.", 0, 10000)),
+            Map.entry("zone_interval", new Key("Ticks between those pulses.", 1, 200)),
+            Map.entry("zone_reach", new Key("How close to a thread counts as between them, in blocks.", 0, 16)),
+            Map.entry("chain_interval", new Key("Ticks between the blasts when a web's time is up.", 1, 200)),
             Map.entry("field_ticks", new Key("Ticks the ion core's beams stay visible.", 0, 200)),
             Map.entry("fire_ticks", new Key("Ticks a fire patch burns.", 0, 12000)),
             Map.entry("fuel_ticks", new Key("Ticks of flight before its fuel runs out.", 0, 12000)),
@@ -186,7 +198,7 @@ public final class TurretStatsConfig {
             Map.entry("max_targets", new Key("Most targets one burst pushes.", 1, 1024)),
             Map.entry("min_range", new Key("Closest distance in blocks it fires at.", 0, 256)),
             Map.entry("min_spin_to_fire", new Key("Barrel spin (0 to 1) needed before it fires.", 0, 1)),
-            Map.entry("open_ticks", new Key("Ticks a landed capsule waits before it opens.", 0, 1200)),
+            Map.entry("open_ticks", new Key("Least ticks from landing to hatching; it also waits until it lies still, at most 80 more (0 = opens where it lands).", 0, 1200)),
             Map.entry("orb_speed", new Key("Plasma ball speed in blocks per tick.", 0.01, 100)),
             Map.entry("patch_radius", new Key("Radius of the fire it leaves in blocks.", 0, 16)),
             Map.entry("patrol_radius", new Key("Blocks round the carrier its drones patrol (they circle at half of it).", 1, 256)),
@@ -273,6 +285,10 @@ public final class TurretStatsConfig {
     private static final Map<String, String> WORDING = Map.ofEntries(
             Map.entry("mortar_mk2.fire_interval", "Ticks from one volley to the next (lower = faster)."),
             Map.entry("mortar_mk2.ammo_per_shot", "Ammo items each shell of a volley uses."),
+            Map.entry("ion_resonator.damage", "Damage to the target its beam hits (link_damage to the others)."),
+            Map.entry("ion_resonator.fire_interval", "Ticks from one shot to the next, charge_ticks aside (lower = faster)."),
+            Map.entry("ion_resonator.blast_damage", "Damage of the blast when a tied target dies or its time is up."),
+            Map.entry("ion_resonator.stun_ticks", "Ticks such a blast stuns for (bosses never; 0 = no stun)."),
             Map.entry("harbinger.max_targets", "Most targets a volley spreads over."),
             Map.entry("harbinger.fire_interval", "Ticks from one volley to the next, the lids' charge_ticks aside (lower = faster)."),
             Map.entry("harbinger.ammo_per_shot", "Ammo items a whole volley uses."),

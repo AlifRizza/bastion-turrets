@@ -22,6 +22,8 @@ public final class BastionDamageTypes {
 
     /** Ionized Searing (turret.Searing); in minecraft:bypasses_armor, not a fire. */
     public static final ResourceKey<DamageType> TURRET_SEAR = ResourceKey.create(Registries.DAMAGE_TYPE, Bastion.id("turret_sear"));
+    /** What a foe tied into an ion web takes of another one's wounds (weapon.IonWebs); in minecraft:bypasses_armor: the armor of the one struck has had its say. */
+    public static final ResourceKey<DamageType> TURRET_RESONANCE = ResourceKey.create(Registries.DAMAGE_TYPE, Bastion.id("turret_resonance"));
 
     private BastionDamageTypes() {
     }

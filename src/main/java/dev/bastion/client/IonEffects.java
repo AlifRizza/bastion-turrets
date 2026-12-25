@@ -8,7 +8,10 @@ import dev.bastion.client.vfx.VfxPresets;
 import dev.bastion.client.vfx.WeaponFx;
 import dev.bastion.network.IonField;
 import dev.bastion.network.TurretFireEvent;
+import dev.bastion.registry.BastionSounds;
+import dev.bastion.weapon.types.IonRifleWeapon;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -37,12 +40,16 @@ public final class IonEffects {
         int color = 0xFF000000 | field.color();
         Vec3 core = field.core();
         VfxManager.play(VfxPresets.ION_HIT, core, UP, VfxParams.of().color(color).normal(UP).seed(field.bullet()));
+        if (field.bullet() == IonRifleWeapon.JUMPED) {
+            level.playLocalSound(core.x, core.y, core.z, BastionSounds.ION_JUMP.get(), SoundSource.HOSTILE, 0.7f, 0.94f + level.random.nextFloat() * 0.12f, false);
+        }
         for (int id : field.targets()) {
             Entity target = level.getEntity(id);
             if (target == null) continue;
             Vec3 at = target.getBoundingBox().getCenter();
             Vec3 back = core.subtract(at).normalize();
-            BeamRenderer.spawn(core, at, color, BEAM_WIDTH, field.ticks());
+            if (field.bullet() == IonRifleWeapon.JUMPED) IonWebEffects.jump(core, at, color);
+            else BeamRenderer.spawn(core, at, color, BEAM_WIDTH, field.ticks());
             VfxManager.play(VfxPresets.ION_ZAP, at, back.reverse(), VfxParams.of().color(color).normal(back).seed(id));
         }
     }

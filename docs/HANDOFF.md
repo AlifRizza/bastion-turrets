@@ -67,6 +67,15 @@ smaller ones to their target, a controller's slug and the Rail-Cannon's line hit
 PROTOCOL 22 (`FractureSync`, `RailBeamEvent`, 16 locks, MICRO_BLAST). Client `FractureEffects`, `OblivionEffects`, `SwarmEffects`. Dev scene `-Pshowcase=railhydra`.
 Two final reviews by Opus 5.6 xhigh (2026-12-24 22:02: 1 critical, 4 important, 9 minor; 2026-12-25 01:02 on the fixes, the adjustments and the rockets: 3 important, 5 minor), all fixed.
 
+**0.6.8: the Ion Projector's path and the rolling Brood capsule, committed 2026-12-25 (not pushed, not uploaded), `mod_version` 0.6.8** (spec and plan `2026-12-25-ion-upgrades*`; the user chose the web and "A saja" 00:00 and went to sleep 00:52: spec details, shape and
+looks are decided by Claude and wait for the user's verdict; ledger `.superpowers/sdd/2026-12-25-ion-upgrades/progress.md`). `IonRifleWeapon.Field` has `jumps` (param `field_jumps`; the Mk1 has none) and waits in `JUMPS`; an
+`IonField` with bullet `JUMPED` is such a jump. `IonResonatorWeapon` (still, `pivot_height` = the sphere) + `weapon/IonWebs`: webs per level, `LivingDamageEvent` collects the blows on tied foes, shares are dealt at the end of the
+tick by attacker, or by DamageSource without one (whoever it hit itself gets no share of it), damage type `turret_resonance` (bypasses armor), `unshared()` marks the web's own damage; burns are not shared, an attacker's blows in one tick count as one, whoever moves 5 blocks in a tick is let go (`ResonanceBurst` with radius 0); links, zone, blasts and the Mk2's jump keep to the filter under Overwatch. PROTOCOL 23 (`IonWebEvent`, `ResonanceBurst`). Client
+`IonWebEffects`: everything is a standing wave (strings, film, sphere, three-ring bursts). Sounds `ion_sfx()`. Dev scene `-Pshowcase=ionweb`. GameTests that add steps from within a step use `gametest/Later` (vanilla's map breaks).
+`IonResonatorWeapon.spread()` ties those farthest apart, seen from above, the target's level first (user 12:00: a wide web). Nothing that lands with a hit may ring (user 11:31, 11:38): burst, jump, shot and web are Tesla, Ion and Dome takes.
+Also in 0.6.8 (user 12:50): the Brood capsule is a loose body that rolls, hatches at rest and shatters (`BroodCapsuleEntity`, `ShellShards`, `pod_sfx()`, dev scene `-Pshowcase=pod`; see the Brood Cannon entry below).
+Reviews Opus 5.6 xhigh 2026-12-25: 02:23 (1 critical, 4 important, 7 minor) and 14:13 (1 critical, 1 important, 10 minor; `review.md`, `review2.md`), all fixed; 877/877 with TaCZ and Spore.
+
 **NOW (2026-12-22): 0.6.2 Salvo Pod upgrades (spec `docs/superpowers/specs/2026-12-22-turret-upgrades-salvo-pod-design.md`, user
 "setuju tapi tidak ada batas damage per mob" 14:00; plan `docs/superpowers/plans/2026-12-22-turret-upgrades-salvo-pod.md`,
 "native" 14:02; Mk3 blockout "setuju" 14:28), committed 2026-12-24 (not pushed, not uploaded), `mod_version` 0.6.2.** Ledger with rulings:
@@ -497,12 +506,13 @@ copy + grounded; Chase repaths every 20 ticks, drops a target two short paths in
 restricted stroll; `.noSave()` types, no portals, no leads (else a boat's passengers or a portal clone them);
 owner/trusted hurt it only with trustedCanDamage; death: 10 ticks of red blink, then a flat burst, no vanilla poof).
 `BroodCannonWeapon extends MortarWeapon` (arc, ground-only, min range, Overwatch from the Mortar; item + FE; `ready()`
-over `WeaponState.unitsFull`); `BroodCapsuleEntity` (Mortar's half-step gravity path, ignores creatures, rests on the
-first upward face or water, opens after open_ticks, releases min(units, room) spiders, unitWeight until open);
+over `WeaponState.unitsFull`); `BroodCapsuleEntity` (Mortar's half-step gravity path, ignores creatures; since 0.6.8 a loose body from the first touch: states FLYING, LOOSE,
+HATCHING, OPEN; `fly()` and `roll()` run on both sides, `lean()` tips it off edges; hatches at rest, open_ticks after landing at the earliest,
+ROLL_MAX later at the latest; releases min(units, room) spiders, unitWeight until open);
 `brood_cannon.json` (range 32, interval 120, damage 4 = bite, energy 4000/16000, cap 12, 3 per capsule, spider 16 HP,
 speed 0.27, sight 16, burst 6 r 2.5, home 6). Client: models `brood_cannon_turret`, `turret_brood_capsule`
 (petal_i/leaf_i), `brood_spider`; `BroodSpiderRenderer` (health glow, red blink dying, no tip-over),
-`BroodCapsuleRenderer`, `BroodEffects` (`TurretImpactEvent` BROOD_LAND 7, BROOD_OPEN 8, SPIDER_BURST 9), presets
+`BroodCapsuleRenderer` (draws `turn`, the lowest corner on the ground), `ShellShards` (the model cut by random planes, rigid bodies, client only), `BroodEffects` (`TurretImpactEvent` BROOD_LAND 7, BROOD_OPEN 8, SPIDER_BURST 9), presets
 BROOD_LAUNCH/LAND/OPEN, SPIDER_BURST; sounds 81–85 (placeholders). Lesson: **`GameTestHelper.onEachTick` keeps its
 runnables in a hash map, so their order changes every tick: never key a test on an exact counter seen by two
 runnables** (it caused the javelinFollowsThroughTheClimb flake). How to test: `docs/TESTING.md` "Brood Cannon (0.5.0)".

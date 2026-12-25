@@ -1,6 +1,8 @@
 package dev.bastion.client;
 
 import dev.bastion.Bastion;
+import dev.bastion.client.render.BroodCapsuleRenderer;
+import dev.bastion.client.render.ShellShards;
 import dev.bastion.client.vfx.VfxManager;
 import dev.bastion.client.vfx.VfxParams;
 import dev.bastion.client.vfx.VfxPresets;
@@ -17,10 +19,12 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Quaternionf;
 
 /**
- * Brood Cannon on the client (PLAN "Turret 3x3"): a wisp behind a capsule in flight, a thump and a ring of dust where it
- * lands, a hiss of gas and a glow as its petals open, and a spider's small death burst. The launch is TurretFireEffects
+ * Brood Cannon on the client (PLAN "Turret 3x3"): a wisp behind a capsule in flight, a thump and a ring of dust wherever it
+ * strikes the ground (smaller with every bounce), its shell flying apart (ShellShards) with a puff of vapour as it hatches,
+ * and a spider's small death burst. The launch is TurretFireEffects
  * (WeaponFx.BROOD_CANNON).
  */
 @Mod.EventBusSubscriber(modid = Bastion.MOD_ID, value = Dist.CLIENT)
@@ -36,7 +40,7 @@ public final class BroodEffects {
         ClientLevel level = Minecraft.getInstance().level;
         if (event.phase != TickEvent.Phase.END || level == null || Minecraft.getInstance().isPaused()) return;
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof BroodCapsuleEntity capsule && capsule.getDeltaMovement().lengthSqr() > 1e-4) {
+            if (entity instanceof BroodCapsuleEntity capsule && capsule.flying() && capsule.getDeltaMovement().lengthSqr() > 1e-4) {
                 VfxManager.play(VfxPresets.SMOKE_WISP, capsule.position().add(0, 0.4, 0), capsule.getDeltaMovement().normalize().reverse(),
                         VfxParams.of().seed(level.getGameTime() * 31 + capsule.getId()));
             }
@@ -51,11 +55,16 @@ public final class BroodEffects {
         int blockColor = 0xFF000000 | level.getBlockState(below).getMapColor(level, below).col;
         switch (event.kind()) {
             case TurretImpactEvent.BROOD_LAND -> {
-                VfxManager.play(VfxPresets.BROOD_LAND, at.add(0, 0.05, 0), UP, VfxParams.of().blockColor(blockColor).normal(UP).seed(seed));
-                level.playLocalSound(at.x, at.y, at.z, BastionSounds.BROOD_CAPSULE_LAND.get(), SoundSource.HOSTILE, 1f, 0.95f + level.random.nextFloat() * 0.1f, false);
+                VfxManager.play(VfxPresets.BROOD_LAND, at.add(0, 0.05, 0), UP, VfxParams.of().blockColor(blockColor).normal(UP).scale(event.scale()).seed(seed));
+                level.playLocalSound(at.x, at.y, at.z, BastionSounds.BROOD_CAPSULE_LAND.get(), SoundSource.HOSTILE, 0.25f + 0.75f * event.scale(), 1.15f - 0.2f * event.scale() + level.random.nextFloat() * 0.1f, false);
             }
             case TurretImpactEvent.BROOD_OPEN -> {
-                VfxManager.play(VfxPresets.BROOD_OPEN, at.add(0, 0.4, 0), UP, VfxParams.of().color(GREEN).seed(seed));
+                boolean known = level.getEntity(event.source()) instanceof BroodCapsuleEntity;
+                BroodCapsuleEntity pod = known ? (BroodCapsuleEntity) level.getEntity(event.source()) : null;
+                Vec3 middle = known ? BroodCapsuleRenderer.middle(pod) : at.add(0, 0.36, 0);
+                ShellShards.burst(middle, known ? pod.turn : new Quaternionf(), event.normal(), level.random.nextLong());
+                if (known) pod.broken();
+                VfxManager.play(VfxPresets.BROOD_OPEN, middle, UP, VfxParams.of().color(GREEN).seed(seed));
                 level.playLocalSound(at.x, at.y, at.z, BastionSounds.BROOD_CAPSULE_OPEN.get(), SoundSource.HOSTILE, 0.9f, 0.95f + level.random.nextFloat() * 0.1f, false);
             }
             case TurretImpactEvent.SPIDER_BURST -> {

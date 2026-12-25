@@ -107,6 +107,12 @@ public final class BastionItems {
     /** A fast ion bolt; where it stops, every target within 3 blocks is zapped too; runs on FE. */
     public static final RegistryObject<WeaponModuleItem> ION_RIFLE_TURRET = REGISTER.register("ion_rifle_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("ion_rifle")));
+    /** Ion Projector Mk2 (0.6.8): a harder bolt, a wider field that jumps on once; same model as the Mk1. */
+    public static final RegistryObject<WeaponModuleItem> ION_RIFLE_TURRET_MK2 = REGISTER.register("ion_rifle_turret_mk2",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("ion_rifle_mk2"), BaseKind.STANDARD, "ion_rifle_turret"));
+    /** Phased Ion Resonator (0.6.8, Mk3 of the Ion Projector): ties up to eight foes into one web that shares their wounds. */
+    public static final RegistryObject<WeaponModuleItem> ION_RESONATOR_TURRET = REGISTER.register("ion_resonator_turret",
+            () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("ion_resonator"), BaseKind.LARGE));
     /** Rapid plasma balls that splash; heats up and vents like the Machine Gun; Plasma Cells. */
     public static final RegistryObject<WeaponModuleItem> PLASMA_REPEATER_TURRET = REGISTER.register("plasma_repeater_turret",
             () -> new WeaponModuleItem(new Item.Properties().stacksTo(1), Bastion.id("plasma_repeater")));
@@ -292,7 +298,7 @@ public final class BastionItems {
             "shotgun_barrels", "shotgun_receiver", "shotgun_mount",
             "executioner_barrel", "executioner_scope", "autocannon_barrels", "autocannon_drum", "flak_barrels", "flak_magazine", "blue_inferno_tanks", "blue_inferno_nozzle",
             "laser_scythe_emitter", "laser_scythe_gimbal", "skyguard_pods", "skyguard_radar", "thunderhead_spire", "thunderhead_uplink", "cluster_tubes", "cluster_warheads",
-            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core", "firestorm_barrel", "firestorm_furnace", "oblivion_rails", "flux_capacitor", "swarm_silo", "swarm_guidance_core",
+            "hyperion_barrels", "hyperion_core", "supernova_barrel", "supernova_core", "reaper_barrel", "reaper_seeker_core", "firestorm_barrel", "firestorm_furnace", "oblivion_rails", "flux_capacitor", "swarm_silo", "swarm_guidance_core", "resonance_pillars", "ion_sphere",
             "sniper_barrel", "sniper_receiver", "sniper_scope_mount",
             "rocket_pod", "rocket_pod_housing", "rocket_launcher_mount",
             "missile_pod", "missile_guidance_core", "missile_launcher_mount",
@@ -327,6 +333,7 @@ public final class BastionItems {
         if (module == PLASMA_CANNON_TURRET.get()) return List.of(PLASMA_CANNON_TURRET_MK2.get(), SUPERNOVA_CANNON_TURRET.get());
         if (module == RAILGUN_TURRET.get()) return List.of(RAILGUN_TURRET_MK2.get(), OBLIVION_TURRET.get());
         if (module == MISSILE_LAUNCHER_TURRET.get()) return List.of(MISSILE_LAUNCHER_TURRET_MK2.get(), HARBINGER_TURRET.get());
+        if (module == ION_RIFLE_TURRET.get()) return List.of(ION_RIFLE_TURRET_MK2.get(), ION_RESONATOR_TURRET.get());
         if (module == MORTAR_TURRET.get()) return List.of(MORTAR_TURRET_MK2.get(), FIRESTORM_TURRET.get());
         if (module == SNIPER_TURRET.get()) return List.of(SNIPER_TURRET_MK2.get(), REAPER_TURRET.get());
         if (module == REPULSOR_TURRET.get()) return List.of(REPULSOR_TURRET_MK2.get(), REPULSOR_DOME_TURRET.get());

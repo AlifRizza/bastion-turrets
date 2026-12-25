@@ -468,7 +468,7 @@ public class BroodTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(opened[0] != null, "no capsule opened yet");
             double off = Math.hypot(opened[0].x - huskAt[0].x, opened[0].z - huskAt[0].z);
-            helper.assertTrue(off < 3, "the capsule opened " + off + " blocks from the husk");
+            helper.assertTrue(off < 5, "the capsule opened " + off + " blocks from the husk"); // it rolls on from where it lands
             helper.assertTrue(spidersOf(helper, turret.getBlockPos(), 40).size() == 3, "spiders of this turret: " + spidersOf(helper, turret.getBlockPos(), 40).size());
             helper.assertTrue(capsule[0].isRemoved(), "the empty pod is still there");
             done(helper, turret);
@@ -544,6 +544,154 @@ public class BroodTests {
         return capsule;
     }
 
+    /** User 12-25: the pod does not stop dead where it lands: it bounces, rolls on, comes to rest, and only then hatches. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "capsuleBouncesAndRollsOn")
+    public static void capsuleBouncesAndRollsOn(GameTestHelper helper) {
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(6.5, 5, 14.5)), new BlockPos(2, 2, 2), none());
+        capsule.launch(new Vec3(0.4, -0.5, 0));
+        double floor = helper.absoluteVec(new Vec3(0, 2, 0)).y;
+        double[] seen = {Double.NaN, 0, 0}; // x of the first touch, highest after it, the last tick's x
+        helper.onEachTick(() -> {
+            if (capsule.isOpen() || capsule.isRemoved()) return;
+            helper.assertTrue(capsule.getY() > floor - 0.01, "it is in the floor, at " + (capsule.getY() - floor));
+            if (Double.isNaN(seen[0]) && capsule.getY() < floor + 0.05) seen[0] = capsule.getX();
+            if (!Double.isNaN(seen[0])) seen[1] = Math.max(seen[1], capsule.getY() - floor);
+            seen[2] = capsule.getX();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(capsule.isOpen(), "not open yet");
+            helper.assertTrue(seen[1] > 0.15, "it bounced " + seen[1] + " high");
+            helper.assertTrue(capsule.getX() - seen[0] > 0.8 && capsule.getX() - seen[0] < 6, "it rolled on " + (capsule.getX() - seen[0]) + " blocks");
+            helper.assertTrue(Math.abs(capsule.getX() - seen[2]) < 0.04, "it hatched while it still rolled");
+            dismiss(helper);
+        });
+    }
+
+    /** On the edge of a block with nothing under its middle it does not hang there: it tips off and drops to the floor. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "capsuleRollsOffAnEdge")
+    public static void capsuleRollsOffAnEdge(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(14, 2, 14), Blocks.STONE);
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(14.5, 4, 14.5)), new BlockPos(2, 2, 2), none());
+        double floor = helper.absoluteVec(new Vec3(0, 2, 0)).y;
+        boolean[] moved = {false};
+        helper.onEachTick(() -> {
+            if (moved[0] || capsule.flying()) return;
+            moved[0] = true; // it has landed: now its middle a little past the edge, at rest
+            capsule.setPos(helper.absoluteVec(new Vec3(15.08, 3, 14.5)));
+            capsule.setDeltaMovement(Vec3.ZERO);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(capsule.isOpen(), "not open yet");
+            helper.assertTrue(capsule.getY() < floor + 0.1, "it hatched " + (capsule.getY() - floor) + " above the floor");
+            dismiss(helper);
+        });
+    }
+
+    /** Off a wall it comes back, its shell never in it. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "capsuleBouncesOffAWall")
+    public static void capsuleBouncesOffAWall(GameTestHelper helper) {
+        for (int y = 2; y <= 5; y++) for (int z = 12; z <= 16; z++) helper.setBlock(new BlockPos(14, y, z), Blocks.STONE);
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(11.5, 4, 14.5)), new BlockPos(2, 2, 2), none());
+        capsule.launch(new Vec3(0.6, 0, 0));
+        double wall = helper.absoluteVec(new Vec3(14, 0, 0)).x;
+        double[] nearest = {9};
+        helper.onEachTick(() -> nearest[0] = Math.min(nearest[0], wall - capsule.getX()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(capsule.isOpen(), "not open yet");
+            helper.assertTrue(nearest[0] > 0.28 && nearest[0] < 0.7, "its middle came within " + nearest[0] + " of the wall");
+            helper.assertTrue(wall - capsule.getX() > nearest[0] + 0.3, "it did not come back: " + (wall - capsule.getX()) + " from the wall");
+            dismiss(helper);
+        });
+    }
+
+    /** On deep water it floats, its middle near the surface, and hatches there. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "capsuleFloats")
+    public static void capsuleFloats(GameTestHelper helper) {
+        for (int x = 12; x <= 18; x++) for (int z = 11; z <= 17; z++) for (int y = 2; y <= 3; y++) {
+            helper.setBlock(new BlockPos(x, y, z), x == 12 || x == 18 || z == 11 || z == 17 ? Blocks.STONE : Blocks.WATER);
+        }
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(15.5, 5, 14.5)), new BlockPos(2, 2, 2), none());
+        double surface = helper.absoluteVec(new Vec3(0, 3.9, 0)).y;
+        helper.succeedWhen(() -> {
+            helper.assertTrue(capsule.isOpen(), "not open yet");
+            helper.assertTrue(capsule.getY() < surface - 0.1 && capsule.getY() > surface - 0.6, "its bottom is " + (capsule.getY() - surface) + " from the surface");
+            dismiss(helper);
+        });
+    }
+
+    /** Review 12-25: off a wall into water too deep to touch the bottom: it floats, and hatches all the same (it held its places for ever). */
+    @GameTest(template = YARD, timeoutTicks = 260, batch = "capsuleHatchesInDeepWaterOffAWall")
+    public static void capsuleHatchesInDeepWaterOffAWall(GameTestHelper helper) {
+        for (int x = 10; x <= 17; x++) for (int z = 11; z <= 17; z++) for (int y = 2; y <= 6; y++) {
+            boolean rim = x == 10 || x >= 16 || z == 11 || z == 17;
+            if (rim && (y <= 4 || x >= 16)) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            else if (!rim && y <= 4) helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+        }
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(14.6, 6.2, 14.5)), new BlockPos(2, 2, 2), none());
+        capsule.launch(new Vec3(0.7, 0, 0));
+        double floor = helper.absoluteVec(new Vec3(0, 2, 0)).y;
+        double[] lowest = {9};
+        helper.onEachTick(() -> lowest[0] = Math.min(lowest[0], capsule.getY() - floor));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(capsule.isOpen(), "not open yet, " + (capsule.getY() - floor) + " above the bottom");
+            helper.assertTrue(lowest[0] > 0.1, "it touched the bottom: this test needs deeper water");
+            dismiss(helper);
+        });
+    }
+
+    /** Review 12-25: a pod pressed against the wall of a trench: no spider starts in that wall or hops into it. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "spidersHopClearOfAWall")
+    public static void spidersHopClearOfAWall(GameTestHelper helper) {
+        for (int x = 10; x <= 19; x++) for (int y = 2; y <= 4; y++) for (int z : new int[]{13, 15}) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        BlockPos home = new BlockPos(2, 2, 2);
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(14.5, 4, 14.5)), home, none());
+        int[] open = {0};
+        helper.onEachTick(() -> {
+            if (capsule.hatchingFor() > 0) capsule.setPos(capsule.getX(), capsule.getY(), helper.absoluteVec(new Vec3(0, 0, 14.322)).z);
+            if (!capsule.isOpen()) return;
+            open[0]++;
+            for (BroodSpiderEntity spider : spidersOf(helper, helper.absolutePos(home), 40)) {
+                helper.assertTrue(helper.getLevel().noCollision(spider, spider.getBoundingBox().deflate(1e-3)), "a spider is in the wall after " + open[0] + " ticks, at " + helper.relativeVec(spider.position()));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(open[0] > 25, "not over yet");
+            dismiss(helper);
+        });
+    }
+
+    /** The spiders come out of the pod itself, each its own way, with a hop; they do not appear in a ring round it. */
+    @GameTest(template = YARD, timeoutTicks = 200, batch = "spidersHopOutOfThePod")
+    public static void spidersHopOutOfThePod(GameTestHelper helper) {
+        BlockPos home = new BlockPos(2, 2, 2);
+        BroodCapsuleEntity capsule = capsule(helper, helper.absoluteVec(new Vec3(14.5, 4, 14.5)), home, none());
+        Map<BroodSpiderEntity, Double> first = new HashMap<>(), highest = new HashMap<>();
+        helper.onEachTick(() -> {
+            if (!capsule.isOpen()) return;
+            for (BroodSpiderEntity spider : spidersOf(helper, helper.absolutePos(home), 40)) {
+                first.putIfAbsent(spider, Math.hypot(spider.getX() - capsule.getX(), spider.getZ() - capsule.getZ()));
+                highest.merge(spider, spider.getY() - capsule.getY(), Math::max);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(first.size() == 3, first.size() + " spiders");
+            helper.assertTrue(first.values().stream().allMatch(d -> d < 0.7), "they began " + first.values() + " from the pod");
+            helper.assertTrue(highest.values().stream().allMatch(h -> h > 0.15), "they hopped " + highest.values() + " high");
+            helper.assertTrue(first.keySet().stream().allMatch(s -> Math.hypot(s.getX() - capsule.getX(), s.getZ() - capsule.getZ()) > 0.8), "still at the pod");
+            dismiss(helper);
+        });
+    }
+
+    private static TargetFilter none() {
+        TargetFilter none = new TargetFilter();
+        for (TargetFilter.Category category : TargetFilter.Category.values()) none.setCategory(category, false);
+        return none;
+    }
+
+    private static void dismiss(GameTestHelper helper) {
+        spidersOf(helper, helper.absolutePos(new BlockPos(2, 2, 2)), 40).forEach(Entity::discard);
+    }
+
     /** Never saved; it holds its three places until it opens, none after. */
     @GameTest(template = YARD, timeoutTicks = 100, batch = "capsuleIsNeverSaved")
     public static void capsuleIsNeverSaved(GameTestHelper helper) {
@@ -590,7 +738,7 @@ public class BroodTests {
         helper.succeed();
     }
 
-    /** Under Overwatch the capsule comes down on the spot under the crosshair (no creature there) and opens there. */
+    /** Under Overwatch the capsule comes down on the spot under the crosshair (no creature there); from there it rolls on, and opens. */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "manualBroodDropsOnTheCrosshair")
     public static void manualBroodDropsOnTheCrosshair(GameTestHelper helper) {
         TurretBaseBlockEntity turret = brood(helper, 1, true);
@@ -599,11 +747,16 @@ public class BroodTests {
         Vec3 spot = helper.absoluteVec(Vec3.atBottomCenterOf(core(helper).offset(16, 0, 4)));
         helper.onEachTick(() -> control.input(spot, -1, true, helper.getLevel().getGameTime()));
         Vec3 centre = helper.absoluteVec(Vec3.atCenterOf(core(helper)));
+        Vec3[] landed = new Vec3[1];
+        boolean[] opened = new boolean[1];
+        helper.onEachTick(() -> helper.getLevel().getEntitiesOfClass(BroodCapsuleEntity.class, new AABB(centre, centre).inflate(60)).forEach(capsule -> {
+            if (landed[0] == null && !capsule.flying()) landed[0] = capsule.position();
+            opened[0] |= capsule.isOpen();
+        }));
         helper.succeedWhen(() -> {
-            List<BroodCapsuleEntity> open = helper.getLevel().getEntitiesOfClass(BroodCapsuleEntity.class, new AABB(centre, centre).inflate(60), BroodCapsuleEntity::isOpen);
-            helper.assertTrue(!open.isEmpty(), "no capsule opened yet: " + turret.state() + ", " + capsules(turret) + " capsules");
-            double off = Math.hypot(open.get(0).getX() - spot.x, open.get(0).getZ() - spot.z);
-            helper.assertTrue(off < 1.5, "opened " + off + " blocks from the crosshair");
+            helper.assertTrue(opened[0], "no capsule opened yet: " + turret.state() + ", " + capsules(turret) + " capsules");
+            double off = Math.hypot(landed[0].x - spot.x, landed[0].z - spot.z);
+            helper.assertTrue(off < 1.5, "landed " + off + " blocks from the crosshair");
             turret.setManual(null);
             done(helper, turret);
         });

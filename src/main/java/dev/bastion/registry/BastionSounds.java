@@ -107,6 +107,14 @@ public final class BastionSounds {
     public static final RegistryObject<SoundEvent> DOME_BURST_TAIL = register("repulsor.dome_burst_tail");
     // Ion Rifle and Plasma (PLAN "Ion Rifle, Plasma Repeater & Plasma Cannon"); placeholders until docs/SOUND_SHEET.md is done.
     public static final RegistryObject<SoundEvent> ION_FIRE = register("ion.fire");
+    /** The Mk2's field jumping on. */
+    public static final RegistryObject<SoundEvent> ION_JUMP = register("ion.jump");
+    // Phased Ion Resonator (0.6.8).
+    public static final RegistryObject<SoundEvent> ION_RESONATOR_CHARGE = register("ion_resonator.charge");
+    public static final RegistryObject<SoundEvent> ION_RESONATOR_FIRE = register("ion_resonator.fire");
+    public static final RegistryObject<SoundEvent> ION_RESONATOR_FIRE_TAIL = register("ion_resonator.fire_tail");
+    public static final RegistryObject<SoundEvent> ION_RESONATOR_WEB = register("ion_resonator.web");
+    public static final RegistryObject<SoundEvent> ION_RESONATOR_BURST = register("ion_resonator.burst");
     public static final RegistryObject<SoundEvent> PLASMA_REPEATER_FIRE = register("plasma_repeater.fire");
     public static final RegistryObject<SoundEvent> PLASMA_VENT = register("plasma.vent");
     // Hyperion Plasma Array and Plasma Meltdown (0.6.3).

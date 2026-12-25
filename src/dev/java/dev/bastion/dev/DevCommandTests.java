@@ -101,7 +101,7 @@ public class DevCommandTests {
     @GameTest(template = "arena", batch = "devCommandGivesOneTurret")
     public static void devCommandGivesOneTurret(GameTestHelper helper) {
         FakePlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
-        player.getInventory().clearContent();
+        takeAll(helper, player); // what an earlier test left with it or at its feet
         var source = helper.getLevel().getServer().createCommandSourceStack().withLevel(helper.getLevel()).withEntity(player).withSuppressedOutput();
         var commands = helper.getLevel().getServer().getCommands();
         commands.performPrefixedCommand(source, "bastiondev turret supernova_cannon t2 true");
@@ -124,7 +124,7 @@ public class DevCommandTests {
     @GameTest(template = "arena", batch = "devCommandLosesNoTurretInCreative")
     public static void devCommandLosesNoTurretInCreative(GameTestHelper helper) {
         FakePlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
-        player.getInventory().clearContent();
+        takeAll(helper, player); // what an earlier test left with it or at its feet
         player.getAbilities().instabuild = true;
         var source = helper.getLevel().getServer().createCommandSourceStack().withLevel(helper.getLevel()).withEntity(player).withSuppressedOutput();
         helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "bastiondev turrets t3");
@@ -142,7 +142,7 @@ public class DevCommandTests {
     @GameTest(template = "arena", batch = "devCommandGivesArmedTurrets")
     public static void devCommandGivesArmedTurrets(GameTestHelper helper) {
         FakePlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
-        player.getInventory().clearContent();
+        takeAll(helper, player); // what an earlier test left with it or at its feet
         var source = helper.getLevel().getServer().createCommandSourceStack().withLevel(helper.getLevel()).withEntity(player).withSuppressedOutput();
         helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "bastiondev turrets t2");
         List<ItemStack> given = takeAll(helper, player);

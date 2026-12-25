@@ -122,7 +122,7 @@ MK2 = {"gun_turret_mk2": "gun_turret", "machine_gun_turret_mk2": "machine_gun_tu
        "tesla_turret_mk2": "tesla_turret", "rocket_launcher_turret_mk2": "rocket_launcher_turret",
        "plasma_repeater_turret_mk2": "plasma_repeater_turret", "plasma_cannon_turret_mk2": "plasma_cannon_turret", "repulsor_turret_mk2": "repulsor_turret",
        "sniper_turret_mk2": "sniper_turret", "mortar_turret_mk2": "mortar_turret", "railgun_turret_mk2": "railgun_turret",
-       "missile_launcher_turret_mk2": "missile_launcher_turret"}
+       "missile_launcher_turret_mk2": "missile_launcher_turret", "ion_rifle_turret_mk2": "ion_rifle_turret"}
 # Mk3 (0.6.0): each part at the Part Workstation (its own tab), then Mk2 + Augment Core Mk3 + the parts at the Part
 # Assembler, next to the other Large Base modules. target: (Mk2 module, {part: (ingredients, (time, energy))})
 MK3 = {"executioner_turret": ("gun_turret_mk2", {
@@ -133,6 +133,9 @@ MK3 = {"executioner_turret": ("gun_turret_mk2", {
     "dome_core": ({"diamond": 1, "redstone_block": 1, "piston": 2}, LARGE_PART),
     "dome_pylons": ({"iron_block": 1, "copper_block": 1}, LARGE_PART),
     "dome_mount": ({"iron_ingot": 4, "copper_ingot": 2, "observer": 1}, LARGE_PART)}),
+       "ion_resonator_turret": ("ion_rifle_turret_mk2", {
+    "resonance_pillars": ({"iron_block": 2, "copper_block": 2, "amethyst_shard": 4}, LARGE_PART),
+    "ion_sphere": ({"iron_block": 1, "diamond": 2, "ender_eye": 1, "lapis_block": 1}, LARGE_PART)}),
        "oblivion_turret": ("railgun_turret_mk2", {
     "oblivion_rails": ({"netherite_scrap": 1, "iron_block": 3, "copper_block": 3, "lightning_rod": 2}, LARGE_PART),
     "flux_capacitor": ({"redstone_block": 3, "diamond": 2, "amethyst_shard": 4}, LARGE_PART)}),

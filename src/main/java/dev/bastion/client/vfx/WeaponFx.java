@@ -112,6 +112,9 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
     /** A blue streak to where the bolt stops, then the ion core's beams (IonEffects). */
     public static final WeaponFx ION_RIFLE = new WeaponFx(VfxPresets.ION_MUZZLE, VfxPresets.ION_HIT, VfxPresets.ION_HIT,
             0.4f, 1f, 50f, false, false, BastionSounds.ION_FIRE, BastionSounds.ION_FIRE);
+    /** The beam out of the sphere is IonWebEffects'; a tower has no recoil. */
+    public static final WeaponFx ION_RESONATOR = new WeaponFx(v -> {}, v -> {}, v -> {},
+            0, 1f, 0f, false, false, BastionSounds.ION_RESONATOR_FIRE, BastionSounds.ION_RESONATOR_FIRE_TAIL);
 
     /** Glowing balls instead of tracers, a splash where each lands (PlasmaEffects). */
     public static final WeaponFx PLASMA_REPEATER = new WeaponFx(VfxPresets.PLASMA_MUZZLE, VfxPresets.PLASMA_HIT, VfxPresets.PLASMA_HIT,
@@ -159,7 +162,7 @@ public record WeaponFx(VfxPreset muzzle, VfxPreset impact, VfxPreset lockImpact,
             Map.entry(Bastion.id("flamethrower"), FLAMETHROWER), Map.entry(Bastion.id("blue_inferno"), BLUE_INFERNO), Map.entry(Bastion.id("laser_rifle"), LASER_RIFLE), Map.entry(Bastion.id("laser_scythe"), LASER_SCYTHE),
             Map.entry(Bastion.id("railgun"), RAILGUN), Map.entry(Bastion.id("oblivion"), OBLIVION), Map.entry(Bastion.id("harbinger"), HARBINGER), Map.entry(Bastion.id("mortar"), MORTAR), Map.entry(Bastion.id("firestorm"), FIRESTORM),
             Map.entry(Bastion.id("repulsor"), REPULSOR), Map.entry(Bastion.id("repulsor_dome"), REPULSOR_DOME),
-            Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER), Map.entry(Bastion.id("hyperion_array"), HYPERION_ARRAY),
+            Map.entry(Bastion.id("ion_rifle"), ION_RIFLE), Map.entry(Bastion.id("ion_resonator"), ION_RESONATOR), Map.entry(Bastion.id("plasma_repeater"), PLASMA_REPEATER), Map.entry(Bastion.id("hyperion_array"), HYPERION_ARRAY),
             Map.entry(Bastion.id("plasma_cannon"), PLASMA_CANNON), Map.entry(Bastion.id("supernova_cannon"), SUPERNOVA_CANNON), Map.entry(Bastion.id("cobblestone"), COBBLESTONE),
             Map.entry(Bastion.id("snowball"), SNOWBALL), Map.entry(Bastion.id("potato"), POTATO),
             Map.entry(Bastion.id("arrow_launcher"), ARROW_LAUNCHER), Map.entry(Bastion.id("javelin"), JAVELIN),

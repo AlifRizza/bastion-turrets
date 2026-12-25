@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.function.Supplier;
 
 /**
- * S->C an Ion Rifle core (IonRifleWeapon): where bolt {@code bullet} stopped, its colour, how long the beams show and the
+ * S->C an Ion Rifle core (IonRifleWeapon): where bolt {@code bullet} stopped (JUMPED: where the Mk2's field jumped to), its colour, how long the beams show and the
  * targets it zapped, so clients draw a beam to each once the bolt's tracer arrives. Travels in TurretEvents, queued before
  * the bolt's own BulletImpact.
  */

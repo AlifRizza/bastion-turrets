@@ -75,7 +75,7 @@ public final class BastionEntities {
     /** Brood Cannon capsule: flies the Mortar's arc (velocity to clients every tick), lands, opens, releases spiders. */
     public static final RegistryObject<EntityType<BroodCapsuleEntity>> TURRET_BROOD_CAPSULE = REGISTER.register("turret_brood_capsule",
             () -> EntityType.Builder.<BroodCapsuleEntity>of(BroodCapsuleEntity::new, MobCategory.MISC)
-                    .sized(0.8f, 0.8f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().noSave().fireImmune()
+                    .sized(0.64f, 0.64f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(true).noSummon().noSave().fireImmune()
                     .build(Bastion.id("turret_brood_capsule").toString()));
 
     /** Brood Cannon spider (PLAN "Turret 3x3"): a small robot hexapod; never spawns naturally, never saved. */

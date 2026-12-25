@@ -244,14 +244,15 @@ public final class VfxPresets {
 
     /** A capsule coming to rest: a dust ring sweeping out over the ground, a few clods thrown up. */
     public static final VfxPreset BROOD_LAND = v -> v
-            .ring(BastionParticles.DUST_RING.get(), v.origin(), v.params().normal(), 0, 5f, 18, Curve.EASE_OUT, 0xB0000000 | (v.params().blockColor() & 0xFFFFFF))
-            .burst(BastionParticles.DEBRIS.get(), 5, UP, 60, 0.25f, 0.6f, 24, Curve.LINEAR, v.params().blockColor())
-            .shake(0.15f, 10);
+            .ring(BastionParticles.DUST_RING.get(), v.origin(), v.params().normal(), 0, 5f * v.params().scale(), 18, Curve.EASE_OUT, 0xB0000000 | (v.params().blockColor() & 0xFFFFFF))
+            .burst(BastionParticles.DEBRIS.get(), Math.round(5 * v.params().scale()), UP, 60, 0.25f * v.params().scale(), 0.6f, 24, Curve.LINEAR, v.params().blockColor())
+            .shake(0.15f * v.params().scale(), 10);
 
-    /** The petals opening: a hiss of pale gas from the seams and a soft green glow from the core. */
+    /** The shell breaking (its pieces: ShellShards): a gasp of soft green vapour, sparks and small chips of shell. */
     public static final VfxPreset BROOD_OPEN = v -> v
-            .burst(BastionParticles.SMOKE_PUFF.get(), 8, UP, 80, 0.07f, 1.8f, 35, Curve.EASE_OUT, 0xA0D8E0D8)
-            .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 2.4f, 6, Curve.PULSE, v.params().color())
+            .burst(BastionParticles.BLAST_SMOKE.get(), 6, UP, 100, 0.05f, 2.8f, 34, Curve.BILLOW, 0x70BFE8B0)
+            .burst(BastionParticles.SPARK.get(), 9, UP, 110, 0.32f, 0.55f, 14, Curve.LINEAR, v.params().color())
+            .burst(BastionParticles.DEBRIS.get(), 8, UP, 100, 0.26f, 0.4f, 30, Curve.LINEAR, 0xFF4A5058)
             .light(9, 8);
 
     /** A spider's death burst: a small fireball, sparks and its pieces thrown out. Scale = its radius / 2.5. */
@@ -533,6 +534,11 @@ public final class VfxPresets {
     public static final VfxPreset ION_ZAP = v -> v
             .single(BastionParticles.MUZZLE_FLASH.get(), v.origin(), 1.6f, 3, Curve.PULSE, v.params().color())
             .burst(BastionParticles.SPARK.get(), 4, v.params().normal(), 120, 0.2f, 0.4f, 7, Curve.LINEAR, v.params().color());
+
+    /** Beside a resonance blast's rings (IonWebEffects): sparks on every side and a short light. */
+    public static final VfxPreset ION_BURST = v -> v
+            .burst(BastionParticles.SPARK.get(), 14, v.params().normal(), 180, 0.34f, 0.5f, 10, Curve.LINEAR, v.params().color())
+            .light(12, 6);
 
     // --- Plasma Repeater and Plasma Cannon, teal (balls: TracerRenderer orbs, PlasmaEffects) ------------------------
 
@@ -837,6 +843,7 @@ public final class VfxPresets {
         ALL.put("ion_muzzle", ION_MUZZLE);
         ALL.put("ion_hit", ION_HIT);
         ALL.put("ion_zap", ION_ZAP);
+        ALL.put("ion_burst", ION_BURST);
         ALL.put("plasma_muzzle", PLASMA_MUZZLE);
         ALL.put("plasma_hit", PLASMA_HIT);
         ALL.put("plasma_scorch", PLASMA_SCORCH);

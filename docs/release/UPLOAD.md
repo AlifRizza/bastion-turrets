@@ -1,4 +1,4 @@
-# Upload sheet: 0.6.7
+# Upload sheet: 0.6.8
 
 Icon: [icon.png](icon.png) (512 px, rendered in game: `-Pshowcase=icon` + `tools/make_icon.py`).
 Project page text: [DESCRIPTION.md](DESCRIPTION.md) (Modrinth, Markdown) or
@@ -29,9 +29,9 @@ there is rebuilt from commit 2cacf9d: the one first left in `build/libs` was bui
 
 | Field                  | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
-| File                   | `build/upload/0.6.7/bastion-1.20.1-0.6.7.jar` (built from its commit) |
-| Version number         | 0.6.7                                                     |
-| Version name           | Bastion Turrets 0.6.7                                     |
+| File                   | `build/upload/0.6.8/bastion-1.20.1-0.6.8.jar` (built from its commit) |
+| Version number         | 0.6.8                                                     |
+| Version name           | Bastion Turrets 0.6.8                                     |
 | Release channel / type | Beta                                                      |
 | Loader                 | Forge                                                     |
 | Game version           | 1.20.1                                                    |
@@ -70,7 +70,7 @@ Store text: `DESCRIPTION.md` / `.curseforge.html` (38 turrets, Tesla Coil Mk2 li
 0.6.2 (user 2026-12-22): Salvo Pod Mk2 and the Devastator Cluster Battery, new explosions for rockets and plasma; committed
 2026-12-24, not uploaded.
 
-0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.7 now.
+0.6.3 (user 2026-12-23): the plasma overhaul (Superheated, implosions, four new turrets); committed 2026-12-24, not uploaded. Store text: `DESCRIPTION.md` / `.curseforge.html` are at 0.6.8 now.
 
 0.6.4 (user 2026-12-24): the Repulsor's path (Repulsor Mk2, the Dome as its Mk3, both deflect); committed 2026-12-24, not uploaded. Upload this one instead of
 0.6.3, whose Supernova Cannon and Cluster Battery can aim at a straggler. `DESCRIPTION.*` say 45 turrets and have the Repulsor lines.
@@ -82,6 +82,26 @@ Longshot lines.
 `DESCRIPTION.*` say 49 turrets and have the Mortar lines.
 
 0.6.7 (user 2026-12-24): the Railgun's and the Hydra's paths (four new turrets); committed 2026-12-25, not uploaded. `DESCRIPTION.*` say 53 turrets and have their lines.
+
+0.6.8 (user 2026-12-25): the Ion Projector's path (Ion Projector Mk2, the Phased Ion Resonator) and the Brood capsule's physics; committed 2026-12-25, not uploaded. `DESCRIPTION.*` say 55 turrets and have its lines.
+
+## Changelog: 0.6.8
+
+Committed 2026-12-25. Network protocol 23: 0.6.7 clients cannot join a 0.6.8 server.
+
+```
+New: tied together
+- Ion Projector Mk2 (Augment Core Mk2 at the Module Workstation): 11 damage (was 8), 36 blocks, a field that reaches 4 blocks for 7 damage (was 3 blocks for 5), and the field jumps on once to
+  mobs it has not hit yet. Nobody is hit twice.
+- Phased Ion Resonator (Mk3 of the Ion Projector, Large Turret Base): every 5 s its beam jumps from one mob to up to seven around it, the ones farthest apart, through walls, and ties them into one wide web
+  for 4 s. Whatever hurts one of them hurts all the others for 40 % of it: every turret's shots, and your own blows. They walk half as fast, and others who cross between
+  the threads are hurt and slowed too. A tied mob that dies blows up and stuns those around it; when the time is up, the rest go off one after another.
+
+Changed
+- Broodmother Cannon: the capsule no longer stops dead where it lands. It bounces, rolls, drops off edges and floats, then rocks, cracks and shatters; the pieces of its shell fall
+  and tumble by themselves, differently every time, and the spiders hop out of it. It hatches where it comes to rest, a few blocks past where it landed.
+- Ion Projector -> Ion Projector Mk1 (your turrets are unchanged).
+```
 
 ## Changelog: 0.6.7
 

@@ -30,6 +30,8 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
     private static final float DOOR_OPEN = 115 * Mth.DEG_TO_RAD;
     /** How far the Reaper's steering vanes swing out from its barrel, radians. */
     private static final float VANE_OPEN = 34 * Mth.DEG_TO_RAD;
+    /** How far the Ion Resonator's pillar heads lean back, radians. */
+    private static final float HEAD_OPEN = 16 * Mth.DEG_TO_RAD;
     /** How far the flaps on the Firestorm's smokestacks swing up, radians. */
     private static final float FLAP_OPEN = 68 * Mth.DEG_TO_RAD;
 
@@ -147,6 +149,11 @@ public class WeaponModel<T extends GeoAnimatable> extends GeoModel<T> {
         getBone("claw_2").ifPresent(bone -> bone.setRotY(-claw));
         getBone("claw_3").ifPresent(bone -> bone.setRotY(claw));
         getBone("capacitor").ifPresent(bone -> bone.setRotZ(focus));
+        // Phased Ion Resonator: its pillars go round the sphere, the tuning rings the other way, and the pillars' heads lean back as it charges.
+        getBone("carousel").ifPresent(bone -> bone.setRotY(focus));
+        getBone("cradle").ifPresent(bone -> bone.setRotY(-1.3f * focus));
+        float head = -vane * vane * (3 - 2 * vane) * HEAD_OPEN;
+        for (int i = 0; i < 4; i++) getBone("tip_" + i).ifPresent(bone -> bone.setRotX(head));
         for (int i = 0; i < LIDS.length; i++) { // Harbinger: row after row; the tower's two front ones fold the other way
             float t = Mth.clamp(vane * 1.7f - 0.7f * i / (LIDS.length - 1), 0, 1), lid = t * t * (3 - 2 * t) * LID_OPEN * (i == 0 || i == 2 ? 1 : -1);
             getBone(LIDS[i]).ifPresent(bone -> bone.setRotX(lid));

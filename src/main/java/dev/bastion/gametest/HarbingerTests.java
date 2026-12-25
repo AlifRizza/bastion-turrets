@@ -237,6 +237,8 @@ public class HarbingerTests {
         for (int y = 2; y <= 8; y++) for (int z = 0; z < 13; z++) helper.setBlock(new BlockPos(12, y, z), Blocks.STONE);
         swarm(helper, 16);
         LivingEntity husk = LongshotUpgradeTests.husk(helper, 21, 4), phantom = helper.spawnWithNoFreeWill(EntityType.PHANTOM, new Vec3(18, 14, 9));
+        ((net.minecraft.world.entity.Mob) phantom).setNoAi(true); // without goals it still flies off to the world's middle
+        Loaded.await(helper, phantom.position()); // else the only volley may leave before the turret can see it
         LivingEntity villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(21, 2, 5.2));
         helper.runAtTickTime(200, () -> {
             helper.assertTrue(husk.getHealth() < 1000 && phantom.getHealth() < phantom.getMaxHealth(), "husk " + husk.getHealth() + ", phantom " + phantom.getHealth());

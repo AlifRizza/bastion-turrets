@@ -167,6 +167,11 @@ Dibuat dengan alur CLAUDE.md "Hybrid SFX Design & Sample Kitbashing Workflow", d
 | `firestorm.burst` (2) | idem: ledakan raksasa katalog, lembar api -3 st, raung take Flamethrower -6 st yang tumbuh darinya; 4 dtk; -17,1 LUFS; sampai 112 blok | "an explosion" z +3,6 |
 | `firestorm.roar` (loop) | idem: `fire/large` katalog asli dan -5 st, `wind/gale`, gemuruh, sedikit take Flamethrower, membesar 3 kali per putaran; 4 dtk; -17,3 LUFS; ikut tornado, sampai 64 blok | "a gust of wind rushing past" z +2,5, "a crackling fire" z +2,1; klik = letikan api |
 | `firestorm.throw` (3) | idem: `whoosh_big/gust` dan `whoosh/long` dipercepat, kibasan kain pelan; 0,95 dtk; -16,3 LUFS; sekali per mob, sampai 40 blok | clean; "a fast whoosh" z +2,7 |
+| `ion_resonator.charge` | 0.6.8, `ion_sfx()` (`cut_sfx.py --only ion`): dua mangkuk bernyanyi katalog dengan nada sedikit berbeda, diputar mundur dan naik satu kuin sampai tembakan, getarnya merapat 6 → 26 kali per detik, dengung take Ion user; 1 dtk | clean; "a reverse cymbal swell" z +2,9 |
+| `ion_resonator.fire` (2), `ion_resonator.fire_tail` | idem, diganti 12-25 (user: "masih ada ding saat peluru mengenai musuh"), tanpa mangkuk: petir take Tesla -3/-2 st, take Ion -5/-4 st, gust Repulsor Dome diredam di atas 1,5 kHz, sinar laser katalog, kick, crackle, pantulan; 2,4 dtk; versi jauh diredam 900 Hz | clean; "a cinematic hit with a long tail" z +3,6 / +3,8, "an electric zap" z +2,4 (yang lama: "a doorbell" z +2,4, Clang 0,23, Ding 0,16) |
+| `ion_resonator.web` (2) | idem, diganti 12-25, tanpa mangkuk: desis take Ion ditahan (texture) dengan getar halus, crackle Tesla, dengung ruang mesin katalog; 2 dtk | clean; "an electric zap" z +2,7 / +1,8, "a singing bowl" tidak cocok (yang lama: z +3,3) |
+| `ion_resonator.burst` (4) | idem, diganti 12-25 (user: yang lama "kaya dering ding ding", maunya zap petir + ledakan Repulsor Dome yang halus): gust take Repulsor Dome user (0,85 / 5,37 dtk) +1,5..+3,5 st, dipendekkan dan diredam di atas 2,2 kHz; petir dan crackle take Tesla; guntur katalog 14 dB di bawah; 1 dtk; paling banyak 2 per tick | clean; "an explosion" z +3,3..+3,8, "an electric zap" z +2,4..+3,1 (yang lama: AudioSet Clang 0,31, Ding 0,30) |
+| `ion.jump` (2) | idem, diganti 12-25: take Ion ditarik mundur, lalu petir Tesla pendek dan embusan kecil Repulsor Dome di tempat medan mendarat; 0,65 dtk | clean; "a fast whoosh" z +4 |
 | `oblivion.charge` | 0.6.7, `railhydra_sfx()` (`cut_sfx.py --only railhydra`): dengung take Railgun user diputar makin cepat dan makin rapat, nada gasing sintetis naik tiga oktaf, angin dan riser katalog; 6 dtk | berhenti di tembakan; earshot membacanya "tape stop" z +2,7: perlu telinga user |
 | `oblivion.fire` (2), `oblivion.fire_tail` | idem: tembakan take Railgun -6/-7 st, retak petir dan muka ledakan raksasa katalog, kick, desis plasma, pantulan lapangan; 3,6 dtk; versi jauh diredam 750 Hz, sampai 128 blok | clean; "an explosion" z +4,4 |
 | `oblivion.impact` (2) | idem: take hantaman Railgun user -5/-4 st, dentang, ledakan; 2 dtk | clean; "an explosion" z +4,0 |
@@ -509,7 +514,7 @@ P1 = terdengar terus, ganti duluan · P2 = biasa · P3 = jarang atau versi jauh 
 | 80 | [`javelin.explode`](#80) | Javelin Missile | P2 | 3,8 dtk | 2 |  |
 | 81 | [`brood.fire`](#81) | Brood Cannon | P2 | 1,2 dtk | 2 |  |
 | 82 | [`brood.capsule_land`](#82) | Brood Cannon | P2 | 0,7 dtk | 1 |  |
-| 83 | [`brood.capsule_open`](#83) | Brood Cannon | P2 | 0,9 dtk | 1 |  |
+| 83 | [`brood.capsule_open`](#83) | Brood Cannon | P2 | 1 dtk | 2 |  |
 | 84 | [`brood_spider.bite`](#84) | Brood Cannon | P2 | 0,3 dtk | 2 |  |
 | 85 | [`brood_spider.burst`](#85) | Brood Cannon | P2 | 1 dtk | 2 |  |
 | 86 | [`hive.launch`](#86) | Hive Carrier | P2 | 1,6 dtk | 1 |  |
@@ -1830,8 +1835,8 @@ A heavy armoured metal pod slamming into dirt: a dull solid impact, a short meta
 <a id="83"></a>
 ### 83. `brood.capsule_open`
 
-**P2** · 0,9 dtk · 1 varian · `brood/capsule_open.ogg` · terdengar sampai 24 blok  
-Kelopak kapsul membuka: desis hidrolik, lalu tiga klik saat kelopak terkunci. *Sudah diganti (10-27): SFX generator, `brood_capsule_open.wav`.*
+**P2** · 1 dtk · 2 varian · `brood/capsule_open_0..1.ogg` · terdengar sampai 32 blok  
+Kelopak kapsul membuka: desis hidrolik, lalu tiga klik saat kelopak terkunci. *Sudah diganti (10-27): SFX generator, `brood_capsule_open.wav`. Sejak 0.6.8 (12-25, cangkangnya pecah) lewat `pod_sfx()` (`cut_sfx.py --only pod`): tiga retakan es katalog yang diturunkan 5–9 st, letupan, dentum pelan, dan desis take user 11 dB di bawah; clean, "a squishy wet squelch" z +3,3, -17,5 LUFS.*
 
 **Cari:** `hydraulic hiss` · `pod opening` · `mechanical latch click`
 
